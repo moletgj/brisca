@@ -1,0 +1,116 @@
+/* Botifarra visual polish, preserving 48-card engine and all legal moves. */
+#game .hud .icon-btn,#game .hud .taula-fullscreen{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;touch-action:manipulation}
+#game .hud .taula-fullscreen svg{width:19px;height:19px}
+#game .taula-modal-tools .taula-fullscreen{min-height:44px}
+#game .modal-card:has(#ruleSelect) select,#game .modal-card:has(#onlineVariant) select{width:100%;min-height:44px;font:600 14px system-ui;padding:7px}
+#game .modal-card:has(#ruleSelect) label:has(input){min-height:34px;display:flex;align-items:center;gap:8px;margin:3px 0}
+#game .modal-card:has(#ruleSelect) label:has(input) input{width:18px;height:18px;flex-shrink:0}
+#game .modal-card:has(#ruleSelect) .modal-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#game .modal-card:has(#ruleSelect) .modal-actions .action-btn{min-height:44px;display:flex;justify-content:center;text-align:center;padding:7px}
+#game .modal-card:has(#ruleSelect) #close{grid-column:1/-1;width:100%;font-size:15px}
+#game .modal-card .lan-choice{min-height:74px}
+#game .turn-line strong{justify-self:stretch;display:flex;align-items:center;justify-content:center;text-align:center;min-height:28px;padding:5px 6px;border-radius:12px;border:1px solid #e8c99455;background:#0d2923;color:#f4dfb5;font-family:system-ui;font-weight:750;font-size:clamp(12px,1.8vw,22px);font-style:normal;text-shadow:none}
+#game[data-turn-state=human] .turn-line strong{color:#102a20;background:#d6ef9e;border-color:#defbb6;box-shadow:0 0 10px #bee68140}
+#game[data-turn-state=other] .turn-line strong{color:#f5e1b5;border-color:#eece8866}
+#game[data-turn-state=won] .turn-line strong,#game[data-turn-state=resolved] .turn-line strong{color:#3c260f;background:#f4d18c;border-color:#fff2cc}
+#game[data-turn-state=paused] .turn-line strong{background:#5b3325;color:#ffe9c3}
+#game .seat.turn .seat-label{background:#d6ef9e;color:#132d24;border-color:#edfbcf;box-shadow:0 0 0 3px #c7f69544,0 4px 14px #0005}
+#game .seat.turn .seat-label .ai-badge{color:#315334;background:#ecffda;border-color:#31533433}
+#game .seat.turn .avatar{background:#cae99a;color:#173b24}
+#game .seat.turn .dealer{color:#385221}
+#game .card.playable{border-color:#e0f3ae;box-shadow:0 0 0 2px #c0e78c,0 6px 12px #001c}
+#game .slot.winner>.card{outline:3px solid #ffe4a0;box-shadow:0 0 0 5px #f4cb5760,0 0 20px #f4cb5790,0 4px 12px #0008}
+#game .slot.winner{z-index:5}
+#game .slot.winner::after{content:'✓';position:absolute;top:-8px;right:-8px;display:grid;place-items:center;width:22px;height:22px;color:#332009;background:#ffe4a0;border:1px solid #fff4d3;border-radius:50%;font:900 15px system-ui;box-shadow:0 2px 6px #0008;pointer-events:none}
+#game .human-actions .action-btn{min-height:44px;justify-content:center}
+#game .human-actions:empty{display:none}
+@media(orientation:portrait){
+ :root{--card-w:clamp(34px,min(calc((100vw - 61px)/6),8vh),66px);--card-h:calc(var(--card-w)*1.42);--trick-card:clamp(38px,min(14vw,8.5vh),66px)}
+ #game .hud{grid-template-columns:minmax(0,1fr) repeat(4,44px);grid-template-rows:44px 44px;gap:5px 4px;left:8px;right:8px;top:6px}
+ #game .score-group{grid-row:1;grid-column:1/5;gap:6px;width:100%}
+ #game .score-group .score{flex:1;height:44px;min-width:0;padding:4px 7px}
+ #game .score span{font-size:10px}#game .score strong{font-size:24px}
+ #game .hud-actions{display:contents!important}
+ #game .hud .round{grid-row:1;grid-column:5;height:44px;min-width:44px;padding:0 3px;font-size:12px}
+ #game .trump-pill{grid-row:2;grid-column:1;justify-self:stretch;height:44px;min-width:0;gap:4px;padding:4px 5px}
+ #game .trump-pill>span{width:20px;min-width:20px;height:20px;flex-shrink:0}
+ #game .trump-pill strong{font-size:12px}#game .trump-pill small{font-size:8px}#game .trump-pill b{font-size:11px}
+ #game .hud #wifi{grid-row:2;grid-column:2}#game .hud #recent{grid-row:2;grid-column:3}#game .hud #settings{grid-row:2;grid-column:4}#game .hud .taula-fullscreen{grid-row:2;grid-column:5}
+ #game .table{top:109px;bottom:7px;left:6px;right:6px;border-width:5px;border-radius:32px 32px 28px 28px}
+ #game .inner-line{inset:8px}
+ #game .seat{max-width:34%;gap:3px}
+ #game .seat.top{top:3%;max-width:65%}
+ #game .seat.left,#game .seat.right{top:21%}
+ #game .seat.left{left:3%}#game .seat.right{right:3%}
+ #game .seat-label{padding:3px 5px 3px 3px;gap:4px;font-size:12px}
+ #game .seat .avatar{height:20px;width:20px}
+ #game .seat-label .ai-badge{font-size:8px}#game .seat-call{min-height:12px;font-size:10px}
+ #game .back-hand{height:clamp(29px,5.6vh,42px);padding:0 2px}
+ #game .back-card{height:clamp(27px,5.3vh,39px);width:clamp(19px,5.9vw,28px)}
+ #game .back-card:not(:first-child){margin-left:-14px}
+ #game .back-count{font-size:10px;padding:2px 4px;margin-left:3px}
+ #game .trick{width:75%;height:34%;top:43%;left:50%}
+ #game .slot{width:var(--trick-card);height:calc(var(--trick-card)*1.42)}
+ #game .slot.west{left:3%;top:32%}#game .slot.east{right:3%;top:32%}
+ #game .bottom-zone{bottom:2%;left:3%;right:3%;gap:5px}
+ #game .turn-line{grid-template-columns:minmax(82px,.85fr) minmax(0,1.6fr) minmax(48px,.6fr);gap:3px}
+ #game .turn-line strong{font-size:13px;min-height:29px;padding:4px}
+ #game .trick-pill{justify-self:start;white-space:nowrap;font-size:10px;padding:4px 6px}
+ #game .variant{justify-self:end;font-size:10px}
+ #game .hand{width:calc(6 * var(--card-w) + 20px);max-width:100%;flex-wrap:wrap;gap:4px;justify-content:center}
+ #game .hand .card{width:var(--card-w);height:var(--card-h)}
+ #game .hand-foot{font-size:9px;width:100%;letter-spacing:.015em}
+ #game .human-actions{max-width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%}
+ #game .human-actions .action-btn{min-width:0;min-height:40px;font-size:12px;padding:5px 4px;border-radius:8px}
+ #game .human-actions:has(button:nth-child(2)):not(:has(button:nth-child(3))){grid-template-columns:repeat(2,minmax(0,1fr));max-width:280px}
+ #game .modal-card:has(#ruleSelect){padding:12px 14px}
+ #game .modal-card:has(#ruleSelect) label{font-size:12px;margin:7px 0 4px}
+ #game .modal-card:has(#ruleSelect) .modal-actions{margin-top:8px}
+}
+@media(orientation:portrait) and (max-width:420px){
+ #game .seat.left .ai-badge:not(.human-badge),#game .seat.right .ai-badge:not(.human-badge){display:none}
+}
+@media(orientation:portrait) and (max-height:680px){
+ #game .table{top:105px}
+ #game .seat.top{top:2%}#game .seat.left,#game .seat.right{top:15%}
+ #game .trick{top:40%;height:29%;width:70%}
+ #game .slot.west{left:2%}#game .slot.east{right:2%}
+ #game .turn-line strong{font-size:11.5px;min-height:27px}
+ #game .turn-line{grid-template-columns:82px minmax(0,1fr) 48px}
+ #game .trick-pill{font-size:9px;padding:4px 5px}
+ #game .bottom-zone{gap:4px}
+ #game .human-actions .action-btn{min-height:36px;font-size:11px}
+ #game .table-brand{opacity:.42}
+}
+@media(orientation:landscape){
+ #game .table{top:max(9%,55px)}
+ #game .score-group .score{min-height:44px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ :root{--card-w:clamp(29px,min(6.7vw,13.4vh),55px)}
+ #game .hud{top:4px;gap:5px}
+ #game .hud .round{height:44px;padding:0 6px}
+ #game .trick{top:36%;height:35%}
+ #game .slot{height:clamp(40px,14.7vh,65px);width:clamp(29px,5.3vw,48px)}
+ #game .seat.top{top:2%}
+ #game .turn-line strong{font-size:14px;min-height:25px;padding:3px}
+ #game .human-actions .action-btn{min-height:37px;font-size:12px;padding:5px 10px}
+ #game[data-phase=declare] .seat-call,#game[data-phase=double] .seat-call{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){#game .card,#game .seat-label{transition:none!important}}
+/* Always fit the twelve cards in two six-card rows in portrait. */
+@media(orientation:portrait){
+ :root{--card-w:clamp(34px,min(calc((100vw - 72px)/6),8vh),66px)}
+ #game .hand{width:100%;max-width:calc(6 * var(--card-w) + 22px);display:grid;grid-template-columns:repeat(auto-fit,var(--card-w));justify-content:center;justify-items:center;gap:4px;padding:1px 0 2px}
+ #game .human-actions .action-btn{min-height:44px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #game .trick{top:42%;height:34%}
+ #game .slot{height:clamp(36px,13vh,56px);width:clamp(27px,4.8vw,44px)}
+ #game .slot.north{top:0}#game .slot.south{bottom:0}
+ #game .human-actions .action-btn{min-height:44px}
+}
+@media(orientation:landscape) and (max-height:340px){
+ #game .trick{top:40%;height:32%}
+ #game .human-actions .action-btn{min-height:39px}
+}
