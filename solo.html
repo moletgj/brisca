@@ -1,0 +1,21 @@
+<!doctype html><html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#122d2b"><title>Brisca · Individual i parelles</title><link rel="stylesheet" href="style.css"></head>
+<body><main id="game" aria-label="Taula de Brisca">
+<header class="hud">
+ <button class="score-group" id="scoreBoard" aria-label="Històric de punts"><div class="score ours"><span id="usLabel">TU</span><strong id="scoreUs">0</strong><i id="barUs"></i></div><div class="score rivals"><span id="themLabel">RIVAL</span><strong id="scoreThem">0</strong><i id="barThem"></i></div></button>
+ <div class="trump-pill"><span id="trumpIcon">◇</span><div><small>TRIOMF</small><strong id="trumpLabel">Pendent</strong></div></div>
+ <div class="hud-actions"><div class="round" id="roundLabel">Mà 1</div><button id="recent" class="icon-btn" title="Darrera basa" aria-label="Darrera basa" disabled>▤</button><button id="settings" class="icon-btn" title="Configuració" aria-label="Configuració">⚙</button></div>
+</header>
+<section class="table" id="table" aria-label="Taula de joc">
+ <div class="inner-line"></div>
+ <div id="seat2" class="seat top"><div class="seat-label"><i class="avatar">◆</i><span class="player-name">Rival</span><small class="ai-badge">IA</small></div><div class="back-hand"></div></div>
+ <div id="seat3" class="seat left"><div class="seat-label"><i class="avatar">●</i><span class="player-name">Rival 1</span><small class="ai-badge">IA</small></div><div class="back-hand"></div></div>
+ <div id="seat1" class="seat right"><div class="seat-label"><i class="avatar">●</i><span class="player-name">Rival 2</span><small class="ai-badge">IA</small></div><div class="back-hand"></div></div>
+ <div class="deck-zone" id="deckZone"><div class="deck-stack" id="deckStack"></div><div class="deck-meta" id="deckMeta"></div></div>
+ <div class="trick" id="trick" aria-label="Cartes sobre la taula"><div id="slot2" class="slot north"></div><div id="slot3" class="slot west"></div><div id="slot1" class="slot east"></div><div id="slot0" class="slot south"></div><div class="table-brand" id="tableBrand"><span>✦</span><strong>BRISCA</strong><small>EL JOC DE TAULA</small></div></div>
+ <div class="bottom-zone"><div class="turn-line"><span id="trickLabel" class="trick-pill">Basa 1</span><strong id="turnText" aria-live="polite"></strong><span id="variantLabel" class="variant">Individual</span></div>
+ <div id="humanActions" class="human-actions" aria-label="Decisions"></div>
+ <div class="hand" id="hand" aria-label="Les teves cartes"></div>
+ <div class="hand-foot"><span id="handLabel">TU · 3 CARTES</span><span id="legalText">120 punts en joc</span></div></div>
+</section>
+<div class="overlay hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card" id="modalContent"></div></div><div class="notice hidden" id="notice" role="status"></div>
+</main><script src="deck.js"></script><script src="engine.js"></script><script src="app.js"></script></body></html>
