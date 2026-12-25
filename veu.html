@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ca"><head><meta charset="utf-8"><script>(function(){if(window===window.top&&/^https?:$/.test(location.protocol)){const u=new URL("./",location.href);u.searchParams.set("v","9");u.searchParams.set("joc","veu");location.replace(u.href)}})();</script>
+<html lang="ca"><head><meta charset="utf-8"><script>(function(){if(window===window.top&&/^https?:$/.test(location.protocol)){const u=new URL("./",location.href);u.searchParams.set("v","10");u.searchParams.set("joc","veu");location.replace(u.href)}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; media-src blob:; connect-src 'self'; worker-src 'self'">
 <title>La veu al revés</title>
@@ -268,7 +268,7 @@ body[data-page=guess] .prize{margin:8px 0}
 @media(max-height:700px){.prize{margin-top:6px;padding:5px 10px}}
 .veu-portal{display:block;color:inherit;text-align:center;padding:12px;margin:12px 0;border-radius:12px;border:1px solid currentColor;text-decoration:none;font-weight:700}
 body .veu-fullscreen{display:grid;place-items:center;min-height:44px;width:44px;min-width:44px;padding:0;border-radius:15px;background:#d3b9fa;color:#352745;border:1px solid #8866ab;box-shadow:0 3px 6px #0005;font-size:23px} .landing header .brand{margin-right:auto}.landing header{gap:7px}
-</style><meta name="theme-color" content="#191139"><link rel="manifest" href="taula.webmanifest?v=8"><link rel="apple-touch-icon" href="taula-icon-192.png"><link rel="stylesheet" href="taula-ui.css?v=8"></head>
+</style><meta name="theme-color" content="#191139"><link rel="manifest" href="taula.webmanifest?v=10"><link rel="apple-touch-icon" href="taula-icon-192.png"><link rel="stylesheet" href="taula-ui.css?v=10"></head>
 <body><main><div id="screen"></div><p id="status" role="status"></p></main>
 <div id="quit" hidden role="dialog" aria-modal="true" aria-labelledby="question"><div class="panel"><h2 id="question">Vols deixar la partida?</h2><p>Es perdran els punts d’aquesta partida.</p><div class="stack"><button class="primary" onclick="resumeGame()">Continua jugant</button><button onclick="home()">Surt de la partida</button></div></div></div>
 <script src="veu-assets.js?v=8"></script>
@@ -603,7 +603,7 @@ function home(){
  '<div class="intro"><h1>Què diu?</h1><p>Escolta, imita i endevina.</p>'+art(37,190,208,22,'swoop')+art(227,53,145,176,'mascot')+'</div>'+
  btn(icon('bolt')+'Partida ràpida',"choose('quick')",'quick primary')+
  '<div class="modes">'+Object.entries(modes).slice(1).map(([m,[ic,t]],i)=>btn('<span class="pic">'+art(...menuPics[i])+'</span><span>'+t+'</span>'+icon('right'),"choose('"+m+"')",'modeRow '+m)).join('')+'</div>'+
- '<div class="row foot">'+btn(art(42,700,44,34)+'Galeria','gallery(false)')+btn(art(219,699,38,36)+'Paraules','studio()')+'</div><a class="veu-portal" href="./?v=9">← Tots els jocs de La Taula</a></div>')
+ '<div class="row foot">'+btn(art(42,700,44,34)+'Galeria','gallery(false)')+btn(art(219,699,38,36)+'Paraules','studio()')+'</div><a class="veu-portal" href="./?v=10">← Tots els jocs de Remena!</a></div>')
 }
 function help(){
  draw('help',nav('Com s’hi juga?')+'<h1>De l’inrevés <em>al dret</em></h1>'+
@@ -793,7 +793,7 @@ function scores(final){
  draw(final?'scores':'rank',nav(final?'Resultats':'Classificació')+'<div class="scene"><p class="kicker">'+(final?'FINAL':m.tie?'MORT SOBTADA':'RONDA '+m.round)+'</p><h1>'+(final?(tied?'Empat!':E(first.name)):m.tie?'Desempat!':'Com anem?')+'</h1></div>'+
  (final?'<div class="podium">'+[1,0,2].filter(i=>rank[i]).map(i=>'<div style="--h:'+[90,62,42][i]+'px">'+img(rank[i].face)+'<b>'+E(rank[i].name)+'</b><strong>'+(rank.findIndex(p=>p.points===rank[i].points&&p.lives===rank[i].lives)+1)+'</strong></div>').join('')+'</div>':'')+
  '<div class="scores">'+rank.map((p,i)=>'<div class="row score" style="animation-delay:'+i*.04+'s">'+img(p.face)+'<b>'+E(p.name)+'<small>'+p.hits+' de '+p.turns+' encerts</small></b><strong>'+points(p)+'</strong></div>').join('')+'</div>'+
- (final?(fav.length?btn('★ Millors imitacions','gallery(true)','secondary'):'')+primary('Revanxa','begin()')+btn('Menú principal','home()','text')+'<a class="veu-portal" href="./?v=9">← Tots els jocs de La Taula</a>':primary(m.tie?'Desempat':'Següent ronda','again()')+(m.tie?btn('Acaba aquí','scores(true)','text'):'')))
+ (final?(fav.length?btn('★ Millors imitacions','gallery(true)','secondary'):'')+primary('Revanxa','begin()')+btn('Menú principal','home()','text')+'<a class="veu-portal" href="./?v=10">← Tots els jocs de Remena!</a>':primary(m.tie?'Desempat':'Següent ronda','again()')+(m.tie?btn('Acaba aquí','scores(true)','text'):'')))
  if(final)confetti()
 }
 function confetti(){screenRoot.insertAdjacentHTML('beforeend','<div class="confetti">'+arr(36).map(i=>'<i style="left:'+Math.random()*100+'%;background:'+['#ff838a','#91ffe4','#ffcb63','#c4a3ff'][i%4]+';animation-delay:'+Math.random()*.55+'s"></i>').join('')+'</div>')}
@@ -854,4 +854,4 @@ async function addWord(){
 Vault.ready.then(()=>{fav=fav.filter(v=>Vault.get(v.id));const saved=own.filter(w=>Vault.get(w[3]));own.splice(0,own.length,...saved);home()})
 
 </script>
-<script src="taula-ui.js?v=8"></script></body></html>
+<script src="taula-ui.js?v=10"></script></body></html>

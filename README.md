@@ -1,4 +1,4 @@
-# La Taula · Brisca, Botifarra i Impostor de Nit web
+# Remena! · Brisca, Botifarra i Impostor de Nit web
 Joc de cartes tradicional en català, per navegador mòbil o ordinador. Les 40 cartes originals són les de l'app Brisca, servides com PNG en `deck.js`. Joc sense registre, puntuació de 120 punts, individual i per parelles contra IA, i duel entre dues persones.
  
 ## Portal
@@ -22,14 +22,18 @@ Versió web basada en els recursos HTML originals de l’APK 6.3.1. Es juga en u
 
 ## Pantalla completa i instal·lació
 
-La Taula es pot obrir com una app web instal·lable (PWA): manifest, icones i memòria cau només de fitxers estàtics. A Chrome/Android tria Instal·la La Taula o el menú del navegador. A Safari iOS afegeix-la a la pantalla d’inici. El botó de pantalla completa dels jocs utilitza la funció del navegador quan està disponible. L’Impostor de Nit el té a l’inici i al menú de pausa. Les partides online necessiten connexió a internet.
+Remena! es pot obrir com una app web instal·lable (PWA): manifest, icones i memòria cau només de fitxers estàtics. A Chrome/Android tria Instal·la Remena! o el menú del navegador. A Safari iOS afegeix-la a la pantalla d’inici. El botó de pantalla completa dels jocs utilitza la funció del navegador quan està disponible. L’Impostor de Nit el té a l’inici i al menú de pausa. Les partides online necessiten connexió a internet.
 
 Els codis QR d’invitació de Brisca i Botifarra es generen al navegador, amb QR Code Generator 1.4.4 (MIT; vegeu TAULA-QR-LICENSE.txt). No s’envia l’enllaç privat a cap servei generador de QR.
 
 ## Navegació persistent
 
-Els jocs s’obren en un marc del mateix origen dins La Taula. La pantalla completa pertany al document exterior, així no es tanca quan es canvia de joc o es torna al menú. Els enllaços antics i d’invitació s’obren al portal mantenint el fragment privat.
+Els jocs s’obren en un marc del mateix origen dins Remena! La pantalla completa pertany al document exterior, així no es tanca quan es canvia de joc o es torna al menú. Els enllaços antics i d’invitació s’obren al portal mantenint el fragment privat.
 
 ## La Veu al Revés
 
 Adaptació browser de la-versió Android 3.5: 1.000 pistes de veu originals, modes de joc, puntuacions i galeria. El micròfon es demana explícitament en gravar. L’àudio és processat i desat localment, sense enviaments al servidor. En sortir del joc es cancel·la el micròfon i el so. La primera vegada necessita descarregar les pistes de veu; la memòria cau només guarda fitxers estàtics. Les gravacions pròpies queden al dispositiu.
+
+## Identitat Remena!
+
+Portada blava, disseny il·lustrat i nou nom del portal. S’han conservat les URL, els modes de joc, el relé, la pantalla completa persistent i els fitxers d’àudio. Els tipus Baloo 2 i Nunito de la portada es reutilitzen amb llicència SIL OFL inclosa a VEU-LICENSE.txt.

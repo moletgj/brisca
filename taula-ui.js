@@ -19,7 +19,7 @@ async function toggleFull(){
  const parent=shell();if(parent){await parent.toggleFullscreen();syncFull();return}
  try{if(full()){const exit=doc.exitFullscreen||doc.webkitExitFullscreen;if(exit)await exit.call(doc);else throw Error()}
  else{const el=doc.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;if(!req)throw Error();await req.call(el)}
- syncFull()}catch{status(installed()?'Ja tens l’aplicació oberta sense les barres del navegador.':'El navegador no permet pantalla completa aquí. Des de La Taula, afegeix-la a la pantalla d’inici.')}
+ syncFull()}catch{status(installed()?'Ja tens l’aplicació oberta sense les barres del navegador.':'El navegador no permet pantalla completa aquí. Des de Remena!, afegeix-la a la pantalla d’inici.')}
 }
 function changedFull(){syncFull();try{doc.querySelector('#taula-shell iframe')?.contentWindow?.LaTaula?.syncFullscreen()}catch{}}
 doc.addEventListener('fullscreenchange',changedFull);doc.addEventListener('webkitfullscreenchange',changedFull);
@@ -31,8 +31,8 @@ function hints(){
  el.hidden=false
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;const b=doc.getElementById('taula-install');if(b)b.hidden=installed()});
-window.addEventListener('appinstalled',()=>{installPrompt=null;const b=doc.getElementById('taula-install');if(b)b.hidden=true;const h=doc.getElementById('taula-install-help');if(h)h.hidden=true;status('La Taula ja és a la pantalla d’inici.')});
-function installControl(){const b=doc.getElementById('taula-install');if(!b)return;b.hidden=installed();b.addEventListener('click',async()=>{if(installed()){status('Ja tens La Taula instal·lada.');return}if(!installPrompt){hints();return}const p=installPrompt;installPrompt=null;try{await p.prompt();const choice=await p.userChoice;if(choice.outcome==='accepted'){b.hidden=true;status('La Taula ja es pot obrir des de la pantalla d’inici.')}else hints()}catch{hints()}})}
+window.addEventListener('appinstalled',()=>{installPrompt=null;const b=doc.getElementById('taula-install');if(b)b.hidden=true;const h=doc.getElementById('taula-install-help');if(h)h.hidden=true;status('Remena! ja és a la pantalla d’inici.')});
+function installControl(){const b=doc.getElementById('taula-install');if(!b)return;b.hidden=installed();b.addEventListener('click',async()=>{if(installed()){status('Ja tens Remena! instal·lada.');return}if(!installPrompt){hints();return}const p=installPrompt;installPrompt=null;try{await p.prompt();const choice=await p.userChoice;if(choice.outcome==='accepted'){b.hidden=true;status('Remena! ja es pot obrir des de la pantalla d’inici.')}else hints()}catch{hints()}})}
 function modalTool(){const m=doc.getElementById('modalContent');if(m&&!m.querySelector('[data-taula-fullscreen]')){const bar=doc.createElement('div');bar.className='taula-modal-tools';bar.append(fullscreenButton(true));m.prepend(bar)}}
 function impTool(){const m=doc.querySelector('main[data-screen]');if(!m||!['home','paused'].includes(m.dataset.screen)||m.querySelector('[data-taula-fullscreen]'))return;const b=fullscreenButton(true);b.classList.add('taula-impostor-full');m.append(b)}
 function setup(){
@@ -43,7 +43,7 @@ function setup(){
  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./taula-sw.js',{scope:'./'}).catch(()=>{});
  syncFull()
 }
-function goHome(){const parent=shell();if(parent){parent.exitGame();return}location.href='./?v=8'}
+function goHome(){const parent=shell();if(parent){parent.exitGame();return}location.href='./?v=10'}
 // Menu and mode changes stay in the outer app instead of loading a new top-level page.
 doc.addEventListener('click',e=>{const a=e.target.closest('a[href]');const parent=shell();if(!a||!parent||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target==='_blank')return; const u=new URL(a.href);if(u.origin!==location.origin)return;if(u.pathname===new URL('./',location.href).pathname){e.preventDefault();parent.exitGame()}else if(parent.openLink(u.href)){e.preventDefault()}});
 function mountInviteQR(link,ready){
@@ -64,3 +64,4 @@ function mountInviteQR(link,ready){
 }
 window.LaTaula={mountInviteQR,goHome,toggleFullscreen:toggleFull,isFullscreen:ownFull,syncFullscreen:syncFull};if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
 })();
+
