@@ -6,7 +6,7 @@ const chars=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toStr
 const valid=s=>typeof s==='string'&&/^[a-f0-9]{32}$/.test(s);
 const urlHash=new URLSearchParams(location.hash.slice(1)),incomingRoom=urlHash.get('room'),incomingKey=urlHash.get('key');
 const guestLink=valid(incomingRoom)&&valid(incomingKey);
-function peerOptions(){const o={debug:0};if(location.hostname==='127.0.0.1'||location.hostname==='localhost'){
+function peerOptions(){const o={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478','turn:eu-0.turn.peerjs.com:3478?transport=tcp','turn:us-0.turn.peerjs.com:3478?transport=tcp'],username:'peerjs',credential:'peerjsp'}],sdpSemantics:'unified-plan'}};if(location.hostname==='127.0.0.1'||location.hostname==='localhost'){
  const t=new URLSearchParams(location.search);if(t.get('testPeer')==='1')Object.assign(o,{host:location.hostname,port:9000,path:'/brisca',secure:false,debug:3,config:{iceServers:[]}});
  }return o}
 function name(p){return p===0?'Tu':'Rival'}
@@ -97,6 +97,7 @@ function join(){
  const instance=peer=new Peer('brisca-guest-'+chars(),peerOptions());
  const openTimer=setTimeout(()=>{if(peer===instance&&!connected)setStatus('El servei de connexió no respon. Torna-ho a provar.')},20000);
  instance.on('open',()=>{clearTimeout(openTimer);if(peer!==instance)return;
+  setStatus('Buscant el rival per internet…');
   const c=conn=instance.connect('brisca-'+room,{reliable:true,serialization:'json'});
   let authTimer=setTimeout(()=>{if(!connected&&conn===c){c.close();disconnected(c,'No hi ha resposta de l’amfitrió. Torna a connectar.')}},40000);
   c.on('open',()=>{if(conn!==c)return;setStatus('Sincronitzant la partida…');send({t:'hello',v:1,token})});
