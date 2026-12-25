@@ -1,14 +1,11 @@
 (function(){
 'use strict';
 const B=window.Brisca,P=window.BriscaProtocol,$=id=>document.getElementById(id);
-let role=null,peer=null,conn=null,connected=false,g=null,rev=0,token=null,room=null,waiting=false,closed=false,timer=null,noticeTimer=null,modalMode=null,target=3,lastActionId=0;
+let role=null,relay=null,connected=false,g=null,rev=0,token=null,room=null,hostSecret=null,waiting=false,closed=false,timer=null,noticeTimer=null,modalMode=null,target=3,lastActionId=0,reconnectTimer=null,retries=0;
 const chars=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 const valid=s=>typeof s==='string'&&/^[a-f0-9]{32}$/.test(s);
 const urlHash=new URLSearchParams(location.hash.slice(1)),incomingRoom=urlHash.get('room'),incomingKey=urlHash.get('key');
 const guestLink=valid(incomingRoom)&&valid(incomingKey);
-function peerOptions(){const o={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478','turn:eu-0.turn.peerjs.com:3478?transport=tcp','turn:us-0.turn.peerjs.com:3478?transport=tcp'],username:'peerjs',credential:'peerjsp'}],sdpSemantics:'unified-plan'}};if(location.hostname==='127.0.0.1'||location.hostname==='localhost'){
- const t=new URLSearchParams(location.search);if(t.get('testPeer')==='1')Object.assign(o,{host:location.hostname,port:9000,path:'/brisca',secure:false,debug:3,config:{iceServers:[]}});
- }return o}
 function name(p){return p===0?'Tu':'Rival'}
 function imagePath(c){return window.DECK_ART[B.id(c)]}
 function card(c,cls='',button=false){const e=document.createElement(button?'button':'div');e.className='card '+cls;if(button)e.type='button';const img=document.createElement('img');img.className='card-art';img.src=imagePath(c);img.alt='';img.draggable=false;e.append(img);e.setAttribute('aria-label',c.n+' de '+B.LABEL[c.s].toLowerCase());return e}
@@ -18,7 +15,7 @@ function net(label,good=false){text('netBadge',label);$('netBadge').classList.to
 function notice(msg){const n=$('notice');n.textContent=msg;n.classList.remove('hidden');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.add('hidden'),3000)}
 function show(html,mode){modalMode=mode;$('modalContent').innerHTML=html;$('modal').classList.remove('hidden')}
 function hide(){modalMode=null;$('modal').classList.add('hidden')}
-function send(m){if(!conn?.open)return false;try{conn.send(m);return true}catch{return false}}
+function send(m){return relay?.send(m)===true}
 function publish(){if(role==='host'&&g&&connected)send({t:'state',rev,g:P.project(g)});render()}
 function setStatus(s){const el=$('onlineStatus');if(el)el.textContent=s}
 function action(action){
@@ -37,7 +34,7 @@ function advance(){
 }
 function lobby(){
  const intro=guestLink?'T’han convidat a jugar una partida.':'Crea una partida i comparteix-ne l’enllaç amb qui vulguis. Tots dos jugareu amb el vostre dispositiu.';
- show('<h2 id="modalTitle">Brisca en línia</h2><p>'+intro+'</p><div class="online-mode-buttons">'+(guestLink?'<button id="joinBtn" class="action-btn">Uneix-te a la partida</button>':'<label>Partida a <select id="target"><option value="1">1 mà guanyada</option><option value="3" selected>3 mans guanyades</option><option value="5">5 mans guanyades</option></select></label><button id="hostBtn" class="action-btn">Crea una partida</button>')+'<a class="action-btn secondary" href="./">Menú principal</a></div><p class="online-note">Sense comptes. La connexió utilitza WebRTC i el servei públic PeerJS per trobar el rival (pot fer de relé en algunes xarxes). No es demana càmera ni micròfon.</p><div class="online-status" id="onlineStatus">A punt.</div>','lobby');
+ show('<h2 id="modalTitle">Brisca en línia</h2><p>'+intro+'</p><div class="online-mode-buttons">'+(guestLink?'<button id="joinBtn" class="action-btn">Uneix-te a la partida</button>':'<label>Partida a <select id="target"><option value="1">1 mà guanyada</option><option value="3" selected>3 mans guanyades</option><option value="5">5 mans guanyades</option></select></label><button id="hostBtn" class="action-btn">Crea una partida</button>')+'<a class="action-btn secondary" href="./">Menú principal</a></div><p class="online-note">Sense comptes. Connexió segura mitjançant un relé de partides. Les cartes es xifren entre dispositius i no queden desades al servidor.</p><div class="online-status" id="onlineStatus">A punt.</div>','lobby');
  if(guestLink)$('joinBtn').onclick=join;else $('hostBtn').onclick=()=>{target=+$('target').value;host()};
 }
 function invite(){
@@ -47,65 +44,62 @@ function invite(){
 function hostDialog(message){
  const link=invite();
  show('<h2 id="modalTitle">'+(g?'Partida en pausa':'Convida el teu rival')+'</h2><p>Envia aquest enllaç. Mantén aquesta pàgina oberta mentre l’altra persona entra.</p><label for="connCode">Enllaç privat de la partida</label><textarea id="connCode" readonly rows="3"></textarea><div class="link-actions"><button class="action-btn" id="copyLink">Copia l’enllaç</button><button class="action-btn secondary" id="shareLink">Comparteix</button></div><div class="online-status" id="onlineStatus"></div><div class="modal-actions"><button class="action-btn secondary" id="exitBtn">Surt</button>'+(connected?'<button id="resumeBtn" class="action-btn">Continua</button>':'')+'</div>','connection');
- $('connCode').value=link;setStatus(message);$('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(link);notice('Enllaç copiat')}catch{$('connCode').focus();$('connCode').select();notice('Selecciona i copia l’enllaç')}};
+ $('connCode').value=link;setStatus(message);$('copyLink').disabled=!relay?.open;$('shareLink').disabled=!relay?.open;$('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(link);notice('Enllaç copiat')}catch{$('connCode').focus();$('connCode').select();notice('Selecciona i copia l’enllaç')}};
  $('shareLink').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Partida de Brisca',url:link})}catch(e){if(e.name!=='AbortError')notice('No s’ha pogut compartir')}}else $('copyLink').click()};
- $('exitBtn').onclick=leave;if(connected)$('resumeBtn').onclick=hide;
+ $('exitBtn').onclick=leave;if(connected)$('resumeBtn').onclick=hide;else if(!relay?.open){const retry=document.createElement('button');retry.className='action-btn secondary';retry.textContent='Torna-ho a provar';retry.onclick=()=>{cleanupRelay();relayConnect();hostDialog('Reconnectant…')};$('onlineStatus').append(document.createElement('br'),retry)}
 }
 function guestDialog(message){
  show('<h2 id="modalTitle">'+(g?'Partida en pausa':'Connectant amb el rival')+'</h2><p>La partida s’atura si es perd la connexió. Si l’amfitrió continua a la pàgina, pots tornar-hi.</p><div class="online-status" id="onlineStatus"></div><div class="modal-actions"><button id="exitBtn" class="action-btn secondary">Surt</button><button id="retryBtn" class="action-btn">Torna a connectar</button></div>','connection');
- setStatus(message);$('exitBtn').onclick=leave;$('retryBtn').onclick=()=>{cleanupPeer();join()};
+ setStatus(message);$('exitBtn').onclick=leave;$('retryBtn').onclick=()=>{cleanupRelay();join()};
 }
-function cleanupPeer(){if(conn){const c=conn;conn=null;try{c.close()}catch{}}if(peer){const p=peer;peer=null;try{p.destroy()}catch{}}connected=false;waiting=false;clearTimeout(timer)}
-function leave(){closed=true;cleanupPeer();location.href='./'}
-function disconnected(c,message){
- if(c!==conn||closed)return;conn=null;connected=false;waiting=false;clearTimeout(timer);net('Connexió perduda');
- if(role==='host'){if(peer?.disconnected){try{peer.reconnect()}catch{}}hostDialog(message||'Esperant que el rival torni…')}
- else guestDialog(message||'Connexió perduda. Torna a connectar.');
+function cleanupRelay(){const old=relay;relay=null;old?.close();connected=false;waiting=false;clearTimeout(timer);clearTimeout(reconnectTimer)}
+function leave(){closed=true;cleanupRelay();location.href='./'}
+function messageFor(code){return ({'not-found':'La partida no és oberta o ha caducat. Demana un enllaç nou.','expired':'La partida ha caducat. Crea’n una de nova.','occupied':'Aquesta plaça ja està ocupada.','rate-limit':'Massa missatges. Espera un moment i torna-ho a provar.','forbidden':'L’enllaç no és vàlid.','timeout':'El servidor no ha respost. Torna-ho a provar.','network':'No hi ha connexió amb el servidor.'})[code]||'Connexió interrompuda. Torna-ho a provar.'}
+function paused(message){
+ connected=false;waiting=false;clearTimeout(timer);net('Partida en pausa');
+ if(role==='host')hostDialog(message||'Esperant que el rival torni…');else guestDialog(message||'Esperant l’amfitrió…');
  render(false)
 }
-function errorMessage(e){return e?.type==='peer-unavailable'?'La partida no es troba. Comprova que l’amfitrió tingui la pàgina oberta.':e?.type==='browser-incompatible'?'Aquest navegador no permet WebRTC. Prova Chrome o Firefox.':'No s’ha pogut establir la connexió. Torna-ho a provar o canvia de xarxa.'}
+function peerReady(present){
+ if(!present){paused(role==='host'?'Partida creada. Esperant el teu rival…':'Esperant que l’amfitrió es connecti…');return}
+ if(role==='host'){
+  connected=true;waiting=false;
+  if(!g){g=B.newGame({players:2,target,allowSwap:true});rev=1}
+  net('En línia · 2 jugadors',true);hide();publish();advance()
+ }else{
+  net('Sincronitzant…');if(!g)setStatus('Sincronitzant la partida…')
+ }
+}
+function receive(m){
+ if(!m)return;
+ if(role==='host'){
+  if(!connected||m.t!=='move')return;
+  if(m.rev!==rev){publish();return}
+  try{P.move(g,1,m.action);rev++;publish();advance()}catch(e){send({t:'error',message:'Jugada no vàlida',rev,g:P.project(g)})}
+ }else{
+  if(!['state','error'].includes(m.t)||!Number.isInteger(m.rev)||m.rev<rev||!P.validate(m.g))return;
+  g=m.g;rev=m.rev;waiting=false;connected=true;net('En línia · 2 jugadors',true);
+  if(['connection','lobby','result'].includes(modalMode))hide();
+  if(m.t==='error')notice('Jugada no vàlida');render()
+ }
+}
+function relayConnect(){
+ clearTimeout(reconnectTimer);let instance;
+ const failed=code=>{if(relay!==instance||closed)return;const msg=messageFor(code);paused(msg);if(role==='host'&&['network','timeout'].includes(code))scheduleReconnect();};
+ instance=relay=new window.BriscaRelay({role,room,key:token,hostSecret,onReady:present=>{if(relay!==instance)return;retries=0;peerReady(present)},onPeer:present=>{if(relay!==instance)return;peerReady(present)},onMessage:m=>{if(relay===instance)receive(m)},onError:failed,onClose:()=>{if(relay!==instance||closed)return;paused('Connexió perduda.');if(role==='host')scheduleReconnect()}});
+ instance.connect().catch(()=>failed('network'))
+}
+function scheduleReconnect(){
+ if(retries>=5||closed)return;clearTimeout(reconnectTimer);const delay=Math.min(10000,1000*2**retries++);
+ reconnectTimer=setTimeout(()=>{if(!closed){relay?.close();relayConnect()}},delay)
+}
 function host(){
- if(!window.Peer){setStatus('No s’ha carregat el servei de connexió.');return}
- role='host';room=chars();token=chars();hostDialog('Creant la partida…');net('Creant partida');closed=false;
- const instance=peer=new Peer('brisca-'+room,peerOptions());
- instance.on('open',()=>{if(peer===instance)setStatus('Esperant el teu rival…')});
- instance.on('connection',c=>{
-  if(peer!==instance||conn?.open){c.close();return}
-  let authed=false;
-  let authTimer=setTimeout(()=>{if(!authed)c.close()},40000);
-  c.on('open',()=>{clearTimeout(authTimer);authTimer=setTimeout(()=>{if(!authed)c.close()},10000)});
-  c.on('data',m=>{
-   if(!authed){
-    if(!m||m.t!=='hello'||m.token!==token||m.v!==1||conn?.open){c.close();return}
-    authed=true;clearTimeout(authTimer);conn=c;connected=true;waiting=false;
-    if(!g){g=B.newGame({players:2,target,allowSwap:true});rev=1}
-    net('En línia · 2 jugadors',true);hide();publish();advance();return
-   }
-   if(c!==conn||!connected||!m||m.t!=='move')return;
-   if(m.rev!==rev){send({t:'state',rev,g:P.project(g)});return}
-   try{P.move(g,1,m.action);rev++;publish();advance()}catch(e){send({t:'error',message:'Jugada no vàlida',rev,g:P.project(g)})}
-  });
-  c.on('close',()=>{clearTimeout(authTimer);disconnected(c)});
-  c.on('error',()=>{clearTimeout(authTimer);disconnected(c,'Connexió interrompuda.')});
- });
- instance.on('error',e=>{if(peer!==instance)return;setStatus(errorMessage(e));if(!connected){net('Error de connexió');if(!g){const retry=document.createElement('button');retry.className='action-btn secondary';retry.textContent='Torna-ho a provar';retry.onclick=()=>{cleanupPeer();host()};$('onlineStatus')?.append(document.createElement('br'),retry)}}});
- instance.on('disconnected',()=>{if(peer===instance&&!closed){try{instance.reconnect()}catch{}if(!connected)setStatus('Reconnectant al servei de connexió…')}});
+ role='host';room=chars();token=chars();hostSecret=chars();g=null;rev=0;retries=0;closed=false;
+ hostDialog('Creant la partida al servidor…');net('Creant partida');relayConnect()
 }
 function join(){
- if(!guestLink||!window.Peer){setStatus('Enllaç no vàlid o servei no disponible.');return}
- role='guest';room=incomingRoom;token=incomingKey;guestDialog('Obrint la connexió…');net('Connectant');closed=false;
- const instance=peer=new Peer('brisca-guest-'+chars(),peerOptions());
- const openTimer=setTimeout(()=>{if(peer===instance&&!connected)setStatus('El servei de connexió no respon. Torna-ho a provar.')},20000);
- instance.on('open',()=>{clearTimeout(openTimer);if(peer!==instance)return;
-  setStatus('Buscant el rival per internet…');
-  const c=conn=instance.connect('brisca-'+room,{reliable:true,serialization:'json'});
-  let authTimer=setTimeout(()=>{if(!connected&&conn===c){c.close();disconnected(c,'No hi ha resposta de l’amfitrió. Torna a connectar.')}},40000);
-  c.on('open',()=>{if(conn!==c)return;setStatus('Sincronitzant la partida…');send({t:'hello',v:1,token})});
-  c.on('data',m=>{if(conn!==c||!m||!['state','error'].includes(m.t)||!Number.isInteger(m.rev)||m.rev<rev||!P.validate(m.g))return;clearTimeout(authTimer);g=m.g;rev=m.rev;waiting=false;connected=true;net('En línia · 2 jugadors',true);if(modalMode==='connection'||modalMode==='lobby'||modalMode==='result')hide();if(m.t==='error')notice('Jugada no vàlida');render()});
-  c.on('close',()=>{clearTimeout(authTimer);disconnected(c)});
-  c.on('error',()=>{clearTimeout(authTimer);disconnected(c,'Connexió interrompuda.')});
- });
- instance.on('error',e=>{if(peer!==instance)return;if(!connected){setStatus(errorMessage(e));net('Error de connexió')}})
+ if(!guestLink){setStatus('Enllaç no vàlid.');return}
+ role='guest';room=incomingRoom;token=incomingKey;closed=false;relayConnect();guestDialog('Obrint la connexió segura…');net('Connectant')
 }
 function render(showResult=true){
  $('table').classList.add('duel','online-table');$('seat1').classList.add('hidden');$('seat3').classList.add('hidden');
@@ -140,6 +134,6 @@ function history(){
 }
 function recent(){if(!g?.lastTrick.length)return;show('<h2 id="modalTitle">Darrera basa</h2><div id="recentCards" class="last-grid"></div><div class="modal-actions"><button id="returnBtn" class="action-btn">Torna</button></div>','recent');for(const t of g.lastTrick){let row=document.createElement('div');row.textContent=name(t.p);row.append(card(t.card));$('recentCards').append(row)}$('returnBtn').onclick=()=>{hide();render()}}
 $('recent').onclick=recent;$('scoreBoard').onclick=history;$('settings').onclick=()=>{if(role==='host')hostDialog(connected?'Rival connectat.':'Esperant el rival');else if(role==='guest'&&connected){show('<h2 id="modalTitle">Connexió</h2><div class="online-status">Rival connectat. Partida en línia.</div><div class="modal-actions"><button id="exitBtn" class="action-btn secondary">Surt</button><button id="returnBtn" class="action-btn">Continua</button></div>','options');$('exitBtn').onclick=leave;$('returnBtn').onclick=()=>{hide();render()}}else lobby()};
-window.addEventListener('pagehide',()=>{closed=true;cleanupPeer()});
+window.addEventListener('pagehide',()=>{closed=true;cleanupRelay()});
 render();lobby();
 })();

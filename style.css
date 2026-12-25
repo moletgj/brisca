@@ -325,3 +325,4 @@ button.score-group{padding:0;text-align:left;justify-self:start}
 .table.online-table .seat-label .ai-badge{font-size:9px}
 @media (orientation:portrait){.net-badge{bottom:1px;font-size:8px}.online-table .hand-foot{margin-bottom:4px}}
 @media(max-height:500px) and (orientation:landscape){.landing{padding:10px 24px;gap:5px}.hero-cards{height:80px}.landing h1{font-size:38px}.mode-tile{padding:8px 12px}.landing-sub{margin:0}.landing-foot{margin:2px}}
+.action-btn:disabled{opacity:.5;cursor:default}
