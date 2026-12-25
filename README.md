@@ -1,9 +1,9 @@
-# La Taula · Brisca i Botifarra web
+# La Taula · Brisca, Botifarra i Impostor de Nit web
 Joc de cartes tradicional en català, per navegador mòbil o ordinador. Les 40 cartes originals són les de l'app Brisca, servides com PNG en `deck.js`. Joc sense registre, puntuació de 120 punts, individual i per parelles contra IA, i duel entre dues persones.
  
 ## Portal
 
-La portada `index.html` permet triar Brisca o Botifarra, en línia o contra la IA. Les URL anteriors de Brisca continuen funcionant. Botifarra conserva el motor original de l’app Android: 48 cartes, modalitats lliure/obligada, puntuació a 101, recompte i històric. Amb `botifarra.html` es pot convidar una altra persona per jugar junts contra dues IA o en parelles rivals. Amb `botifarra.html?mode=solo` es juga individualment amb tres IA. No cal instal·lar res.
+La portada `index.html` permet triar Brisca, Botifarra o l’Impostor de Nit, en línia o contra la IA. Les URL anteriors de Brisca continuen funcionant. Botifarra conserva el motor original de l’app Android: 48 cartes, modalitats lliure/obligada, puntuació a 101, recompte i històric. Amb `botifarra.html` es pot convidar una altra persona per jugar junts contra dues IA o en parelles rivals. Amb `botifarra.html?mode=solo` es juga individualment amb tres IA. No cal instal·lar res.
 
 ## Jugar en línia
 1. Obre `index.html` i tria el joc. Selecciona l’objectiu (Brisca) o la modalitat i els equips (Botifarra) i crea una partida.
@@ -15,3 +15,7 @@ La connexió en línia utilitza WebSocket segur (WSS) amb un relé Cloudflare Wo
 El codi del relé és a `worker.mjs`, amb la configuració a `wrangler.jsonc`. L'adreça pública del relé és a `relay-config.js`. No hi ha credencials personals, analítiques ni permisos d'àudio/vídeo. L'enllaç de la partida és privat, no el publiquis.
  
 Motor JavaScript compartit amb Brisca Android 0.1.1. Regles: [Fournier](https://www.nhfournier.es/como-jugar/brisca/).
+
+## L’Impostor de Nit
+
+Versió web basada en els recursos HTML originals de l’APK 6.3.1. Es juga en un únic dispositiu, amb 3–8 jugadors, 125 cartes il·lustrades, 24 avatars, pistes orals i votacions secretes; partides ràpides i tornejos de 3–10 rondes. No utilitza el relé ni cap servidor de joc, ni accedeix al micròfon. Els noms i les preferències només es guarden al navegador si l’usuari ho permet; si es recarrega la pàgina, només es recuperen els resultats acabats del torneig.
