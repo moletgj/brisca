@@ -38,7 +38,7 @@ function lobby(){
  if(guestLink)$('joinBtn').onclick=join;else $('hostBtn').onclick=()=>{target=+$('target').value;host()};
 }
 function invite(){
- let u=new URL(location.href);u.search='?v=5';u.hash=new URLSearchParams({room,key:token}).toString();
+ let u=new URL(location.href);u.search='?v=6';u.hash=new URLSearchParams({room,key:token}).toString();
  return u.href
 }
 function hostDialog(message){
@@ -54,7 +54,7 @@ function guestDialog(message){
  setStatus(message);$('exitBtn').onclick=leave;$('retryBtn').onclick=()=>{cleanupRelay();join()};
 }
 function cleanupRelay(){const old=relay;relay=null;old?.close();connected=false;waiting=false;clearTimeout(timer);clearTimeout(reconnectTimer)}
-function leave(){closed=true;cleanupRelay();location.href='./'}
+function leave(){closed=true;cleanupRelay();window.LaTaula?.goHome()}
 function messageFor(code){return ({'not-found':'La partida no és oberta o ha caducat. Demana un enllaç nou.','expired':'La partida ha caducat. Crea’n una de nova.','occupied':'Aquesta plaça ja està ocupada.','rate-limit':'Massa missatges. Espera un moment i torna-ho a provar.','forbidden':'L’enllaç no és vàlid.','timeout':'El servidor no ha respost. Torna-ho a provar.','network':'No hi ha connexió amb el servidor.'})[code]||'Connexió interrompuda. Torna-ho a provar.'}
 function paused(message){
  connected=false;waiting=false;clearTimeout(timer);net('Partida en pausa');

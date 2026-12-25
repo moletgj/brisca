@@ -25,3 +25,7 @@ Versió web basada en els recursos HTML originals de l’APK 6.3.1. Es juga en u
 La Taula es pot obrir com una app web instal·lable (PWA): manifest, icones i memòria cau només de fitxers estàtics. A Chrome/Android tria Instal·la La Taula o el menú del navegador. A Safari iOS afegeix-la a la pantalla d’inici. El botó de pantalla completa dels jocs utilitza la funció del navegador quan està disponible. L’Impostor de Nit el té a l’inici i al menú de pausa. Les partides online necessiten connexió a internet.
 
 Els codis QR d’invitació de Brisca i Botifarra es generen al navegador, amb QR Code Generator 1.4.4 (MIT; vegeu TAULA-QR-LICENSE.txt). No s’envia l’enllaç privat a cap servei generador de QR.
+
+## Navegació persistent
+
+Els jocs s’obren en un marc del mateix origen dins La Taula. La pantalla completa pertany al document exterior, així no es tanca quan es canvia de joc o es torna al menú. Els enllaços antics i d’invitació s’obren al portal mantenint el fragment privat.

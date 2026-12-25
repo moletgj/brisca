@@ -1,7 +1,9 @@
 /* Shared UI. All QR generation and installation handling are local. */
 (function(){
 'use strict';
-const doc=document,full=()=>!!(doc.fullscreenElement||doc.webkitFullscreenElement),installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const doc=document,ownFull=()=>!!(doc.fullscreenElement||doc.webkitFullscreenElement);
+const shell=()=>{try{return window.parent!==window&&window.parent.location.origin===location.origin&&window.parent.LaTaula?.isShell?window.parent.LaTaula:null}catch{return null}};
+const full=()=>shell()?.isFullscreen()??ownFull(),installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const svg=expand=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(expand?'M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5':'M3 8h5V3M21 8h-5V3M16 21v-5h5M8 21v-5H3')+'"/></svg>';
 let statusTimer,installPrompt=null;
 function status(message){
@@ -14,11 +16,13 @@ function syncFull(){
 function fullscreenButton(text=false){const b=doc.createElement('button');b.type='button';b.dataset.taulaFullscreen='';if(text)b.dataset.taulaText='yes';b.className='taula-fullscreen '+(text?'taula-text-btn':'');syncOne(b);b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleFull()});return b}
 function syncOne(b){const active=full();b.setAttribute('aria-pressed',String(active));b.setAttribute('aria-label',active?'Surt de pantalla completa':'Pantalla completa');b.title=active?'Surt de pantalla completa':'Pantalla completa';b.innerHTML=svg(!active)+(b.dataset.taulaText==='yes'?'<span>'+(active?'Surt de pantalla completa':'Pantalla completa')+'</span>':'')}
 async function toggleFull(){
+ const parent=shell();if(parent){await parent.toggleFullscreen();syncFull();return}
  try{if(full()){const exit=doc.exitFullscreen||doc.webkitExitFullscreen;if(exit)await exit.call(doc);else throw Error()}
  else{const el=doc.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;if(!req)throw Error();await req.call(el)}
  syncFull()}catch{status(installed()?'Ja tens l’aplicació oberta sense les barres del navegador.':'El navegador no permet pantalla completa aquí. Des de La Taula, afegeix-la a la pantalla d’inici.')}
 }
-doc.addEventListener('fullscreenchange',syncFull);doc.addEventListener('webkitfullscreenchange',syncFull);
+function changedFull(){syncFull();try{doc.querySelector('#taula-shell iframe')?.contentWindow?.LaTaula?.syncFullscreen()}catch{}}
+doc.addEventListener('fullscreenchange',changedFull);doc.addEventListener('webkitfullscreenchange',changedFull);
 
 function hints(){
  const el=doc.getElementById('taula-install-help');if(!el)return;
@@ -39,6 +43,9 @@ function setup(){
  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./taula-sw.js',{scope:'./'}).catch(()=>{});
  syncFull()
 }
+function goHome(){const parent=shell();if(parent){parent.exitGame();return}location.href='./?v=8'}
+// Menu and mode changes stay in the outer app instead of loading a new top-level page.
+doc.addEventListener('click',e=>{const a=e.target.closest('a[href]');const parent=shell();if(!a||!parent||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target==='_blank')return; const u=new URL(a.href);if(u.origin!==location.origin)return;if(u.pathname===new URL('./',location.href).pathname){e.preventDefault();parent.exitGame()}else if(parent.openLink(u.href)){e.preventDefault()}});
 function mountInviteQR(link,ready){
  const share=doc.getElementById('shareLink');if(!share)return;
  const bar=share.parentElement,old=bar.querySelector('.taula-qr-toggle');if(old)old.remove();
@@ -55,5 +62,5 @@ function mountInviteQR(link,ready){
   }catch{status('No s’ha pogut generar el QR. Pots copiar l’enllaç igualment.')}
  }
 }
-window.LaTaula={mountInviteQR};if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
+window.LaTaula={mountInviteQR,goHome,toggleFullscreen:toggleFull,isFullscreen:ownFull,syncFullscreen:syncFull};if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
 })();
