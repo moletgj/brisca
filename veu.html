@@ -268,6 +268,76 @@ body[data-page=guess] .prize{margin:8px 0}
 @media(max-height:700px){.prize{margin-top:6px;padding:5px 10px}}
 .veu-portal{display:block;color:inherit;text-align:center;padding:12px;margin:12px 0;border-radius:12px;border:1px solid currentColor;text-decoration:none;font-weight:700}
 body .veu-fullscreen{display:grid;place-items:center;min-height:44px;width:44px;min-width:44px;padding:0;border-radius:15px;background:#d3b9fa;color:#352745;border:1px solid #8866ab;box-shadow:0 3px 6px #0005;font-size:23px} .landing header .brand{margin-right:auto}.landing header{gap:7px}
+/* Game Studio playtest polish: touch targets, responsive layout and feedback. */
+.back,.help{width:44px;min-width:44px;min-height:44px}
+.stepper button{width:46px;min-height:46px}
+.block .line>* ,.summary button,.teamNo,.mini{min-height:44px}
+.setting{min-height:48px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #9255cb;outline-offset:3px}
+nav b{min-width:0;overflow-wrap:anywhere}nav .veu-fullscreen{margin-left:auto}
+.modeRow>span:nth-child(2){min-width:0;display:grid;gap:3px;line-height:1.04}
+.modeRow small{display:block;color:var(--soft);font:800 .73rem/1.18 Nunito,sans-serif;letter-spacing:0}
+.modeRow:hover,.modeRow:focus-visible{background:#f5e8ff;border-radius:12px}
+.modeRow{min-height:54px}
+.veu-portal{min-height:44px}
+.privacy-note{font-size:.82rem;line-height:1.35;color:var(--soft);text-align:center;margin:10px 0}
+#status:not(:empty){border-radius:14px;background:#efe2f5;padding:9px 12px;font-weight:850;line-height:1.35;min-height:0}
+#status[data-tone=record]:not(:empty){background:#ffe5d7;color:#9c2900}
+@media (max-width:350px){
+ .modeRow{font-size:1.16rem;gap:5px;min-height:51px}
+ .modeRow small{font-size:.66rem}
+ .intro{height:105px}
+ .art.mascot{width:min(37%,15vh)}
+ .block .line{flex-wrap:wrap}
+ .block .line>*{flex:1 1 43%}
+}
+@media (min-width:700px){
+ body[data-page=home] main,body[data-page=turn] main,body[data-page=free] main{width:min(100%,960px);max-width:960px;padding-inline:24px}
+ .landing{min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:10px 22px}
+ .landing header,.landing .foot,.landing .veu-portal{grid-column:1/-1}
+ .landing .intro{grid-column:1;grid-row:2;min-height:160px;margin-bottom:0}
+ .landing .quick{grid-column:1;grid-row:3;align-self:start;margin:0}
+ .landing .modes{grid-column:2;grid-row:2/4;margin:0;grid-template-rows:none;grid-auto-rows:minmax(47px,auto)}
+ .landing .modeRow{font-size:clamp(1.02rem,2.1vw,1.4rem);grid-template-columns:16% minmax(0,1fr) 22px;gap:7px;min-height:46px}
+ .landing .modeRow+.modeRow:before{left:18%}
+ .landing .pic i{width:min(100%,44px)}
+ .landing .kids .pic i{width:min(85%,36px)}
+ .landing .intro h1{font-size:clamp(2.5rem,5vw,3.8rem)}
+ .landing .intro p{font-size:1rem}
+ .landing .art.mascot{width:min(37%,150px)}
+ .landing .quick.primary{font-size:clamp(1.4rem,3vw,2.05rem)}
+ .landing .veu-portal{margin:0}
+ .steps{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:10px}
+ .phase{min-width:0}
+ .phaseTop{flex-wrap:wrap;gap:7px}
+ .phaseTop h2{font-size:1.22rem}
+ .phaseTop b{padding:5px 9px}
+ .phaseTop i{margin-left:0}
+ .steps .phase button{font-size:1rem}
+ .steps .listen{flex-wrap:wrap;gap:5px}
+ .steps .phase .rate{width:100%;min-height:44px}
+ body[data-page=free] .view{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;align-items:start}
+ body[data-page=free] nav,body[data-page=free] h1,body[data-page=free] .spectrum,body[data-page=free] .privacy-note{grid-column:1/-1}
+ body[data-page=free] .panel{border:var(--rule);border-radius:20px;padding:13px}
+}
+@media (min-width:700px) and (max-height:500px){
+ .landing{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:7px 17px}
+ .landing .intro{height:105px;min-height:105px}
+ .landing .art.mascot{max-height:100px;width:85px}
+ .landing .modes{grid-template-columns:repeat(2,minmax(0,1fr));grid-column:2;grid-row:2/4;gap:6px;border:none}
+ .landing .modeRow{border:1px solid #dac7c1;border-radius:12px;padding:4px;grid-template-columns:30px minmax(0,1fr) 15px;min-height:59px;font-size:1.02rem}
+ .landing .modeRow+.modeRow:before{display:none}
+ .landing .pic i{width:30px}
+ .landing .modeRow small{font-size:.65rem}
+ .landing .modeRow svg{width:15px}
+ .landing .foot button{min-height:44px}
+ .landing .veu-portal{padding:9px}
+ body[data-page=turn] .view{min-height:0}
+ body[data-page=turn] .who{margin:5px 0}
+ .steps .phase{padding:8px;gap:6px}
+ .steps .phase .rate{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){.view,.confetti i,.score,body.busy .spectrum i{animation:none!important}.phase{transition:none}}
 </style><meta name="theme-color" content="#191139"><link rel="manifest" href="taula.webmanifest?v=10"><link rel="apple-touch-icon" href="taula-icon-192.png"><link rel="stylesheet" href="taula-ui.css?v=10"></head>
 <body><main><div id="screen"></div><p id="status" role="status"></p></main>
 <div id="quit" hidden role="dialog" aria-modal="true" aria-labelledby="question"><div class="panel"><h2 id="question">Vols deixar la partida?</h2><p>Es perdran els punts d’aquesta partida.</p><div class="stack"><button class="primary" onclick="resumeGame()">Continua jugant</button><button onclick="home()">Surt de la partida</button></div></div></div>
@@ -506,7 +576,7 @@ function action(kind,slot,label,style) {
   return `<button class="action ${style}" data-${kind}="${slot}" onclick="autoChain=false;${kind}(${slot})" aria-pressed="false" data-label="${label}">${icon(kind==='play'?'play':'mic')}<span>${label}</span></button>`;
 }
 function freeMode(){
-  draw('free',nav('Mode lliure')+`<h1>La teva veu</h1>${spectrum()}
+  draw('free',nav('Mode lliure')+`<h1>La teva veu</h1><p class="privacy-note">Les gravacions es processen en aquest dispositiu. No s’envien a cap servidor.</p>${spectrum()}
     <div class="panel"><h2><b>1</b> Frase original</h2>${action('record',0,'Grava la frase','primary')}${action('play',0,'Escolta al revés','')}</div>
     <div class="panel"><h2><b>2</b> La teva imitació</h2>${action('record',1,'Grava la imitació','secondary')}${action('play',1,'Escolta el resultat','')}</div>`);
   show('Toca el micro per començar.');
@@ -584,7 +654,7 @@ let rounds=3,level=1,speed=0.8,blind=false,teams=2,side=arr(12).map(i=>i%2),auto
 const btn=(t,fn,c='')=>'<button class="'+c+'" onclick="'+fn+'">'+t+'</button>';
 const primary=(t,fn)=>btn(t+icon('right'),fn,'primary');
 function goBack(){
- if(pending)return;
+ if(pending)window.pauseAudio();
  if(page==='categories'||page==='editor')return setup();
  if(!quitBox.hidden)return resumeGame();
  if(page==='gallery'&&fromScores)return scores(true);
@@ -602,13 +672,13 @@ function home(){
  draw('home','<div class="landing"><header><div class="brand">'+art(25,21,79,49,'logo')+'La veu<br>al revés</div><button class="help" aria-label="Ajuda" onclick="help()">'+icon('help')+'</button>'+fullButton()+'</header>'+
  '<div class="intro"><h1>Què diu?</h1><p>Escolta, imita i endevina.</p>'+art(37,190,208,22,'swoop')+art(227,53,145,176,'mascot')+'</div>'+
  btn(icon('bolt')+'Partida ràpida',"choose('quick')",'quick primary')+
- '<div class="modes">'+Object.entries(modes).slice(1).map(([m,[ic,t]],i)=>btn('<span class="pic">'+art(...menuPics[i])+'</span><span>'+t+'</span>'+icon('right'),"choose('"+m+"')",'modeRow '+m)).join('')+'</div>'+
+ '<div class="modes">'+Object.entries(modes).slice(1).map(([m,[ic,t,d]],i)=>btn('<span class="pic">'+art(...menuPics[i])+'</span><span>'+t+'<small>'+d+'</small></span>'+icon('right'),"choose('"+m+"')",'modeRow '+m)).join('')+'</div>'+
  '<div class="row foot">'+btn(art(42,700,44,34)+'Galeria','gallery(false)')+btn(art(219,699,38,36)+'Paraules','studio()')+'</div><a class="veu-portal" href="./?v=10">← Tots els jocs de Remena!</a></div>')
 }
 function help(){
  draw('help',nav('Com s’hi juga?')+'<h1>De l’inrevés <em>al dret</em></h1>'+
  ['Cada pista comença a 0,80×. Toca la velocitat per passar a 1×. Toca el micro, imita el so i torna a tocar-lo. Escolta el resultat abans de respondre. Pots repetir la gravació sense perdre punts.','Pots guanyar 50, 35 o 20 punts segons l’intent. Cada repetició del pas 1 resta 5 punts i demanar una pista en resta 10, fins a zero. Escoltar la teva imitació és gratuït. Cada tres encerts seguits sumes 50 punts extra. No hi ha cronòmetre.','En mode infantil sempre tens tres dibuixos i guanyes una estrella per encert. A supervivència, perds una vida quan esgotes els tres intents.','En cas d’empat al primer lloc, els finalistes juguen rondes extra. Al telèfon espatllat, tothom imita la gravació anterior i al final podeu escoltar la cadena.','Les gravacions són temporals. Només es desen al mòbil les favorites i les paraules que afegeixis.'].map(t=>'<div class="panel"><p>'+t+'</p></div>').join('')+
- btn('Efectes i vibració · '+(fx?'Sí':'No'),"fx=!fx;put('fx',fx);help()")+'<p class="sub">3.5 · 1.000 pistes · Veu generada amb ElevenLabs · Ús no comercial. Imatges Fluent Emoji de Microsoft, llicència MIT.</p>'+primary('Entesos','home()'))
+ btn('Efectes i vibració · '+(fx?'Sí':'No'),"fx=!fx;put('fx',fx);help()")+'<p class="sub">3.6 · 1.000 pistes · Veu generada amb ElevenLabs · Ús no comercial. Imatges Fluent Emoji de Microsoft, llicència MIT.</p>'+primary('Entesos','home()'))
 }
 function choose(m){
  mode=m;if(m==='free')return freeMode();
@@ -743,8 +813,8 @@ function guess(){
  if(mode==='chain'){match.chain.push(clips[1]);if(match.pos+1<match.queue.length){match.pos++;handoff()}else chainEnd();return}
  let m=match;
  draw('guess',roundNav()+prize()+'<div class="scene"><p class="badge">'+bank[m.category][0]+''+'</p><h1>Pas 3 · <em>Endevina</em></h1></div>'+
- (blind?'<input id="txt" placeholder="Escriu aquí" autocomplete="off" onkeydown="if(event.key===\'Enter\')written()">'+btn('Comprova','written()','primary'):
- '<div class="grid '+(!level?'children':'')+'">'+m.options.map((w,i)=>'<button class="option" '+(m.miss.includes(i)?'disabled':'')+' onclick="answer('+i+')">'+(level?E(w[0]):img(w[2]))+'</button>').join('')+'</div>')+
+ (blind?'<input id="txt" aria-label="Resposta" placeholder="Escriu aquí" autocomplete="off" onkeydown="if(event.key===\'Enter\')written()">'+btn('Comprova','written()','primary'):
+ '<div class="grid '+(!level?'children':'')+'">'+m.options.map((w,i)=>'<button class="option" '+(!level?'aria-label="'+E(w[0])+'" ':'')+(m.miss.includes(i)?'disabled':'')+' onclick="answer('+i+')">'+(level?E(w[0]):img(w[2]))+'</button>').join('')+'</div>')+
  (level?btn(m.used?'Comença per '+E(m.item[0][0].toUpperCase())+' · '+m.item[0].replace(/[^a-zà-ÿ]/gi,'').length+' lletres':'Pista · '+(award().value?'−'+Math.min(10,award().value)+' punts':'gratis'),'match.used=true;guess()','text'):'')+action('play',1,'Escolta la imitació','')+btn('Torna a gravar','stopPlayback();turn()','text'))
 }
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
@@ -841,7 +911,7 @@ function del(i,isWord,b){
  Vault.remove(isWord?entry[3]:entry.id);isWord?studio():gallery(fromScores)
 }
 function studio(){
- clearAudio();draw('studio',nav('Paraules pròpies')+'<h1>La teva <em>col·lecció</em></h1><p class="sub">Escriu la paraula i digues-la del dret. Amb quatre gravacions ja pots triar «Les meves» al torneig normal. Amb una ja pots jugar amb resposta escrita.</p><input id="word" maxlength="48" placeholder="Paraula o frase curta">'+action('record',0,'Grava la paraula','secondary')+action('play',0,'Prova-la al revés','')+btn('Desa la paraula','addWord()','primary')+'<div class="panel"><h2>Les meves · '+own.length+'</h2>'+own.map((w,i)=>'<div class="row">'+btn('▶ '+E(w[0]),'listenFile('+w[3]+')')+btn('Elimina','del('+i+',true,this)','mini')+'</div>').join('')+'</div>')
+ clearAudio();draw('studio',nav('Paraules pròpies')+'<h1>La teva <em>col·lecció</em></h1><p class="sub">Escriu la paraula i digues-la del dret. Amb quatre gravacions ja pots triar «Les meves» al torneig normal. Amb una ja pots jugar amb resposta escrita.</p><input id="word" aria-label="Paraula o frase curta" maxlength="48" placeholder="Paraula o frase curta">'+action('record',0,'Grava la paraula','secondary')+action('play',0,'Prova-la al revés','')+btn('Desa la paraula','addWord()','primary')+'<div class="panel"><h2>Les meves · '+own.length+'</h2>'+own.map((w,i)=>'<div class="row">'+btn('▶ '+E(w[0]),'listenFile('+w[3]+')')+btn('Elimina','del('+i+',true,this)','mini')+'</div>').join('')+'</div>')
 }
 async function addWord(){
  let label=$('word').value.trim(),id=String(Date.now());

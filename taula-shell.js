@@ -4,9 +4,9 @@
 const container=document.getElementById('taula-shell'),landing=document.querySelector('main.landing')||document.querySelector('main');
 if(!container||!landing||window!==window.top||!window.LaTaula)return;
 const base=new URL('./',location.href),routes={
- 'brisca-online':'online.html?v=16','brisca-ia':'solo.html?v=16',
- 'botifarra-online':'botifarra.html?v=16','botifarra-ia':'botifarra.html?mode=solo&v=16',
- impostor:'impostor.html?v=4',veu:'veu.html?v=1'
+ 'brisca-online':'online.html?v=17','brisca-ia':'solo.html?v=17',
+ 'botifarra-online':'botifarra.html?v=17','botifarra-ia':'botifarra.html?mode=solo&v=16',
+ impostor:'impostor.html?v=17',veu:'veu.html?v=17'
 };
 const names={'brisca-online':'Brisca en línia','brisca-ia':'Brisca contra la màquina','botifarra-online':'Botifarra en línia','botifarra-ia':'Botifarra contra la màquina',impostor:'L’Impostor',veu:'La Veu al Revés'};
 let frame=null,activeRoute=null;
