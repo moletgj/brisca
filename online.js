@@ -94,8 +94,9 @@ function host(){
 function join(){
  if(!guestLink||!window.Peer){setStatus('Enllaç no vàlid o servei no disponible.');return}
  role='guest';room=incomingRoom;token=incomingKey;guestDialog('Obrint la connexió…');net('Connectant');closed=false;
- const instance=peer=new Peer(peerOptions());
- instance.on('open',()=>{if(peer!==instance)return;
+ const instance=peer=new Peer('brisca-guest-'+chars(),peerOptions());
+ const openTimer=setTimeout(()=>{if(peer===instance&&!connected)setStatus('El servei de connexió no respon. Torna-ho a provar.')},20000);
+ instance.on('open',()=>{clearTimeout(openTimer);if(peer!==instance)return;
   const c=conn=instance.connect('brisca-'+room,{reliable:true,serialization:'json'});
   let authTimer=setTimeout(()=>{if(!connected&&conn===c){c.close();disconnected(c,'No hi ha resposta de l’amfitrió. Torna a connectar.')}},40000);
   c.on('open',()=>{if(conn!==c)return;setStatus('Sincronitzant la partida…');send({t:'hello',v:1,token})});
