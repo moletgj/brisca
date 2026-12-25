@@ -38,7 +38,7 @@ function lobby(){
  if(guestLink)$('joinBtn').onclick=join;else $('hostBtn').onclick=()=>{target=+$('target').value;host()};
 }
 function invite(){
- let u=new URL(location.href);u.hash=new URLSearchParams({room,key:token}).toString();
+ let u=new URL(location.href);u.search='?v=5';u.hash=new URLSearchParams({room,key:token}).toString();
  return u.href
 }
 function hostDialog(message){
@@ -46,6 +46,7 @@ function hostDialog(message){
  show('<h2 id="modalTitle">'+(g?'Partida en pausa':'Convida el teu rival')+'</h2><p>Envia aquest enllaç. Mantén aquesta pàgina oberta mentre l’altra persona entra.</p><label for="connCode">Enllaç privat de la partida</label><textarea id="connCode" readonly rows="3"></textarea><div class="link-actions"><button class="action-btn" id="copyLink">Copia l’enllaç</button><button class="action-btn secondary" id="shareLink">Comparteix</button></div><div class="online-status" id="onlineStatus"></div><div class="modal-actions"><button class="action-btn secondary" id="exitBtn">Surt</button>'+(connected?'<button id="resumeBtn" class="action-btn">Continua</button>':'')+'</div>','connection');
  $('connCode').value=link;setStatus(message);$('copyLink').disabled=!relay?.open;$('shareLink').disabled=!relay?.open;$('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(link);notice('Enllaç copiat')}catch{$('connCode').focus();$('connCode').select();notice('Selecciona i copia l’enllaç')}};
  $('shareLink').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Partida de Brisca',url:link})}catch(e){if(e.name!=='AbortError')notice('No s’ha pogut compartir')}}else $('copyLink').click()};
+ window.LaTaula?.mountInviteQR(link,relay?.open===true);
  $('exitBtn').onclick=leave;if(connected)$('resumeBtn').onclick=hide;else if(!relay?.open){const retry=document.createElement('button');retry.className='action-btn secondary';retry.textContent='Torna-ho a provar';retry.onclick=()=>{cleanupRelay();relayConnect();hostDialog('Reconnectant…')};$('onlineStatus').append(document.createElement('br'),retry)}
 }
 function guestDialog(message){

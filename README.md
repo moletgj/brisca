@@ -19,3 +19,9 @@ Motor JavaScript compartit amb Brisca Android 0.1.1. Regles: [Fournier](https://
 ## L’Impostor de Nit
 
 Versió web basada en els recursos HTML originals de l’APK 6.3.1. Es juga en un únic dispositiu, amb 3–8 jugadors, 125 cartes il·lustrades, 24 avatars, pistes orals i votacions secretes; partides ràpides i tornejos de 3–10 rondes. No utilitza el relé ni cap servidor de joc, ni accedeix al micròfon. Els noms i les preferències només es guarden al navegador si l’usuari ho permet; si es recarrega la pàgina, només es recuperen els resultats acabats del torneig.
+
+## Pantalla completa i instal·lació
+
+La Taula es pot obrir com una app web instal·lable (PWA): manifest, icones i memòria cau només de fitxers estàtics. A Chrome/Android tria Instal·la La Taula o el menú del navegador. A Safari iOS afegeix-la a la pantalla d’inici. El botó de pantalla completa dels jocs utilitza la funció del navegador quan està disponible. L’Impostor de Nit el té a l’inici i al menú de pausa. Les partides online necessiten connexió a internet.
+
+Els codis QR d’invitació de Brisca i Botifarra es generen al navegador, amb QR Code Generator 1.4.4 (MIT; vegeu TAULA-QR-LICENSE.txt). No s’envia l’enllaç privat a cap servei generador de QR.

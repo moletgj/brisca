@@ -146,7 +146,7 @@ function rememberSolo(){save();soloBackup=g;clearTimeout(timer)}
 function clearOverlay(){blocked=false;$('modal').classList.add('hidden')}
 function send(m){return relay?.send({...m,gameCode:'botifarra'})===true}
 function publish(){if(lan.mode==='host'&&lan.connected)send(L.state(g,lan.seat,lan.rev))}
-function invitation(){const u=new URL(location.href);u.search='?v=1';u.hash=new URLSearchParams({game:'botifarra',room,key}).toString();return u.href}
+function invitation(){const u=new URL(location.href);u.search='?v=2';u.hash=new URLSearchParams({game:'botifarra',room,key}).toString();return u.href}
 function stopSocket(){clearTimeout(retryTimer);const old=relay;relay=null;old?.close()}
 function leaveLan(){stopped=true;stopSocket();clearTimeout(timer);location.href='./'}
 function lanMenu(){
@@ -167,6 +167,7 @@ function hostLobby(message){
  for(const id of ['copyLink','shareLink'])$(id).disabled=!isReady;
  $('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(invitation());notice('Enllaç copiat')}catch{$('inviteLink').focus();$('inviteLink').select();notice('Selecciona i copia l’enllaç')}};
  $('shareLink').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Partida de Botifarra',url:invitation()})}catch(e){if(e.name!=='AbortError')notice('No s’ha pogut compartir')}}else $('copyLink').click()};
+ window.LaTaula?.mountInviteQR(invitation(),isReady);
  $('leaveLan').onclick=confirmLeave;if($('resumeLan'))$('resumeLan').onclick=closeModal;if($('retryLan'))$('retryLan').onclick=()=>{stopSocket();hostLobby('Reconnectant…');connect('host')}
 }
 function joinStart(){
