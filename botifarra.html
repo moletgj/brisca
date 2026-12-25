@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#122d2b"><title>Botifarra</title><link rel="stylesheet" href="botifarra-style.css?v=1"></head>
+<body><main id="game" aria-label="Taula de Botifarra">
+<header class="hud">
+ <button class="score-group" id="scoreBoard" aria-label="Històric de punts" title="Històric de punts"><div class="score ours"><span>NOSALTRES</span><strong id="scoreUs">0</strong><i id="barUs"></i></div><div class="score rivals"><span>RIVALS</span><strong id="scoreThem">0</strong><i id="barThem"></i></div></button>
+ <div class="trump-pill" id="trumpPill"><span id="trumpIcon">◇</span><div><small>TRIOMF</small><strong id="trumpLabel">Pendent</strong></div><b id="multBadge">×1</b></div>
+ <div class="hud-actions"><div class="round" id="roundLabel">Mà 1</div><button id="wifi" class="icon-btn wifi-btn" title="Jugar en línia" aria-label="Jugar en línia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a14 14 0 0 1 18 0M6.5 12.5a9 9 0 0 1 11 0M10 16a3 3 0 0 1 4 0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg></button><button id="recent" class="icon-btn" title="Darrera basa" aria-label="Darrera basa" disabled>▤</button><button id="settings" class="icon-btn" title="Configuració" aria-label="Configuració">⚙</button></div>
+</header>
+<section class="table" aria-label="Taula de joc">
+ <div class="inner-line"></div>
+ <div id="seat2" class="seat top"><div class="seat-label"><i class="avatar">◆</i><span>Company</span><small class="ai-badge">IA</small><small class="dealer"></small></div><div class="back-hand"></div><small class="seat-call"></small></div>
+ <div id="seat3" class="seat left"><div class="seat-label"><i class="avatar">●</i><span>Rival 1</span><small class="ai-badge">IA</small><small class="dealer"></small></div><div class="back-hand"></div><small class="seat-call"></small></div>
+ <div id="seat1" class="seat right"><div class="seat-label"><i class="avatar">●</i><span>Rival 2</span><small class="ai-badge">IA</small><small class="dealer"></small></div><div class="back-hand"></div><small class="seat-call"></small></div>
+ <div class="trick" id="trick" aria-label="Cartes sobre la taula"><div id="slot2" class="slot north"></div><div id="slot3" class="slot west"></div><div id="slot1" class="slot east"></div><div id="slot0" class="slot south"></div><div class="table-brand" id="tableBrand"><span>✦</span><strong>BOTIFARRA</strong><small>EL JOC DE TAULA</small></div></div>
+ <div class="bottom-zone"><div class="turn-line"><span id="trickLabel" class="trick-pill">Basa 1 de 12</span><strong id="turnText" aria-live="polite">Carregant...</strong><span id="variantLabel" class="variant">Lliure</span></div>
+ <div id="humanActions" class="human-actions" aria-label="Decisions"></div>
+ <div class="hand" id="hand" aria-label="Les teves cartes"></div>
+ <div class="hand-foot"><span id="handLabel">TU · 12 CARTES</span><span id="legalText">Partida a 101 punts</span></div></div>
+</section>
+<div class="overlay hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card" id="modalContent"></div></div>
+<div class="notice hidden" id="notice" role="status"></div>
+</main><script src="botifarra-deck.js?v=1"></script><script src="botifarra-engine.js?v=1"></script><script src="botifarra-protocol.js?v=1"></script><script src="relay-config.js?v=4"></script><script src="relay.js?v=4"></script><script src="botifarra-app.js?v=1"></script></body></html>

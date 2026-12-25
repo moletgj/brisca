@@ -1,0 +1,232 @@
+(function(){
+'use strict';
+const B=window.Boti,L=window.BotiLan,$=id=>document.getElementById(id);
+const names=['Tu','Rival 2','Company','Rival 1'], k='botifarra-game-v2', prefKey='botifarra-pref-v2';
+const defaultPrefs={variant:'occidental',santBotifarra:false,speed:650,assist:true};
+let prefs=Object.assign({},defaultPrefs,read(prefKey)||{}),g,blocked=false,timer=null,noticeTimer=null;
+let lan={mode:'solo'},soloBackup=null;
+const online=()=>lan.mode==='host'||lan.mode==='guest';
+
+const remoteSeat=()=>lan.mode==='host'?lan.seat:lan.mode==='guest'?(4-lan.seat)%4:-1;
+function read(key){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
+function save(){try{if(lan.mode==='solo')localStorage.setItem(k,JSON.stringify(g));localStorage.setItem(prefKey,JSON.stringify(prefs))}catch{}}
+function restored(){let x=read(k);if(x&&x.version===2&&x.hands?.length===4&&['declare','double','play','trickEnd','handEnd','gameEnd'].includes(x.phase))return B.ensureHistory(x);return B.newGame({...prefs,dealer:0})}
+g=restored();
+const suitColors={oros:'#dba62b',copes:'#bd4535',espases:'#3a8596',bastos:'#54864c'};
+function icon(s){
+ const outline='#3b2b20';
+ if(s==='oros')return '<circle cx="50" cy="50" r="36" fill="#dbad3c" stroke="'+outline+'" stroke-width="5"/><circle cx="50" cy="50" r="27" fill="#eac15a" stroke="#996728" stroke-width="3"/><path d="M56 29c-13 0-19 10-19 18l-6 7 9 2c1 10 5 10 13 12l2 9h15l-7-13c12-12 8-29-7-35Z" fill="#b27c30" stroke="#77501d" stroke-width="2"/><path d="M20 50h6m48 0h6M50 20v6m0 48v6" stroke="#966927" stroke-width="3"/>';
+ if(s==='copes')return '<path d="M18 18h64l-7 24Q68 57 54 59V78l17 5v8H29v-8l17-5V59Q29 55 25 42Z" fill="#ac3931" stroke="'+outline+'" stroke-width="4"/><path d="M15 16Q50 9 85 16v8Q50 32 15 24Z" fill="#e9b64d" stroke="'+outline+'" stroke-width="3"/><path d="M30 33l7 14m13-12v20m20-22-7 14M34 84h32" stroke="#e9be64" stroke-width="4" stroke-linecap="round"/>';
+ if(s==='espases')return '<path d="M50 5L69 60 50 73 31 60Z" fill="#dbe5e1" stroke="'+outline+'" stroke-width="4"/><path d="M50 9V65" stroke="#60989e" stroke-width="4"/><path d="M23 65Q50 57 77 65l-2 10H25Z" fill="#dfb54e" stroke="'+outline+'" stroke-width="3"/><path d="M44 74h12v17H44Z" fill="#a64037" stroke="'+outline+'" stroke-width="3"/><circle cx="50" cy="94" r="5" fill="#d8a53b" stroke="'+outline+'" stroke-width="2"/>';
+ return '<path d="M48 91 40 56C19 42 21 18 42 8 64-1 80 20 72 38 68 48 58 54 59 65l8 24Z" fill="#568348" stroke="'+outline+'" stroke-width="4"/><path d="M43 18q-12 15 4 25m13-25q10 10-3 25m-2 19 6 22" stroke="#b1ba64" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M47 64q-19-3-19-18 17 2 19 18m10-25q15 0 17-11-15-1-17 11" fill="#997a35" stroke="'+outline+'" stroke-width="2"/>';
+}
+function suitSVG(s){return B.SUITS.includes(s)?'<svg viewBox="0 0 100 100" aria-hidden="true">'+icon(s)+'</svg>':'<span aria-hidden="true">✦</span>'}
+function face(c){
+ const key=B.id(c),src=(window.BOTI_CARD_DATA&&window.BOTI_CARD_DATA[key])||('cards/'+key+'.png');
+ return '<img class="card-art" src="'+src+'" alt="" draggable="false" decoding="async" />';
+}
+function cardHTML(c,cls='',button=false){
+ const name=(c.n===9?'Manilla':c.n===1?'As':c.n===10?'Sota':c.n===11?'Cavall':c.n===12?'Rei':c.n)+' de '+B.LABEL[c.s].toLowerCase();
+ return '<'+(button?'button type="button"':'div')+' class="card '+cls+'" '+(button?'data-card="'+B.id(c)+'" aria-label="'+name+'"':'aria-label="'+name+'"')+'>'+face(c)+'</'+(button?'button':'div')+'>';
+}
+function badge(c){return '<span class="back-count">'+c+'</span>'}
+function render(){
+ $('wifi').classList.toggle('connected',online()&&lan.connected);$('wifi').title=online()?'Partida en línia':'Jugar en línia';$('scoreUs').textContent=g.scores[0];$('scoreThem').textContent=g.scores[1];$('barUs').style.width=Math.min(100,g.scores[0]/101*100)+'%';$('barThem').style.width=Math.min(100,g.scores[1]/101*100)+'%';
+ $('roundLabel').textContent='Mà '+g.round;$('trumpLabel').textContent=g.trump?B.LABEL[g.trump]:'Pendent';$('trumpIcon').innerHTML=g.trump?suitSVG(g.trump):'◇';$('multBadge').textContent='×'+g.mult;
+ $('trickLabel').textContent='Basa '+g.trickNo+' de 12';$('variantLabel').textContent=g.variant==='occidental'?'Lliure':'Obligada';$('recent').disabled=!g.lastTrick.length;
+ for(let p=1;p<4;p++){let elem=$('seat'+p),h=g.hands[p].length;let seatBadge=elem.querySelector('.ai-badge');seatBadge.textContent=p===remoteSeat()?'HUMÀ':'IA';seatBadge.classList.toggle('human-badge',p===remoteSeat());elem.querySelector('.dealer').textContent=p===g.dealer?'R':'';elem.classList.toggle('turn',g.turn===p&&!['handEnd','gameEnd','trickEnd'].includes(g.phase));
+  elem.querySelector('.back-hand').innerHTML=h?Array.from({length:Math.min(5,h)},()=>'<div class="back-card"></div>').join('')+badge(h):'';
+  let call=g.callLog.filter(o=>o.p===p).at(-1);elem.querySelector('.seat-call').textContent=['declare','double'].includes(g.phase)?call?.label||'':''}
+ for(let p=0;p<4;p++){let slot=$('slot'+p),t=g.trick.find(o=>o.p===p);slot.innerHTML=t?cardHTML(t.card):'';slot.classList.toggle('winner',g.phase==='trickEnd'&&g.turn===p)}
+ $('tableBrand').classList.toggle('hidden',g.trick.length>0);
+ let legalIds=new Set(g.phase==='play'&&g.turn===0?B.legal(g.hands[0],g.trick,g.trump,0,g.variant).map(B.id):[]);
+ let hide=g.phase==='declare'&&g.bidder!==0&&g.dealer===2;
+ $('hand').innerHTML=g.hands[0].map(c=>hide?'<div class="card hidden-card" aria-label="Carta tapada"></div>':cardHTML(c,g.phase==='play'&&g.turn===0?(legalIds.has(B.id(c))?'playable':(prefs.assist?'locked':'waiting')):'waiting',true)).join('');
+ $('hand').querySelectorAll('button').forEach(btn=>{btn.addEventListener('click',()=>onCard(btn.dataset.card))});
+ $('handLabel').textContent='TU · '+g.hands[0].length+' CARTES'+(g.dealer===0?' · REPARTEIXES':'');
+ const a=$('humanActions');a.innerHTML='';
+ const btn=(label,action,s,secondary=false)=>{let b=document.createElement('button');b.type='button';b.className='action-btn'+(secondary?' secondary':'');b.innerHTML=(s?suitSVG(s):'')+label;b.addEventListener('click',action);a.appendChild(b)};
+ let msg='',help=online()?'En línia · 2 humans · 2 IA':'Individual · 3 IA · a 101 punts';
+ if(g.phase==='declare'){
+  msg=g.turn===0?'Tria el triomf':names[g.turn]+' tria el triomf…';
+  if(g.turn===0){B.SUITS.forEach(s=>btn(B.LABEL[s],()=>action('declare',s),s));btn('Botifarra',()=>action('declare','botifarra'),'botifarra');if(g.bidder===g.dealer)btn('Delego',()=>action('declare','delega'),null,true);help='Sense triomf: ×2'}
+ } else if(g.phase==='double'){
+  msg=g.turn===0?'Vols '+B.doubleName(g).toLowerCase()+'?':names[g.turn]+' decideix…';help='Valor de la mà ×'+g.mult;
+  if(g.turn===0){btn(B.doubleName(g),()=>action('double',true));btn('Bé',()=>action('double',false),null,true)}
+ }else if(g.phase==='play'){msg=g.turn===0?'Et toca jugar':names[g.turn]+' juga…';if(g.turn===0)help=prefs.assist?legalIds.size+' cartes permeses':'Tria una carta';}
+ else if(g.phase==='trickEnd'){msg=g.turn===0?'Has guanyat la basa':names[g.turn]+' guanya la basa';help='+'+B.scoreTrick(g.trick)+' punts de mà'}
+ else {msg=g.phase==='gameEnd'?'Partida acabada':'Mà acabada';help='Puntuació actualitzada'}
+ if(online()&&!lan.connected)msg='Partida en pausa';else if(lan.mode==='guest'&&lan.pending)msg='Sincronitzant…';$('turnText').textContent=msg;$('legalText').textContent=help;
+ save();
+}
+function move(fn){
+ if(blocked||(online()&&!lan.connected)||lan.mode==='guest')return;
+ clearTimeout(timer);try{fn();changed()}catch(e){notice(e.message)}
+}
+function changed(){if(lan.mode==='host'){lan.rev++;publish()}render();schedule()}
+function action(kind,value){
+ if(blocked||(online()&&!lan.connected))return;
+ if(lan.mode==='guest'){
+  if(!lan.connected||lan.pending)return;
+  if(g.turn!==0){notice('Espera el teu torn');return}
+  lan.pending=true;if(!send({type:'action',version:L.VERSION,rev:lan.rev,kind,value})){lan.pending=false;notice('Connexió no disponible')}render();return
+ }
+ move(()=>L.applyAction(g,0,kind,value))
+}
+function onCard(cid){if(blocked)return;if(g.phase!=='play'||g.turn!==0){notice('Espera el teu torn');return}action('play',cid)}
+function notice(msg){let n=$('notice');n.textContent=msg;n.classList.remove('hidden');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.add('hidden'),1800)}
+function schedule(){
+ clearTimeout(timer);
+ if(blocked||(online()&&!lan.connected))return;
+ if(g.phase==='handEnd'||g.phase==='gameEnd'){showResult();return}
+ if(lan.mode==='guest')return;
+ if(g.phase==='trickEnd')timer=setTimeout(()=>move(()=>B.finishTrick(g)),Math.max(800,prefs.speed+250));
+ else if(g.turn!==0&&(lan.mode!=='host'||g.turn!==lan.seat))timer=setTimeout(()=>move(()=>B.aiStep(g)),prefs.speed);
+}
+function showModal(html){clearTimeout(timer);blocked=true;$('modalContent').innerHTML=html;$('modal').classList.remove('hidden')}
+function closeModal(){blocked=false;$('modal').classList.add('hidden');render();schedule()}
+function newGame(){
+ blocked=false;$('modal').classList.add('hidden');g=B.newGame({...prefs,dealer:0});changed()
+}
+function scoreBars(values,cap,cls=''){
+ return '<div class="points-track '+cls+'" aria-hidden="true"><i style="width:'+Math.min(100,values[0]/cap*100)+'%"></i><i style="width:'+Math.min(100,values[1]/cap*100)+'%"></i></div>';
+}
+function showResult(){
+ B.ensureHistory(g);
+ const r=g.handResult,win=g.scores[0]>=101,final=g.phase==='gameEnd',t=r.earned[0]>0?0:r.earned[1]>0?1:-1;
+ const title=final?(win?'Hem guanyat!':'Han guanyat els rivals'):t===0?'Hem guanyat la mà':t===1?'Els rivals guanyen la mà':'Empat a 36';
+ const teamLabel=['Nosaltres','Rivals'];
+ const teamCard=i=>'<div class="result-team '+(i?'opponents':'allies')+(t===i?' took-hand':'')+'"><div class="result-name">'+teamLabel[i]+' '+(t===i?'<span>✦</span>':'')+'</div><strong class="raw-total">'+r.total[i]+' <small>punts</small></strong><div class="score-breakdown"><span>Cartes <b>'+ (r.total[i]-r.counts[i])+'</b></span><span>Bases <b>+'+r.counts[i]+'</b></span></div><div class="hand-earned">+'+r.earned[i]+' al marcador</div></div>';
+ const calculation=t===-1?'36 − 36 = 0 punts · cap parella suma': '('+r.total[t]+' − 36) × '+r.mult+' = '+r.earned[t]+' punts '+(t===0?'per a nosaltres':'per als rivals');
+ showModal('<div class="result-head"><div class="result-kicker">'+(final?'FINAL DE PARTIDA · '+g.round+' MANS':'MÀ '+g.round+' · RECOMPTE')+'</div><h2 id="modalTitle">'+title+'</h2><div class="result-trump">'+suitSVG(g.trump)+' '+B.LABEL[g.trump]+' <b>×'+r.mult+'</b></div></div>'+
+ '<div class="result-teams">'+teamCard(0)+teamCard(1)+'</div>'+scoreBars(r.total,72)+'<div class="result-total-label">72 punts totals · 12 bases</div>'+
+ '<div class="result-equation">'+calculation+'</div>'+
+ '<div class="cumulative"><div class="cum-title">Marcador de la partida <span>Objectiu 101</span></div><div class="cum-score">'+[0,1].map(i=>'<div class="'+(i?'opponents':'allies')+'"><div><small>'+teamLabel[i]+'</small><strong>'+g.scores[i]+'</strong></div><div class="progress-track"><i style="width:'+Math.min(100,g.scores[i]/101*100)+'%"></i></div><span>'+ (g.scores[i]-r.earned[i])+' + '+r.earned[i]+'</span></div>').join('')+'</div></div>'+
+ '<div class="modal-actions result-actions"><button class="action-btn secondary" id="scoreHistory">Històric de mans</button>'+
+ (online()?'<button class="action-btn secondary" id="leaveResult">Sortir</button>':'')+
+ (lan.mode==='guest'?'<span class="waiting-host">Espera l’amfitrió</span>':'<button class="action-btn" id="nextHand">'+(final?'Nova partida':'Següent mà')+'</button>')+'</div>');
+ $('scoreHistory').onclick=showHistory;
+ if($('leaveResult'))$('leaveResult').onclick=confirmLeave;
+ if($('nextHand'))$('nextHand').onclick=()=>{blocked=false;$('modal').classList.add('hidden');if(online()&&!lan.connected){disconnected();return}if(final)newGame();else move(()=>B.startHand(g))};
+}
+function showHistory(){
+ B.ensureHistory(g);
+ const rows=g.history.slice().reverse().map(h=>'<tr><td>'+h.round+'</td><td>'+B.LABEL[h.trump]+' ×'+h.mult+'</td><td>'+h.total.join(' – ')+'</td><td>+'+h.earned.join(' / +')+'</td><td><b>'+h.scores.join(' – ')+'</b></td></tr>').join('');
+ const partial=g.historyStart.some(Boolean)||(g.history[0]?.round>1);
+ showModal('<h2 id="modalTitle">Històric de mans</h2><div class="history-summary"><span>Nosaltres <b>'+g.scores[0]+'</b></span><span>Rivals <b>'+g.scores[1]+'</b></span></div><p>Nosaltres – Rivals · Objectiu 101 punts.</p>'+
+ (partial?'<p>Marcador anterior a l’actualització: '+g.historyStart.join(' – ')+'. Només es mostren les mans recuperables.</p>':'')+
+ (rows?'<div class="history-scroll"><table class="score-history"><thead><tr><th>Mà</th><th>Triomf</th><th>Recompte</th><th>Sumats</th><th>Total</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p>Encara no s’ha acabat cap mà.</p>')+
+ '<div class="modal-actions"><button class="action-btn" id="closeHistory">Torna</button></div>');
+ $('closeHistory').onclick=()=>['handEnd','gameEnd'].includes(g.phase)?showResult():closeModal();
+}
+function settings(){
+ if(lan.mode!=='solo'){lanStatus();return}
+ showModal('<h2>Configuració</h2><p>Botifarra · Partida individual a 101 punts. Un jugador humà, company i dos contrincants amb IA. Juga sense rival humà.</p><label for="ruleSelect">Modalitat (s’aplica a la propera partida)</label><select id="ruleSelect"><option value="occidental">Lliure / occidental</option><option value="oriental">Obligada / oriental</option><option value="oriental-carrega">Obligada amb excepció de càrrega</option></select><label for="speedSelect">Ritme dels jugadors</label><select id="speedSelect"><option value="350">Ràpid</option><option value="650">Normal</option><option value="1150">Tranquil</option></select><label><input id="assistCheck" type="checkbox"> Ressaltar les cartes permeses</label><label><input id="santCheck" type="checkbox"> Permetre Sant Vicenç també amb Botifarra (propera partida)</label><div class="modal-actions"><button id="localGame" class="action-btn secondary">Jugar en línia</button><button id="portalHome" class="action-btn secondary">Menú de jocs</button><button id="ruleHelp" class="action-btn secondary">Com es juga</button><button id="restart" class="action-btn secondary">Nova partida</button><button id="close" class="action-btn">Continua</button></div>');
+ $('ruleSelect').value=prefs.variant;$('speedSelect').value=String(prefs.speed);$('assistCheck').checked=prefs.assist;$('santCheck').checked=prefs.santBotifarra;
+ function collect(){prefs.variant=$('ruleSelect').value;prefs.speed=Number($('speedSelect').value);prefs.assist=$('assistCheck').checked;prefs.santBotifarra=$('santCheck').checked;save()}
+ $('portalHome').onclick=()=>location.href='./';$('localGame').onclick=()=>{collect();lanMenu()};$('close').onclick=()=>{collect();closeModal()};$('ruleHelp').onclick=()=>{collect();help()};$('restart').onclick=()=>{collect();showModal('<h2>Començar de nou?</h2><p>Es perdrà el marcador de la partida actual.</p><div class="modal-actions"><button id="cancelRestart" class="action-btn secondary">Cancel·la</button><button id="confirmRestart" class="action-btn">Nova partida</button></div>');$('cancelRestart').onclick=settings;$('confirmRestart').onclick=newGame};
+}
+function help(){
+ showModal('<h2>Com es juga</h2><p><b>Objectiu:</b> guanyar en parella fins a 101 punts. Tens 12 cartes per mà. El company seu davant teu.</p><p><b>Triomf:</b> qui reparteix tria un pal, canta Botifarra (sense triomf, ×2) o delega. Els rivals poden contrar; després es pot recontrar i, segons la modalitat, fer Sant Vicenç.</p><p><b>Bases:</b> cal servir del pal de sortida. Si guanya un rival i el pots superar amb una carta permesa, ho has de fer. Si no pots servir i pots guanyar amb triomf, també. L’obligada limita més les cartes de descart.</p><p><b>Força:</b> 9, 1, 12, 11, 10, 8, 7, 6, 5, 4, 3, 2. Els primers cinc valen 5, 4, 3, 2 i 1 punts. Cada basa val 1 punt. De 72 punts només s’apunta l’excés de 36, amb el multiplicador.</p><div class="modal-actions"><button id="backSettings" class="action-btn">Torna</button></div>');$('backSettings').onclick=settings;
+}
+function recent(){
+ if(!g.lastTrick.length)return; let w=B.winner(g.lastTrick,g.trump);
+ showModal('<h2>Darrera basa</h2><p>'+names[w.p]+' · '+B.scoreTrick(g.lastTrick)+' punts recollits</p><div class="last-grid">'+g.lastTrick.map(o=>'<div>'+names[o.p]+cardHTML(o.card)+'</div>').join('')+'</div><div class="modal-actions"><button id="closeRecent" class="action-btn">Continua</button></div>');$('closeRecent').onclick=closeModal;
+}
+// Internet mode: reuse the same authenticated, encrypted WebSocket relay as Brisca.
+// All game rules and hidden hands remain on the host. A room is exclusive to Botifarra.
+const hashParams=new URLSearchParams(location.hash.slice(1));
+const valid=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
+const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+const incoming=valid(hashParams.get('room'))&&valid(hashParams.get('key'))&&hashParams.get('game')==='botifarra';
+let relay=null,room=null,key=null,secret=null,retryTimer=null,retries=0,hostSeat=2,stopped=false;
+const soloEntry=new URLSearchParams(location.search).get('mode')==='solo'&&!incoming;
+const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+function rememberSolo(){save();soloBackup=g;clearTimeout(timer)}
+function clearOverlay(){blocked=false;$('modal').classList.add('hidden')}
+function send(m){return relay?.send({...m,gameCode:'botifarra'})===true}
+function publish(){if(lan.mode==='host'&&lan.connected)send(L.state(g,lan.seat,lan.rev))}
+function invitation(){const u=new URL(location.href);u.search='?v=1';u.hash=new URLSearchParams({game:'botifarra',room,key}).toString();return u.href}
+function stopSocket(){clearTimeout(retryTimer);const old=relay;relay=null;old?.close()}
+function leaveLan(){stopped=true;stopSocket();clearTimeout(timer);location.href='./'}
+function lanMenu(){
+ showModal('<h2 id="modalTitle">Botifarra en línia</h2><p>Dos jugadors humans i dues IA. Crea una partida i comparteix l’enllaç privat amb l’altra persona.</p>'+
+ (incoming?'<div class="lan-options"><button class="lan-choice" id="joinBtn"><b>Uneix-te a la partida</b><small>T’han convidat a jugar</small></button></div>':'<label>Modalitat<select id="onlineVariant"><option value="occidental">Lliure / occidental</option><option value="oriental">Obligada / oriental</option><option value="oriental-carrega">Obligada amb excepció de càrrega</option></select></label><div class="lan-options"><button class="lan-choice" id="sameTeam"><b>Junts</b><small>Vosaltres dos contra dues IA</small></button><button class="lan-choice" id="rivalTeam"><b>Rivals</b><small>Cadascú amb un company IA</small></button></div>')+
+ '<p>Sense compte ni instal·lació. Connexió xifrada · a 101 punts.</p><div class="modal-actions"><a class="action-btn secondary portal-link" href="./">Menú de jocs</a>'+(!incoming?'<a class="action-btn secondary portal-link" href="botifarra.html?mode=solo">Juga contra IA</a>':'')+'</div>');
+ if(incoming)$('joinBtn').onclick=joinStart;
+ else{$('onlineVariant').value=prefs.variant;const start=seat=>{prefs.variant=$('onlineVariant').value;hostStart(seat)};$('sameTeam').onclick=()=>start(2);$('rivalTeam').onclick=()=>start(1)}
+}
+function hostStart(seat){
+ rememberSolo();hostSeat=seat;room=newKey();key=newKey();secret=newKey();stopped=false;retries=0;
+ lan={mode:'hostLobby',seat,connected:false,rev:0};hostLobby('Creant la partida…');connect('host')
+}
+function hostLobby(message){
+ const isReady=relay?.open===true;
+ showModal('<h2 id="modalTitle">'+(lan.mode==='hostLobby'?'Convida un jugador':lan.connected?'Partida en línia':'Connexió en pausa')+'</h2><p>'+(hostSeat===2?'Junts contra dues IA':'Equips rivals, cadascú amb una IA')+'. Mantén aquesta pàgina oberta.</p><div class="lan-invite"><small>ENLLAÇ PRIVAT</small><textarea id="inviteLink" readonly rows="3" aria-label="Enllaç d’invitació"></textarea><div class="modal-actions"><button class="action-btn" id="copyLink">Copia l’enllaç</button><button class="action-btn secondary" id="shareLink">Comparteix</button></div></div><p id="onlineStatus" role="status"></p><div class="modal-actions"><button class="action-btn secondary" id="leaveLan">Sortir</button>'+(lan.connected?'<button class="action-btn" id="resumeLan">Continua</button>':!isReady?'<button class="action-btn" id="retryLan">Reconnecta</button>':'')+'</div>');
+ $('inviteLink').value=invitation();$('onlineStatus').textContent=message||'Esperant l’altre jugador…';
+ for(const id of ['copyLink','shareLink'])$(id).disabled=!isReady;
+ $('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(invitation());notice('Enllaç copiat')}catch{$('inviteLink').focus();$('inviteLink').select();notice('Selecciona i copia l’enllaç')}};
+ $('shareLink').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Partida de Botifarra',url:invitation()})}catch(e){if(e.name!=='AbortError')notice('No s’ha pogut compartir')}}else $('copyLink').click()};
+ $('leaveLan').onclick=confirmLeave;if($('resumeLan'))$('resumeLan').onclick=closeModal;if($('retryLan'))$('retryLan').onclick=()=>{stopSocket();hostLobby('Reconnectant…');connect('host')}
+}
+function joinStart(){
+ if(!incoming){lanMenu();return}
+ rememberSolo();room=hashParams.get('room');key=hashParams.get('key');secret=null;stopped=false;retries=0;
+ lan={mode:'guestLobby',connected:false,rev:-1};guestLobby('Obrint la connexió segura…');connect('guest')
+}
+function guestLobby(message){
+ showModal('<h2 id="modalTitle">'+(lan.mode==='guest'?'Connexió en pausa':'Uneix-te a la partida')+'</h2><p>La partida es conserva mentre l’amfitrió manté la pàgina oberta.</p><p id="onlineStatus" role="status"></p><div class="modal-actions"><button class="action-btn secondary" id="leaveLan">Sortir</button><button class="action-btn" id="retryLan">Reconnecta</button></div>');
+ $('onlineStatus').textContent=message||'Esperant l’amfitrió…';$('leaveLan').onclick=confirmLeave;$('retryLan').onclick=()=>{stopSocket();guestLobby('Reconnectant…');connect('guest')}
+}
+function disconnected(message){
+ clearTimeout(timer);lan.connected=false;lan.pending=false;render();
+ if(lan.mode.startsWith('host'))hostLobby(message||'Partida creada. Esperant l’altre jugador…');else guestLobby(message||'Esperant l’amfitrió…')
+}
+const errorText=c=>({'not-found':'La partida no és oberta o l’enllaç no és vàlid. Demana un enllaç nou.','expired':'La partida ha caducat. Crea’n una de nova.','occupied':'Aquesta plaça ja està ocupada.','forbidden':'L’enllaç no és vàlid.','timeout':'El servidor no ha respost. Reconnecta.','network':'No hi ha connexió amb el servidor.'})[c]||'Connexió interrompuda. Torna-ho a provar.';
+function peer(present,role){
+ if(!present){disconnected();return}
+ lan.connected=true;lan.pending=false;
+ if(role==='host'){
+  if(lan.mode==='hostLobby'){lan.mode='host';g=B.newGame({...prefs,dealer:0});lan.rev=1}
+  clearOverlay();publish();render();schedule()
+ }else guestLobby('Sincronitzant la partida…')
+}
+function reconnect(role){if(stopped||retries>=5)return;clearTimeout(retryTimer);retryTimer=setTimeout(()=>{if(!stopped){stopSocket();connect(role)}},Math.min(10000,1000*2**retries++))}
+function connect(role){
+ let instance;
+ const failed=code=>{if(relay!==instance||stopped)return;disconnected(errorText(code));if(['network','timeout'].includes(code))reconnect(role)};
+ instance=relay=new window.BriscaRelay({role,room,key,hostSecret:secret,onReady:p=>{if(relay!==instance)return;retries=0;peer(p,role)},onPeer:p=>{if(relay===instance)peer(p,role)},onMessage:m=>{if(relay===instance)receive(m)},onError:failed,onClose:()=>{if(relay!==instance||stopped)return;disconnected('Connexió perduda. Reconnectant…');reconnect(role)}});
+ instance.connect().catch(()=>failed('network'))
+}
+// Reject malformed projections before using any data in HTML.
+const integer=(n,max=1e7)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
+const tuple=(x,max)=>Array.isArray(x)&&x.length===2&&x.every(n=>integer(n,max));
+const cardValid=c=>c&&B.SUITS.includes(c.s)&&integer(c.n,12)&&c.n>=1;
+const trickValid=x=>Array.isArray(x)&&x.length<=4&&x.every(t=>t&&integer(t.p,3)&&cardValid(t.card));
+const resultValid=r=>r&&tuple(r.total,72)&&r.total[0]+r.total[1]===72&&tuple(r.earned,576)&&tuple(r.counts,12)&&[1,2,4,8,16].includes(r.mult);
+function validGame(v){
+ return v&&v.version===2&&['occidental','oriental','oriental-carrega'].includes(v.variant)&&['declare','double','play','trickEnd','handEnd','gameEnd'].includes(v.phase)&&integer(v.round)&&v.round>0&&integer(v.trickNo,12)&&[v.dealer,v.bidder,v.turn].every(x=>integer(x,3))&&[null,...B.SUITS,'botifarra'].includes(v.trump)&&[1,2,4,8,16].includes(v.mult)&&integer(v.doubles,3)&&tuple(v.scores)&&tuple(v.totals,72)&&tuple(v.counts,12)&&tuple(v.historyStart)&&Array.isArray(v.hands)&&v.hands.length===4&&v.hands.every((h,i)=>Array.isArray(h)&&h.length<=12&&h.every(c=>i===0?cardValid(c):c===null))&&trickValid(v.trick)&&trickValid(v.lastTrick)&&Array.isArray(v.callLog)&&v.callLog.length<=20&&v.callLog.every(t=>t&&integer(t.p,3)&&['Delego','Bé','Contro','Recontro','Sant Vicenç',...Object.values(B.LABEL)].includes(t.label))&&(['handEnd','gameEnd'].includes(v.phase)?resultValid(v.handResult):v.handResult===null)&&Array.isArray(v.history)&&v.history.length<=1000&&v.history.every(h=>resultValid(h)&&integer(h.round)&&[...B.SUITS,'botifarra'].includes(h.trump)&&tuple(h.scores))
+}
+function receive(msg){
+ if(!msg||msg.gameCode!=='botifarra'||!lan.connected)return;
+ if(lan.mode==='host'){
+  try{L.accept(g,lan.seat,lan.rev,msg);changed()}catch(err){send({type:'reject',version:L.VERSION});publish()}
+ }else if(lan.mode==='guest'||lan.mode==='guestLobby'){
+  if(msg.type==='reject'&&msg.version===L.VERSION){lan.pending=false;notice('Jugada no vàlida. Torna-ho a provar.');render();return}
+  if(msg.type!=='state'||msg.version!==L.VERSION||![1,2].includes(msg.seat)||!Number.isSafeInteger(msg.rev)||msg.rev<lan.rev||!validGame(msg.game))return;
+  lan.mode='guest';lan.seat=msg.seat;lan.rev=msg.rev;lan.pending=false;g=msg.game;clearOverlay();render();schedule()
+ }
+}
+function lanStatus(){
+ if(lan.mode.startsWith('host')){hostLobby(lan.connected?'Rival connectat.':'Esperant l’altre jugador…');return}
+ if(!lan.connected){guestLobby();return}
+ showModal('<h2 id="modalTitle">Partida en línia</h2><p>Connectats · '+(lan.seat===2?'Som companys':'Som rivals')+'</p><div class="modal-actions"><button class="action-btn secondary" id="leaveLan">Sortir</button><button class="action-btn" id="resumeLan">Continua</button></div>');$('leaveLan').onclick=confirmLeave;$('resumeLan').onclick=closeModal
+}
+function confirmLeave(){
+ showModal('<h2 id="modalTitle">Sortir de la partida?</h2><p>La partida online quedarà interrompuda per a tu.</p><div class="modal-actions"><button class="action-btn secondary" id="resumeLan">Cancel·la</button><button class="action-btn" id="leaveLan">Sortir</button></div>');$('resumeLan').onclick=lanStatus;$('leaveLan').onclick=leaveLan
+}
+$('settings').onclick=settings;$('recent').onclick=recent;$('scoreBoard').onclick=showHistory;$('wifi').onclick=()=>lan.mode==='solo'?lanMenu():lanStatus();
+window.addEventListener('pagehide',()=>{save();stopped=true;stopSocket()});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(lan.mode!=='solo')lanStatus();else if(soloEntry&&blocked&&!['handEnd','gameEnd'].includes(g.phase))closeModal()}});
+render();if(soloEntry)schedule();else lanMenu();
+})();
