@@ -29,3 +29,7 @@ Els codis QR d’invitació de Brisca i Botifarra es generen al navegador, amb Q
 ## Navegació persistent
 
 Els jocs s’obren en un marc del mateix origen dins La Taula. La pantalla completa pertany al document exterior, així no es tanca quan es canvia de joc o es torna al menú. Els enllaços antics i d’invitació s’obren al portal mantenint el fragment privat.
+
+## La Veu al Revés
+
+Adaptació browser de la-versió Android 3.5: 1.000 pistes de veu originals, modes de joc, puntuacions i galeria. El micròfon es demana explícitament en gravar. L’àudio és processat i desat localment, sense enviaments al servidor. En sortir del joc es cancel·la el micròfon i el so. La primera vegada necessita descarregar les pistes de veu; la memòria cau només guarda fitxers estàtics. Les gravacions pròpies queden al dispositiu.

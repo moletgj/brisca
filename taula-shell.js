@@ -14,22 +14,23 @@ function identify(u){
  if(u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return null;
  const n=u.pathname.slice(base.pathname.length);if(n==='online.html')return 'brisca-online';if(n==='solo.html')return 'brisca-ia';if(n==='botifarra.html')return u.searchParams.get('mode')==='solo'?'botifarra-ia':'botifarra-online';if(n==='impostor.html')return 'impostor';if(n==='veu.html')return 'veu';return null
 }
+function releaseFrame(f){if(!f)return;try{f.contentWindow?.pauseAudio?.()}catch{}f.remove()}
 function showPortal(change=true){
- const old=frame;frame=null;activeRoute=null;old?.remove();
+ const old=frame;frame=null;activeRoute=null;releaseFrame(old);
  container.hidden=true;landing.hidden=false;landing.inert=false;document.body.classList.remove('taula-game-open');
- if(change){const u=new URL(base);u.searchParams.set('v','8');if(new URL(location.href).searchParams.has('app'))u.searchParams.set('app','1');history.replaceState({taulaHome:true},'',u)}
+ if(change){const u=new URL(base);u.searchParams.set('v','9');if(new URL(location.href).searchParams.has('app'))u.searchParams.set('app','1');history.replaceState({taulaHome:true},'',u)}
 }
 function openGame(route,hash='',change=true){
  if(!Object.hasOwn(routes,route))return false;
  // Don't retain a private invitation fragment for non-online games.
  if(!route.endsWith('-online'))hash='';
- if(frame){const old=frame;frame=null;old.remove()}
+ if(frame){const old=frame;frame=null;releaseFrame(old)}
  activeRoute=route;landing.hidden=true;landing.inert=true;container.hidden=false;document.body.classList.add('taula-game-open');
  const u=new URL(routes[route],base);u.hash=hash;
  let f=frame=document.createElement('iframe');f.title=names[route];f.allowFullscreen=true;f.setAttribute('allow',route==='veu'?'microphone; fullscreen':'fullscreen');f.src=u.href;
  f.addEventListener('load',()=>{if(frame!==f)return;try{const current=new URL(f.contentWindow.location.href);if(current.origin===base.origin&&current.pathname===base.pathname){showPortal();return}f.contentWindow.LaTaula?.syncFullscreen()}catch{}});
  container.append(f);
- if(change){const a=new URL(base);a.searchParams.set('v','8');a.searchParams.set('joc',route);a.hash=hash;if(new URL(location.href).searchParams.has('app'))a.searchParams.set('app','1');if(history.state?.taulaGame)history.replaceState({taulaGame:route},'',a);else history.pushState({taulaGame:route},'',a)}
+ if(change){const a=new URL(base);a.searchParams.set('v','9');a.searchParams.set('joc',route);a.hash=hash;if(new URL(location.href).searchParams.has('app'))a.searchParams.set('app','1');if(history.state?.taulaGame)history.replaceState({taulaGame:route},'',a);else history.pushState({taulaGame:route},'',a)}
  return true
 }
 function openLink(href){let u;try{u=new URL(href,base)}catch{return false}const r=identify(u);return r?openGame(r,u.hash,true):false}

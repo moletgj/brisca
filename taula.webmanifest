@@ -2,7 +2,7 @@
   "id": "./",
   "name": "La Taula · Jocs de cartes",
   "short_name": "La Taula",
-  "description": "Botifarra, Brisca i Impostor de Nit en català.",
+  "description": "Botifarra, Brisca, Impostor de Nit i La Veu al Revés en català.",
   "lang": "ca",
   "start_url": "./?app=1",
   "scope": "./",
