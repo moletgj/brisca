@@ -34,7 +34,7 @@ function advance(){
 }
 function lobby(){
  const intro=guestLink?'T’han convidat a jugar una partida.':'Crea una partida i comparteix-ne l’enllaç amb qui vulguis. Tots dos jugareu amb el vostre dispositiu.';
- show('<h2 id="modalTitle">Brisca en línia</h2><p>'+intro+'</p><div class="online-mode-buttons">'+(guestLink?'<button id="joinBtn" class="action-btn">Uneix-te a la partida</button>':'<label>Partida a <select id="target"><option value="1">1 mà guanyada</option><option value="3" selected>3 mans guanyades</option><option value="5">5 mans guanyades</option></select></label><button id="hostBtn" class="action-btn">Crea una partida</button>')+'<a class="action-btn secondary" href="./">Menú principal</a></div><p class="online-note">Sense comptes. Connexió segura mitjançant un relé de partides. Les cartes es xifren entre dispositius i no queden desades al servidor.</p><div class="online-status" id="onlineStatus">A punt.</div>','lobby');
+ show('<h2 id="modalTitle">Brisca en línia</h2><p>'+intro+'</p><div class="online-mode-buttons">'+(guestLink?'<button id="joinBtn" class="action-btn">Uneix-te a la partida</button>':'<label>Mans per guanyar <select id="target"><option value="1">1 mà</option><option value="3" selected>3 mans</option><option value="5">5 mans</option></select></label><button id="hostBtn" class="action-btn">Crea una partida</button>')+'<a class="action-btn secondary" href="./">Menú principal</a></div><p class="online-note">Sense comptes. Connexió segura mitjançant un relé de partides. Les cartes es xifren entre dispositius i no queden desades al servidor.</p><div class="online-status" id="onlineStatus">A punt.</div>','lobby');
  if(guestLink)$('joinBtn').onclick=join;else $('hostBtn').onclick=()=>{target=+$('target').value;host()};
 }
 function invite(){
@@ -116,6 +116,7 @@ function render(showResult=true){
  const stack=$('deckStack');stack.replaceChildren();if(g.face){stack.append(card(g.face,'up-card'));if(g.stock.length){let b=document.createElement('div');b.className='back-card stock-card';stack.append(b)}}else{let b=document.createElement('div');b.className='empty-stock';b.textContent='✓';stack.append(b)}
  const count=g.stock.length+(g.face?1:0);$('deckMeta').innerHTML='<b>'+count+'</b> '+(count===1?'carta':'cartes')+'<small>'+ (count?'MALL I TRIOMF':'MALL BUIT')+'</small>';
  const playable=connected&&!waiting&&g.phase==='play'&&g.turn===0;
+ $('game').dataset.turnState=!connected||waiting?'paused':g.phase==='play'?(playable?'human':'other'):g.phase==='trickEnd'?(g.turn===0?'won':'resolved'):'neutral';
  $('hand').replaceChildren();g.hands[0].forEach(c=>{const el=card(c,playable?'playable':'waiting',true);el.disabled=!playable;el.onclick=()=>action({type:'play',card:B.id(c)});$('hand').append(el)});
  text('handLabel','TU · '+g.hands[0].length+' CARTES');text('legalText','Mans '+g.wins.join(' – ')+' · objectiu '+g.target);
  text('turnText',!connected?'Partida en pausa':waiting?'Sincronitzant…':g.phase==='play'?(g.turn===0?'Et toca jugar':'Juga el rival…'):g.phase==='trickEnd'?(g.turn===0?'Has guanyat la basa':'Guanya el rival')+(B.scoreTrick(g.trick)?' · +'+B.scoreTrick(g.trick):''):'Recompte de punts');
@@ -138,3 +139,4 @@ $('recent').onclick=recent;$('scoreBoard').onclick=history;$('settings').onclick
 window.addEventListener('pagehide',()=>{closed=true;cleanupRelay()});
 render();lobby();
 })();
+

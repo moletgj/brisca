@@ -4,11 +4,11 @@
 const container=document.getElementById('taula-shell'),landing=document.querySelector('main.landing')||document.querySelector('main');
 if(!container||!landing||window!==window.top||!window.LaTaula)return;
 const base=new URL('./',location.href),routes={
- 'brisca-online':'online.html?v=6','brisca-ia':'solo.html',
+ 'brisca-online':'online.html?v=15','brisca-ia':'solo.html?v=15',
  'botifarra-online':'botifarra.html?v=3','botifarra-ia':'botifarra.html?mode=solo',
  impostor:'impostor.html?v=4',veu:'veu.html?v=1'
 };
-const names={'brisca-online':'Brisca en línia','brisca-ia':'Brisca contra la IA','botifarra-online':'Botifarra en línia','botifarra-ia':'Botifarra contra la IA',impostor:'L’Impostor',veu:'La Veu al Revés'};
+const names={'brisca-online':'Brisca en línia','brisca-ia':'Brisca contra la màquina','botifarra-online':'Botifarra en línia','botifarra-ia':'Botifarra contra la IA',impostor:'L’Impostor',veu:'La Veu al Revés'};
 let frame=null,activeRoute=null;
 function identify(u){
  if(u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return null;

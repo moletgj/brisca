@@ -1,4 +1,4 @@
-<!doctype html><html lang="ca"><head><meta charset="utf-8"><script>(function(){if(window===window.top&&/^https?:$/.test(location.protocol)){const u=new URL('./',location.href);u.searchParams.set('v','10');let route='brisca-ia'; u.searchParams.set('joc',route);u.hash=location.hash;location.replace(u.href)}})();</script><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#122d2b"><title>Brisca · Individual i parelles</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="taula.webmanifest?v=10"><link rel="apple-touch-icon" href="taula-icon-192.png"><link rel="icon" type="image/png" href="taula-icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="stylesheet" href="taula-ui.css?v=10"></head>
+<!doctype html><html lang="ca"><head><meta charset="utf-8"><script>(function(){if(window===window.top&&/^https?:$/.test(location.protocol)){const u=new URL('./',location.href);u.searchParams.set('v','10');let route='brisca-ia'; u.searchParams.set('joc',route);u.hash=location.hash;location.replace(u.href)}})();</script><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#122d2b"><title>Brisca · Individual i parelles</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="taula.webmanifest?v=10"><link rel="apple-touch-icon" href="taula-icon-192.png"><link rel="icon" type="image/png" href="taula-icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="stylesheet" href="taula-ui.css?v=10"><link rel="stylesheet" href="brisca-polish.css?v=1"></head>
 <body><main id="game" aria-label="Taula de Brisca">
 <header class="hud">
  <button class="score-group" id="scoreBoard" aria-label="Històric de punts"><div class="score ours"><span id="usLabel">TU</span><strong id="scoreUs">0</strong><i id="barUs"></i></div><div class="score rivals"><span id="themLabel">RIVAL</span><strong id="scoreThem">0</strong><i id="barThem"></i></div></button>
@@ -7,9 +7,9 @@
 </header>
 <section class="table" id="table" aria-label="Taula de joc">
  <div class="inner-line"></div>
- <div id="seat2" class="seat top"><div class="seat-label"><i class="avatar">◆</i><span class="player-name">Rival</span><small class="ai-badge">IA</small></div><div class="back-hand"></div></div>
- <div id="seat3" class="seat left"><div class="seat-label"><i class="avatar">●</i><span class="player-name">Rival 1</span><small class="ai-badge">IA</small></div><div class="back-hand"></div></div>
- <div id="seat1" class="seat right"><div class="seat-label"><i class="avatar">●</i><span class="player-name">Rival 2</span><small class="ai-badge">IA</small></div><div class="back-hand"></div></div>
+ <div id="seat2" class="seat top"><div class="seat-label"><i class="avatar">◆</i><span class="player-name">Rival</span><small class="ai-badge">Màquina</small></div><div class="back-hand"></div></div>
+ <div id="seat3" class="seat left"><div class="seat-label"><i class="avatar">●</i><span class="player-name">Rival 1</span><small class="ai-badge">Màquina</small></div><div class="back-hand"></div></div>
+ <div id="seat1" class="seat right"><div class="seat-label"><i class="avatar">●</i><span class="player-name">Rival 2</span><small class="ai-badge">Màquina</small></div><div class="back-hand"></div></div>
  <div class="deck-zone" id="deckZone"><div class="deck-stack" id="deckStack"></div><div class="deck-meta" id="deckMeta"></div></div>
  <div class="trick" id="trick" aria-label="Cartes sobre la taula"><div id="slot2" class="slot north"></div><div id="slot3" class="slot west"></div><div id="slot1" class="slot east"></div><div id="slot0" class="slot south"></div><div class="table-brand" id="tableBrand"><span>✦</span><strong>BRISCA</strong><small>EL JOC DE TAULA</small></div></div>
  <div class="bottom-zone"><div class="turn-line"><span id="trickLabel" class="trick-pill">Basa 1</span><strong id="turnText" aria-live="polite"></strong><span id="variantLabel" class="variant">Individual</span></div>
@@ -18,5 +18,5 @@
  <div class="hand-foot"><span id="handLabel">TU · 3 CARTES</span><span id="legalText">120 punts en joc</span></div></div>
 </section>
 <div class="overlay hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card" id="modalContent"></div></div><div class="notice hidden" id="notice" role="status"></div>
-</main><script src="deck.js"></script><script src="engine.js"></script><script src="taula-ui.js?v=10"></script><script src="app.js"></script></body></html>
+</main><script src="deck.js"></script><script src="engine.js"></script><script src="taula-ui.js?v=10"></script><script src="app.js?v=15"></script></body></html>
 
