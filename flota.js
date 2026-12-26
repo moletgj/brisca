@@ -8,7 +8,31 @@ const recoveryId='flota-online',Recovery=window.RemenaRecovery;
 const coord=n=>String.fromCharCode(65+n%10)+(Math.floor(n/10)+1);
 // Cosmetic only: balls and cannon sprites do not affect the fleet, clocks, or relay.
 const SHOT_FX_MS={own:340,rival:510},shotFX={own:null,rival:null};
-const CANNON_ART='<svg viewBox="0 0 64 64" focusable="false" aria-hidden="true"><defs><linearGradient id="woodgun" x2=".8" y2="1"><stop stop-color="#f6bd6b"/><stop offset=".45" stop-color="#985523"/><stop offset="1" stop-color="#5a291b"/></linearGradient><linearGradient id="irongun" x2="1" y2=".2"><stop stop-color="#23354c"/><stop offset=".28" stop-color="#9badba"/><stop offset=".52" stop-color="#475b74"/><stop offset="1" stop-color="#152438"/></linearGradient></defs><ellipse cx="32" cy="53" rx="26" ry="7" fill="#132d3d" opacity=".48"/><path d="M17 37h30l9 17H8z" fill="url(#woodgun)" stroke="#62361e" stroke-width="2"/><g fill="url(#woodgun)" stroke="#61351e" stroke-width="2"><circle cx="13" cy="49" r="10"/><circle cx="51" cy="49" r="10"/><circle cx="13" cy="49" r="4" fill="#e8b663"/><circle cx="51" cy="49" r="4" fill="#e8b663"/></g><path d="M21 45 24 11H40l3 34Q32 51 21 45Z" fill="url(#irongun)" stroke="#112d40" stroke-width="2"/><path d="M24 26h16M22 40h20" stroke="#e9b55b" stroke-width="4"/><ellipse cx="32" cy="11" rx="11" ry="6" fill="#b9c9d1" stroke="#283e50" stroke-width="2"/><ellipse cx="32" cy="11" rx="7" ry="3.5" fill="#142436"/><path d="M22 8 Q32 3 42 8" fill="none" stroke="#f4dc9d" stroke-width="1.5"/></svg>';
+const CANNON_ART=`<svg viewBox="0 0 96 72" aria-hidden="true" focusable="false">
+ <defs>
+  <linearGradient id="woodgun" x2="0" y2="1">
+   <stop stop-color="#ffe990"/><stop offset=".32" stop-color="#ed9a37"/><stop offset=".5" stop-color="#99471b"/><stop offset="1" stop-color="#441d13"/>
+  </linearGradient>
+  <linearGradient id="irongun">
+   <stop stop-color="#092742"/><stop offset=".23" stop-color="#6188a4"/><stop offset=".34" stop-color="#c7e6f2"/><stop offset=".52" stop-color="#476785"/><stop offset=".85" stop-color="#12243f"/><stop offset="1" stop-color="#081a2c"/>
+  </linearGradient>
+ </defs>
+ <ellipse cx="48" cy="62" rx="44" ry="8" fill="#071d33" opacity=".5"/>
+ <g stroke="#48200e" stroke-width="2" stroke-linejoin="round">
+  <path d="M3 40Q48 19 93 40L81 59Q48 72 15 59Z" fill="url(#woodgun)"/>
+  <path d="M4 41Q48 26 92 41L86 51Q48 65 10 51Z" fill="#b93319"/>
+  <path d="M6 42Q48 55 90 42M12 53Q48 65 84 53" stroke="#ffd978" stroke-width="3" fill="none"/>
+  <path d="M24 53L31 29H65L72 53Q48 61 24 53Z" fill="url(#woodgun)"/>
+  <path d="M29 42L35 10H61L67 42Q48 54 29 42Z" fill="url(#irongun)" stroke="#09192d"/>
+  <path d="M32 28Q48 35 64 28M31 39Q48 46 65 39" stroke="#f7ac32" stroke-width="5" fill="none"/>
+  <path d="M32 27Q48 34 64 27M31 38Q48 45 65 38" stroke="#fff3a5" fill="none"/>
+  <ellipse cx="48" cy="12" rx="17" ry="9" fill="url(#irongun)" stroke="#13253a"/>
+  <ellipse cx="48" cy="12" rx="12" ry="6" fill="#061726" stroke="#ffd274"/>
+  <g fill="url(#woodgun)"><circle cx="21" cy="50" r="10"/><circle cx="75" cy="50" r="10"/></g>
+  <g fill="#1d4762" stroke="#ffe28e"><circle cx="21" cy="50" r="5"/><circle cx="75" cy="50" r="5"/></g>
+ </g>
+ <path d="M48 46L51 52L58 53L53 58L54 65L48 61L42 65L43 58L38 53L45 52Z" fill="#ffdf67" stroke="#804012" stroke-width="1.5"/>
+</svg>`;
 const visualLayer=side=>$(side==='own'?'ownShotLayer':'rivalShotLayer');
 let focusAfterTurn=false;
 const cannon=side=>$(side+'Cannon');
@@ -44,7 +68,7 @@ function mountShotFX(side){
  if(!muzzle.width)return;
  f.mounted=true;
  const fromX=muzzle.left+muzzle.width/2;
- const fromY=muzzle.top+muzzle.height*(side==='own'?11/64:53/64);
+ const fromY=muzzle.top+muzzle.height*(side==='own'?12/72:60/72);
  const toX=target.left+target.width/2,toY=target.top+target.height/2;
  layer.className='shot-layer '+(side==='own'?'outgoing-shot':'incoming-shot');
  Object.assign(layer.dataset,{side,cell:f.n,startY:fromY,endY:toY});
@@ -76,7 +100,9 @@ const newElement=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.cl
 function show(id){if(id!=='play')clearShotFX();if(id!=='setup'&&gesture)abortPlacementGesture();clearTimeout(toastTimer);$('toast').classList.remove('show');$('setupTip').classList.remove('flash');screen=id;for(const x of ['menu','difficulty','lobby','setup','play','end'])$(x).hidden=x!==id;requestAnimationFrame(adjustBoards)}
 function adjustBoards(){for(const pane of [document.querySelector('.board-stage'),$('enemyPane'),$('ownPane')]){if(!pane||pane.clientWidth===0||pane.clientHeight===0)continue;const board=pane.querySelector('.board');const heading=pane.querySelector('h2');const extra=heading&&heading.offsetHeight?heading.offsetHeight+3:0;const side=Math.max(1,Math.min(pane.clientWidth,pane.clientHeight-extra,560));board.style.width=side+'px';board.style.height=side+'px'}}
 new ResizeObserver(adjustBoards).observe($('app'));window.addEventListener('resize',adjustBoards);
-function setupMessage(){return mode==='online'&&(!connected||syncing)?'Connexió en pausa · Esperant el rival…':commitment?'Esperant que el rival acabi de col·locar la flota…':readyPending?'Preparant el tauler segur…':E.valid(fleet)?'Flota completa! Ajusta-la o prem Preparat.':'Arrossega o toca una casella · Toca l’actiu per girar.'}
+function setupMessage(){return mode==='online'&&(!connected||syncing)?'Connexió en pausa · Esperant el rival…':commitment?'Esperant que el rival acabi de col·locar la flota…':readyPending?'Preparant el tauler segur…':E.valid(fleet)?'Flota a punt! Prem Preparat per començar.':
+ fleet.includes(selectedShip)?'Arrossega per moure · Toca el vaixell per girar':
+ 'Arrossega el vaixell o toca la primera casella'}
 function notify(msg){clearTimeout(toastTimer);if(screen==='setup'){const tip=$('setupTip');tip.textContent=msg;tip.classList.add('flash');toastTimer=setTimeout(()=>{if(screen==='setup'){tip.classList.remove('flash');tip.textContent=setupMessage()}},1800);return}$('toast').textContent=msg;$('toast').classList.add('show');toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2100)}
 function stat(event){try{const t=parent!==window?parent.RemenaTelemetry:null;if(event==='start'){if(tracking)t?.abandon(tracking);tracking=t?.start('flota',mode==='solo'?'solo':'online-'+role)||null}else if(tracking){event==='finish'?t?.finish(tracking):t?.abandon(tracking);tracking=null}}catch{}}
 function snapshotPlacement(){return {fleet:fleet.slice(),selectedShip,vertical,anchor}}
@@ -95,6 +121,10 @@ function placementCandidate(target,id=selectedShip,offset=anchor,isVertical=vert
 function placementPreview(n){if(gesture?.dragging)return;clearPreview();if(!editable()||!E.cell(n)||fleet[n])return;paintPreview(placementCandidate(n))}
 function paintPreview(p){clearPreview();for(const x of p.cells)$('setupBoard').querySelector('[data-cell="'+x+'"]')?.classList.add(p.next?'preview':'invalid')}
 function updateActiveShip(){
+ const count=E.LENGTHS.filter((_,i)=>fleet.includes(i+1)).length;
+ $('deployed').textContent=count+' / 5';
+ $('setup').classList.toggle('complete',count===5);
+
  const name=E.LABELS[selectedShip-1],len=E.LENGTHS[selectedShip-1],dir=vertical?'Vertical':'Horitzontal';
  $('activeShipName').textContent=name+' · '+len;
  $('activeShipOrientation').textContent=vertical?'↕ '+dir:'↔ '+dir;
@@ -116,7 +146,12 @@ function beginPointer(e){if(!editable()||gesture||e.button!==0)return;const tray
 }
 function movePointer(e){if(!gesture||gesture.pointer!==e.pointerId)return;if(Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)<5&&!gesture.dragging)return;if(!gesture.id){gesture.moved=true;return}
  if(!gesture.dragging){gesture.dragging=true;selectShip(gesture.id,gesture.offset,false);vertical=gesture.vertical;anchor=gesture.offset;updateActiveShip();$('setup').classList.add('ship-dragging');ghost=newElement('div','ship-ghost');const img=newElement('img');img.src=art[gesture.id-1];img.alt='';ghost.append(img);document.body.append(ghost);$('setupBoard').querySelector('.boat[data-ship="'+gesture.id+'"]')?.classList.add('drag-origin')}
- const target=hitCell(e.clientX,e.clientY),p=target===null?null:placementCandidate(target,gesture.id,gesture.offset,gesture.vertical);if(p)paintPreview(p);else clearPreview();positionGhost(e,p);e.preventDefault()
+ const target=hitCell(e.clientX,e.clientY),p=target===null?null:placementCandidate(target,gesture.id,gesture.offset,gesture.vertical);if(p)paintPreview(p);else clearPreview();positionGhost(e,p);
+ const tip=$('setupTip');
+ const message=!p?'Porta el vaixell al tauler':p.next?'Deixa’l anar per col·locar-lo':'No hi cap. Prova una altra posició';
+ if(tip.textContent!==message)tip.textContent=message;
+ tip.classList.toggle('flash',!!p&&!p.next);
+ e.preventDefault()
 }
 function abortPlacementGesture(){if(!gesture)return;const g=gesture;gesture=null;try{$('setup').releasePointerCapture(g.pointer)}catch{}ghost?.remove();ghost=null;$('setup').classList.remove('ship-dragging');({selectedShip,vertical,anchor}=g.before);clearPreview();if(screen==='setup')renderSetup()}
 function endPointer(e,cancel=false){if(!gesture||gesture.pointer!==e.pointerId)return;const g=gesture;gesture=null;suppressClickUntil=Date.now()+420;try{$('setup').releasePointerCapture(e.pointerId)}catch{}ghost?.remove();ghost=null;$('setup').classList.remove('ship-dragging');clearPreview();e.preventDefault();
@@ -127,6 +162,10 @@ function endPointer(e,cancel=false){if(!gesture||gesture.pointer!==e.pointerId)r
  if(g.moved)return;if(g.fromTray){tapTray(g.id);return}
  if(g.cell!==null)placeAt(g.cell)
 }
+// Keep a fast fleet drag from starting a scroll fling that consumes the next tap.
+$('setup').addEventListener('touchmove',event=>{
+ if(gesture?.id&&event.cancelable)event.preventDefault();
+},{passive:false});
 $('setup').addEventListener('pointerdown',beginPointer);$('setup').addEventListener('pointermove',movePointer);$('setup').addEventListener('pointerup',e=>endPointer(e));$('setup').addEventListener('pointercancel',e=>endPointer(e,true));$('setup').addEventListener('lostpointercapture',e=>{if(gesture&&gesture.pointer===e.pointerId)endPointer(e,true)});
 $('setup').addEventListener('click',e=>{if(e.detail!==0&&Date.now()<suppressClickUntil&&e.target.closest('#setupBoard,#shipChoices')){e.preventDefault();e.stopImmediatePropagation()}},true);
 function pieces(b){return E.LENGTHS.flatMap((len,k)=>{const id=k+1,coords=b.flatMap((v,n)=>v===id?[n]:[]);if(!coords.length)return[];return[{id,len,start:coords[0],vertical:coords[1]-coords[0]===10,cells:coords}]})}
@@ -193,7 +232,7 @@ function renderPlay(){persist();
  const pane=$(id);pane.classList.toggle('is-active',name===tab);
  if(switched&&!shotFX.rival){pane.classList.remove('board-enter');if(name===tab){void pane.offsetWidth;pane.classList.add('board-enter')}}
  }
- drawBoard('enemyBoard',null,enemyShots,n=>{if(canShoot()){aim=n;renderPlay()}},aim,null,canShoot());drawBoard('ownBoard',fleet,ownShots,null,null,null,false);if(attackView&&!shotFX.rival)$('ownBoard').querySelectorAll('[data-cell]')[attackView.n]?.classList.add('rival-impact');$('shoot').disabled=!canShoot()||aim===null||Object.hasOwn(mine,aim);$('shoot').textContent=attackView?'Observa el tret rival…':aim!==null&&canShoot()?'⌖ Dispara! · '+coord(aim):'⌖ Dispara!';$('playRetry').hidden=mode!=='online'||connected;requestAnimationFrame(()=>{adjustBoards();mountShotFX('own');mountShotFX('rival')})}
+ drawBoard('enemyBoard',null,enemyShots,n=>{if(canShoot()){aim=n;renderPlay()}},aim,null,canShoot());drawBoard('ownBoard',fleet,ownShots,null,null,null,false);if(attackView&&!shotFX.rival)$('ownBoard').querySelectorAll('[data-cell]')[attackView.n]?.classList.add('rival-impact');$('shoot').disabled=!canShoot()||aim===null||Object.hasOwn(mine,aim);$('shoot').textContent=attackView?'Observa el tret rival…':aim!==null&&canShoot()?'Dispara! · '+coord(aim):canShoot()?(tab==='enemy'?'Tria una casella':'Tria el tauler rival'):pending?'En vol…':'Torn rival';$('playRetry').hidden=mode!=='online'||connected;requestAnimationFrame(()=>{adjustBoards();mountShotFX('own');mountShotFX('rival')})}
 for(const id of ['enemyPane','ownPane'])$(id).addEventListener('animationend',e=>{if(e.animationName==='board-switch')$(id).classList.remove('board-enter')});
 function renderShotLog(){const vals=[['El teu tret',shotFX.own?shotFX.own.previous:lastOwn],
  ['Tret rival',shotFX.rival?shotFX.rival.previous:lastRival]];
@@ -202,7 +241,7 @@ function renderShotLog(){const vals=[['El teu tret',shotFX.own?shotFX.own.previo
  $('last').dataset.results=key;$('last').replaceChildren(...vals.map(([label,shot])=>{const d=newElement('div','shot-log'+(shot?(shot.id?' hit':' miss'):'')+(shot?.sunk?' sunk':''));d.append(newElement('small',null,label),newElement('strong',null,shot?resultText(shot.n,shot.id,shot.sunk,false):'—'));if(shot)d.title=resultText(shot.n,shot.id,shot.sunk,false);return d}))}
 function recordShot(n,id,sunk,own){const shot={n,id,sunk:!!sunk};if(own)lastRival=shot;else lastOwn=shot}
 function resultText(n,id,sunk,own){return (own?'Rival · ':'')+coord(n)+' · '+(!id?'Aigua!':sunk?'Enfonsat! '+E.LABELS[id-1]:'Tocat!')}
-function paintEnd(won){$('winner').textContent=won?'Victòria, capità!':'El rival ha guanyat';$('endSummary').textContent=(5-E.remaining(mine))+' de 5 vaixells rivals enfonsats';const stats=[['Tu',mine],['Rival',theirs]];$('endTally').replaceChildren(...stats.map(([label,shots])=>{const values=Object.values(shots),hit=values.filter(x=>x>0).length,panel=newElement('div','tally-card');panel.append(newElement('b',null,label),newElement('span',null,values.length+' trets · '+hit+' encerts'),newElement('strong',null,values.length?Math.round(hit/values.length*100)+'% precisió':'0% precisió'));return panel}));$('verification').textContent=mode==='online'?'Verificant les flotes…':'';$('rematch').disabled=mode==='online';}
+function paintEnd(won){$('end').classList.toggle('victory',won);$('winner').textContent=won?'Victòria, capità!':'El rival ha guanyat';$('endSummary').textContent=(5-E.remaining(mine))+' de 5 vaixells rivals enfonsats';const stats=[['Tu',mine],['Rival',theirs]];$('endTally').replaceChildren(...stats.map(([label,shots])=>{const values=Object.values(shots),hit=values.filter(x=>x>0).length,panel=newElement('div','tally-card');panel.append(newElement('b',null,label),newElement('span',null,values.length+' trets · '+hit+' encerts'),newElement('strong',null,values.length?Math.round(hit/values.length*100)+'% precisió':'0% precisió'));return panel}));$('verification').textContent=mode==='online'?'Verificant les flotes…':'';$('rematch').disabled=mode==='online';}
 function finish(won,observe=false,beforeReveal=null){if(over)return;over=true;clearTimeout(timer);if(mode!=='online')stat('finish');paintEnd(won);if(!observe)show('end');persist();beforeReveal?.();if(mode==='online'){reveal();verifyFinal()}}
 function clearAttackTimers(){clearTimeout(attackTimer);clearInterval(attackTick);attackTimer=attackTick=null}
 function clearAttackView(){clearAttackTimers();attackView=null;const m=$('attackMeter');if(m)m.hidden=true}
@@ -222,7 +261,7 @@ function schedule(){clearTimeout(timer);if(mode!=='solo'||over||paused||screen!=
 function clean(){clearShotFX();renderedTab=null;clearAttackView();generation++;clearTimeout(timer);clearTimeout(retryTimer);clearTimeout(syncTimer);syncing=false;stopped=true;paused=false;relay?.close();relay=null;connected=false;commitment=null;remoteHashes=[];remoteReveal=[];round=null;transcript=[];results.clear();pending=null;seq=0;role=null;room=null;key=null;secret=null;over=false;readyPending=false;stat('abandon')}
 const hash=new URLSearchParams(location.hash.slice(1));const invited=hash.get('game')==='flota'&&P.key(hash.get('room'))&&P.key(hash.get('key'));
 const peerRole=()=>role==='host'?'guest':'host';
-function invitation(){const u=new URL('./',location.href);u.searchParams.set('v','50');u.searchParams.set('joc','flota-online');u.hash=new URLSearchParams({game:'flota',room,key}).toString();return u.href}
+function invitation(){const u=new URL('./',location.href);u.searchParams.set('v','54');u.searchParams.set('joc','flota-online');u.hash=new URLSearchParams({game:'flota',room,key}).toString();return u.href}
 function send(m){return !!(connected&&relay?.send({gameCode:'flota',version:1,round,...m}))}
 function emit(m){transcript.push(m);persist();send(m)}
 function emitBatch(messages){transcript.push(...messages);persist();for(const m of messages)send(m)}
@@ -297,6 +336,7 @@ function openRules(){if(rulesOpen)return;rulesOpen=true;rulesPause=window.Remena
 function resumeRules(){if(!rulesOpen)return;rulesOpen=false;window.RemenaExitHooks.resume(rulesPause)}
 $('rules').addEventListener('close',resumeRules);$('ruleBtn').onclick=$('menuRules').onclick=openRules;$('ruleClose').onclick=()=>{$('rules').close();resumeRules()};
 $('solo').onclick=()=>show('difficulty');$('online').onclick=()=>onlineStart(invited?'guest':'host');$('forgetSaved').onclick=()=>{if(confirm('Vols oblidar aquesta partida desada?')){Recovery?.clear(recoveryId);menuState()}};document.querySelectorAll('[data-level]').forEach(x=>x.onclick=()=>startSolo(Number(x.dataset.level)));$('backMenu').onclick=back;$('lobbyBack').onclick=back;
+$('inviteLink').onclick=()=> $('inviteLink').select();
 $('retry').onclick=$('playRetry').onclick=$('setupRetry').onclick=()=>connect();$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(invitation());notify('Enllaç copiat!')}catch{$('inviteLink').focus();$('inviteLink').select();notify('Selecciona i copia l’enllaç.')}};$('shareInvite').onclick=async()=>{if(!relay?.open||role!=='host')return;const link=invitation();if(navigator.share){try{await navigator.share({title:'Enfonsa la flota! · Remena',url:link})}catch(e){if(e.name!=='AbortError')notify('No s’ha pogut compartir. Copia l’enllaç.')}}else $('copy').click()};
 $('rotate').onclick=rotate;$('random').onclick=()=>{rememberPlacement();setFleet(E.random())};$('undoSetup').onclick=undoPlacement;$('setupBoard').addEventListener('pointerleave',()=>{if(!gesture?.dragging)clearPreview()});$('ready').onclick=setReady;$('enemyTab').onclick=()=>{if(attackView)return;tab='enemy';renderPlay()};$('ownTab').onclick=()=>{tab='own';aim=null;renderPlay()};$('shoot').onclick=localFire;
 $('rematch').onclick=()=>{if(mode==='solo'){setup();return}if(connected&&!syncing&&over&&finalVerified&&!invalidRound&&!rematchMe){rematchMe=true;emit({type:'rematch'});$('rematch').disabled=true;$('verification').textContent='Esperant el rival…';nextRound()}};
