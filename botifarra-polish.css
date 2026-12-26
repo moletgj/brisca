@@ -114,3 +114,343 @@
  #game .trick{top:40%;height:32%}
  #game .human-actions .action-btn{min-height:39px}
 }
+
+/* Remena! v21 — original Brisca board, re-skinned to the approved mockup. */
+#game{
+ --ivory:#fff4d8;--gold:#e5b34d;--gold2:#ffe5a0;--green:#006663;--deep:#003b3c;
+ --remena-gold:linear-gradient(180deg,#fff1ad 0%,#e0a644 53%,#ffd980 87%,#b86a22 100%);
+ --remena-teal:linear-gradient(180deg,#0d6263 0%,#06464a 50%,#002e31 100%);
+ --remena-cream:linear-gradient(180deg,#fff5d9,#efdbb3);
+ --remena-rim:0 2px 0 #90501d,0 4px 8px #0030319c,inset 0 0 0 1px #fff3a788;
+ background:
+ radial-gradient(ellipse 29% 7% at 20% 5%,#f1ffffbb 4%,#eaffff70 52%,transparent 73%),
+ radial-gradient(ellipse 26% 7% at 90% 4%,#f0ffffb0 4%,#d1f9ff58 50%,transparent 75%),
+ linear-gradient(180deg,#32aee3 0%,#77d6f4 40%,#27a4d1 100%);
+ color:#fff3d4
+}
+#game .hud{grid-template-columns:auto minmax(0,1fr) auto auto;gap:7px;top:7px;left:2%;right:2%;align-items:center}
+#game .brisca-brand{display:flex;align-items:center;justify-content:center;gap:4px;padding:3px 11px;background:var(--remena-cream);border:2px solid #d5ab61;box-shadow:0 2px 0 #9c632f,0 3px 6px #0643535e,inset 0 0 0 1px #fff9e0;border-radius:22px 18px 22px 18px;white-space:nowrap;line-height:1;font-family:Georgia,'Times New Roman',serif;color:#a52a19;text-shadow:0 1px #fff6db;transform:rotate(-2deg)}
+#game .brisca-brand strong{font-size:clamp(21px,3vw,34px);font-weight:900;font-style:italic;letter-spacing:-.7px}
+#game .brisca-brand span{color:#2c7145;font-size:17px}
+#game .score-group{width:100%;display:flex;justify-content:stretch;grid-column:2;gap:8px}
+#game .score-group .score{flex:1;min-width:0;height:max(44px,6.6vh);max-height:58px;background:var(--remena-teal);border:2px solid #ffdc7e;box-shadow:var(--remena-rim);border-radius:19px;padding:5px 12px}
+#game .score-group .score.rivals{background:linear-gradient(180deg,#b14c41,#792629 56%,#501b1b);border-color:#ffdc7e}
+#game .score span{font-size:clamp(12px,1.65vw,20px);color:#fff4d8;letter-spacing:.045em;text-shadow:0 2px 2px #001c}
+#game .score strong{font-size:clamp(24px,3.8vw,40px);color:#fff2d6;line-height:.95;text-shadow:0 2px #0018}
+#game .score i{height:3px;background:#ffe08b;opacity:.85}
+#game .trump-pill{grid-column:3;color:#123e2e;background:var(--remena-cream);border:2px solid #ffd47c;box-shadow:var(--remena-rim);border-radius:18px;min-height:44px}
+#game .trump-pill>span{background:none;color:#154238;border-radius:0}
+#game .trump-pill>div{flex-direction:row;align-items:center;gap:4px}
+#game .trump-pill small{font-weight:bold;font-size:12px;letter-spacing:0;color:#19483b}
+#game .trump-pill small::after{content:' ·'}
+#game .trump-pill strong{font-size:clamp(13px,1.65vw,21px)}
+#game .hud-actions{grid-column:4;gap:5px}
+#game .hud-actions .round,#game .hud-actions .icon-btn,#game .hud-actions .taula-fullscreen{background:var(--remena-teal);color:#fff2d6;border:2px solid #ffd879;border-radius:13px;box-shadow:var(--remena-rim)}
+#game .hud-actions .round{font-size:clamp(12px,1.8vw,19px);font-weight:700;white-space:nowrap}
+#game .hud .icon-btn{font-size:22px}
+#game .hud .icon-btn:disabled{opacity:.55}
+#game .hud-actions .taula-fullscreen svg{width:22px;height:22px}
+#game .table{
+ --woodgrain:repeating-linear-gradient(5deg,#4c220b10 0px,#672b0f3b .6px,#ffca6c18 1.4px,transparent 3px,transparent 7px);
+ top:66px;left:6px;right:6px;bottom:8px;border:clamp(10px,1.7vw,22px) solid transparent;border-radius:clamp(26px,5vw,62px);
+ background:
+ radial-gradient(ellipse at 48% 35%,#007d77 0%,#00635f 55%,#004445 100%) padding-box,
+ var(--woodgrain) border-box,
+ linear-gradient(120deg,#bc651f 0%,#ffeabe 8%,#e9a052 27%,#9b4b17 48%,#edb265 65%,#fac375 80%,#a55117 100%) border-box;
+ box-shadow:0 5px 0 #9d5016,0 9px 15px #05394b80,inset 0 2px 3px #fff0b69c,inset 0 0 0 3px #9f5928,inset 0 0 7px 7px #002526a8,inset 0 0 40px #002e2e9c;color:#fff4da
+}
+#game .table:before{opacity:.68;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='135' height='135'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.79' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)'/%3E%3C/svg%3E")}
+#game .inner-line{inset:5px;border:1.5px solid #d3a84f;border-radius:inherit;box-shadow:inset 0 0 0 1px #f4d18438;z-index:1}
+#game .inner-line:before,#game .inner-line:after{content:'❧';color:#ffdc86;font:bold 29px Georgia;position:absolute;top:4px;left:7px;transform:rotate(-28deg);text-shadow:0 1px #674f11;opacity:.85}
+#game .inner-line:after{left:auto;right:7px;top:auto;bottom:1px;transform:rotate(145deg)}
+#game .seat-label{background:var(--remena-teal);border:2px solid #f7d17c;box-shadow:var(--remena-rim);color:#fff4da;padding:5px 10px;font-size:clamp(13px,1.8vw,21px);letter-spacing:0}
+#game .seat .avatar{background:none;color:#fff0ce;font-size:1.1em}
+#game .seat-label .ai-badge{background:transparent;color:#ffe9b8;border:0;padding:0;font:700 .78em Georgia;opacity:1}
+#game .seat.turn .seat-label{background:linear-gradient(#fff4ad,#f7d269);color:#12382d;border-color:#ffeab3;box-shadow:0 0 10px #ffd57990,0 3px 0 #bc812d}
+#game .seat.turn .seat-label .ai-badge,#game .seat.turn .avatar{color:#173e30;background:transparent}
+#game .back-card{border:3px solid #e8d2a3;border-radius:6px;background:
+repeating-linear-gradient(45deg,#d9ba78 0 1px,transparent 1px 6px),repeating-linear-gradient(-45deg,#d9ba78 0 1px,transparent 1px 6px),#033c4b;
+box-shadow:0 3px 0 #b8a174,0 5px 9px #001b1c88}
+#game .back-card:after{inset:3px;border:1px solid #e8cb85;border-radius:3px;box-shadow:0 0 0 1px #063547}
+#game .table-brand{opacity:.38;color:#ffe8b6;letter-spacing:.17em}
+#game .table-brand span{color:#efd48c;font-size:18px}
+#game .card-art{object-fit:fill}
+#game .card{border-color:#d4be91;border-radius:8px;box-shadow:0 3px 0 #bda57b,0 6px 12px #002224ac}
+#game .card.playable{border-color:#fff8d7;box-shadow:0 3px 0 #c6aa75,0 6px 12px #002224ac}
+#game .card.playable:focus-visible{outline:2px solid #ffde72;outline-offset:3px}
+#game .card.waiting{filter:none;opacity:.94}
+#game .slot.winner>.card{outline:2px solid #ffe4a0;box-shadow:0 0 0 3px #ffd579b0,0 0 22px #ffd76aba,0 5px 12px #002222}
+#game .deck-meta{color:#fff4da;background:var(--remena-teal);border:1.5px solid #f6d58a;border-radius:999px;padding:4px 7px;box-shadow:var(--remena-rim);font:700 clamp(12px,1.8vw,18px) Georgia;white-space:nowrap}
+#game .deck-meta small{display:none}
+#game .deck-stack .card{z-index:2}
+#game .deck-stack .stock-card{box-shadow:2px 3px 0 #dec9a3,4px 5px 0 #bc9e6d,6px 7px 0 #ddc69b,8px 9px 6px #003031aa}
+#game .turn-line strong{font:700 clamp(13px,2.1vw,25px)/1.08 Georgia;color:#fff4da;background:var(--remena-teal);border:1.5px solid #ffd778;border-radius:999px;box-shadow:var(--remena-rim);padding:6px 9px}
+#game[data-turn-state=human] .turn-line strong,#game[data-turn-state=won] .turn-line strong,#game[data-turn-state=resolved] .turn-line strong{background:linear-gradient(#fff3b7,#ffd666 57%,#ffbe48);color:#12372a;border:2px solid #fff3b8;box-shadow:0 0 12px #ffd67280,0 3px 0 #bc7c30,inset 0 1px #fff9cd}
+#game .trick-pill,#game .variant{font:700 clamp(10px,1.3vw,16px)/1.1 Georgia;color:#fff1cb}
+#game .trick-pill{background:var(--remena-teal);border:1.5px solid #f6d58a;box-shadow:var(--remena-rim)}
+#game .hand-foot{font-family:Georgia;color:#ffe5a4;font-weight:700;letter-spacing:.025em;opacity:.92}
+#game .modal-card{background:linear-gradient(150deg,#075756,#02383a);border:2px solid #f4ca74;border-radius:22px;box-shadow:0 3px 0 #c17a28,0 12px 30px #003737a8}
+#game .modal-card h2{color:#fff0c9}
+#game .modal-card .action-btn{border-radius:13px;background:var(--remena-cream);border:1.5px solid #f6c95d;box-shadow:var(--remena-rim);color:#173c30}
+#game .modal-card .action-btn.secondary{background:var(--remena-teal);color:#fff1c8}
+#game .modal-card select,#game .online-status,#game .modal-score>div{background:#033e40;border-color:#d9b36b}
+#game .modal-card .action-btn:focus-visible{outline:2px solid #fff2aa}
+
+/* V22: Remena typography, authentic card artwork for trump, turn badges.
+   Reuses the two local brand fonts and the ace images already in deck.js. */
+@font-face{font-family:"Mena Rounded";font-weight:400 800;src:url(mena-display.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Mena Text";font-weight:400 1000;src:url(mena-text.woff2) format("woff2");font-display:swap}
+#game{--menu-display:"Mena Rounded","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;--menu-text:"Mena Text","Trebuchet MS",system-ui,sans-serif}
+#game .modal-card{border:2px solid #ffdc91;box-shadow:0 3px 0 #a55f20,0 13px 28px #002c35a0,inset 0 1px 0 #fffffa26}
+#game .modal-card h2{font:800 clamp(23px,5.6vw,36px)/1.07 var(--menu-display);letter-spacing:-.03em;color:#fff4d5;text-shadow:0 2px 0 #002f37; margin-bottom:8px}
+#game .modal-card p,#game .modal-card label,#game .modal-card select,#game .online-status,#game #connCode{font-family:var(--menu-text)}
+#game .modal-card label{font-weight:700;color:#fff0d0}
+#game .modal-card select{border:1.5px solid #dcb875;border-radius:11px;box-shadow:inset 0 1px 3px #001c}
+#game .modal-card .action-btn{font-family:var(--menu-display);font-weight:800;letter-spacing:-.01em;line-height:1.1}
+#game .modal-card .mode-hint{font-family:var(--menu-text);font-size:11px;color:#cce7dc}
+#game .trump-pill{min-height:53px;gap:7px;padding:3px 11px;background:linear-gradient(180deg,#fff9e6,#f3e3b8 75%,#e0c58c)}
+#game .trump-pill>span{width:44px;height:44px;min-width:44px;display:grid;place-items:center;overflow:hidden;background:none;border-radius:0}
+#game .trump-pill .trump-art{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 1px #71502522)}
+#game .trump-pill>div{align-items:flex-start;justify-content:center;flex-direction:column;gap:1px}
+#game .trump-pill small{font:800 10px/1 var(--menu-text);letter-spacing:.10em;color:#596c49}
+#game .trump-pill small::after{content:none}
+#game .trump-pill strong{font:800 clamp(15px,2.1vw,25px)/1 var(--menu-display);letter-spacing:-.3px;color:#154238}
+#game .hud-actions .round{font-family:var(--menu-display);font-weight:800}
+#game .seat-label{font-family:var(--menu-display);font-weight:800;letter-spacing:-.015em}
+#game .turn-line strong{font-family:var(--menu-display);font-weight:800;font-size:clamp(13px,3.8vw,23px);line-height:1.12;letter-spacing:-.01em;gap:6px;min-height:37px;padding:6px 11px}
+#game .turn-line strong::before{content:'';flex:none;width:15px;height:15px;background-size:contain;background-repeat:no-repeat;background-position:center}
+#game[data-turn-state=human] .turn-line strong{background:linear-gradient(180deg,#fff9c8 0%,#ffe191 43%,#ffc554 100%);color:#163d34;border-color:#fff6c1;text-shadow:0 1px #fff3b3;box-shadow:0 3px 0 #a86e26,inset 0 2px 0 #fffdde,0 0 13px #ffda7c65}
+#game[data-turn-state=human] .turn-line strong::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231a5d48' d='M9 4.7l11 6.4a1 1 0 0 1 0 1.8L9 19.3A1.3 1.3 0 0 1 7 18V6a1.3 1.3 0 0 1 2-1.3z'/%3E%3C/svg%3E")}
+#game[data-turn-state=other] .turn-line strong{background:linear-gradient(180deg,#126a72,#034852 57%,#003540);color:#fff3dc;border:2px solid #ffd47c;box-shadow:0 3px 0 #914f20,0 4px 8px #002126b0,inset 0 1px 0 #61a7a4;text-shadow:0 1px #003031}
+#game[data-turn-state=other] .turn-line strong::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='7.4' r='4.4' fill='%23ffdf95'/%3E%3Cpath d='M4 20.5v-2.2a8 8 0 0 1 16 0v2.2z' fill='%23ffdf95'/%3E%3C/svg%3E")}
+#game[data-turn-state=won] .turn-line strong::before,#game[data-turn-state=resolved] .turn-line strong::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%231a5d48' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='M4 12l5 5L20 6'/%3E%3C/svg%3E")}
+#game[data-turn-state=paused] .turn-line strong::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffebbb' d='M5 4h5v16H5zm9 0h5v16h-5z'/%3E%3C/svg%3E")}
+#game .turn-line strong:empty::before,#game[data-turn-state=neutral] .turn-line strong::before{display:none}
+#game .trick-pill,#game .variant{font-family:var(--menu-text);font-weight:800;letter-spacing:-.03em}
+
+
+/* V23 Botifarra board: proper partner opposite, rivals on both flanks,
+   four legal trick positions and 12 cards in exactly two rows on portrait. */
+#game{--card-h:calc(var(--card-w)*1.44)}
+#game .hud{grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;top:7px;left:2%;right:2%}
+#game .brand-block{display:grid;grid-template-columns:1fr;gap:2px;justify-items:center}
+#game .game-title{font:800 13px/1 var(--menu-display);letter-spacing:.08em;color:#103d37;text-shadow:0 1px #fff3dc}
+#game .score-group .score.ours{background:linear-gradient(180deg,#155e87,#074b70 58%,#002b45)}
+#game .score-group .score.rivals{background:linear-gradient(180deg,#c36532,#963b1b 55%,#5e2317)}
+#game .hud .score-group .score{border-width:2px}
+#game .score span{font-size:clamp(11px,1.35vw,19px)}
+#game .trump-pill{gap:7px}
+#game .trump-pill b{background:#0b4d46;color:#ffefb7;border-radius:20px;padding:4px 8px;font:800 15px var(--menu-display);border:1px solid #d5ab61;box-shadow:0 1px 2px #61432177}
+#game .trump-pill .no-trump{color:#ca8826;font-size:28px}
+#game .hud-actions #wifi{order:1}
+#game .hud-actions #settings{order:2}
+#game .hud-actions #recent{order:3}
+#game .hud-actions .taula-fullscreen{order:4}
+#game .hud-actions .icon-btn svg{display:block;width:23px;height:23px;pointer-events:none}
+#game .hud-actions .wifi-btn.connected{color:#d7ffac;border-color:#e3fab7;box-shadow:0 0 8px #c5f19380}
+#game .seat .dealer{color:#ffdc80}
+#game .seat.turn .dealer{color:#2e5b3e}
+#game .seat-call{font-family:var(--menu-display);font-weight:800;color:#ffe4a0}
+#game .seat-call:empty{display:none}
+#game .back-count{font:800 10px var(--menu-text);background:#023c40;color:#fff4ce;border:1px solid #f3cb77;padding:2px 6px}
+#game .card.hidden-card{background:repeating-linear-gradient(45deg,#d9ba78 0 1px,transparent 1px 6px),repeating-linear-gradient(-45deg,#d9ba78 0 1px,transparent 1px 6px),#033c4b;border:2px solid #e8d2a3}
+#game .card.locked{filter:brightness(.65) saturate(.72);opacity:.88}
+#game .human-actions .action-btn{font-family:var(--menu-display);font-weight:800;background:var(--remena-cream);border:1.5px solid #f8d68b;border-radius:11px;box-shadow:var(--remena-rim);color:#164335;min-height:44px}
+#game .human-actions .action-btn .trump-art{width:26px;height:29px;flex-shrink:0}
+#game .human-actions .action-btn .no-trump{color:#a46b2d;font-size:18px}
+#game .human-actions .action-btn.secondary{background:var(--remena-teal);color:#fff3d4}
+#game .result-trump .trump-art{width:25px;height:25px}
+#game .result-team.allies{background:linear-gradient(#155e87,#074b70);border-color:#e9bf6e}
+#game .result-team.opponents{background:linear-gradient(#a74b29,#6e281b);border-color:#e9bf6e}
+#game .result-team .result-name,#game .result-equation,#game .cum-title{font-family:var(--menu-display);font-weight:800}
+#game .inner-line:after{bottom:2px;right:2px;opacity:.5}
+#game .hand-foot{font-size:10px;font-family:var(--menu-text);letter-spacing:-.02em}
+#game .turn-line strong{font-family:var(--menu-display);font-weight:800}
+#game .trick-pill{white-space:nowrap}
+@media(orientation:portrait){
+ #game{--card-w:clamp(41px,min(calc((100vw - 56px)/6),8.2vh),76px);--card-h:calc(var(--card-w)*1.44);--trick-card:clamp(42px,min(16vw,8.5vh),71px)}
+ #game .hud{grid-template-columns:minmax(0,1fr) repeat(4,44px);grid-template-rows:33px 44px 46px 50px;gap:4px;left:7px;right:7px;top:5px}
+ #game .brand-block{display:contents}
+ #game .brisca-brand{grid-row:1;grid-column:1/-1;justify-self:center;height:32px}
+ #game .game-title{grid-row:2;grid-column:1;background:var(--remena-cream);border:2px solid #ffd47c;box-shadow:var(--remena-rim);border-radius:18px;align-self:stretch;display:grid;place-items:center;letter-spacing:-.025em;font:900 clamp(14px,4.25vw,23px)/1 Georgia;color:#123e2e}
+ #game .game-title:before,#game .game-title:after{display:none}
+ #game .hud .score-group{grid-row:3;grid-column:1/5;gap:6px;min-height:44px}
+ #game .score-group .score{height:46px;min-height:44px;padding:4px 8px;border-radius:17px}
+ #game .score span{font-size:clamp(11px,3.8vw,15px)}
+ #game .score strong{font-size:28px}
+ #game .hud .round{grid-row:3;grid-column:5;height:44px;min-width:44px;padding:0 3px}
+ #game .hud #wifi{grid-row:2;grid-column:2}
+ #game .hud #settings{grid-row:2;grid-column:3}
+ #game .hud #recent{grid-row:2;grid-column:4}
+ #game .hud .taula-fullscreen{grid-row:2;grid-column:5}
+ #game .trump-pill{grid-row:4;grid-column:1/-1;height:50px;min-height:50px;justify-self:center;width:min(78%,330px);gap:8px;border-radius:25px}
+ #game .trump-pill>span{width:41px;height:41px;min-width:41px}
+ #game .trump-pill>div{flex-direction:row;align-items:center;gap:6px}
+ #game .trump-pill small{font-size:12px;letter-spacing:.04em}
+ #game .trump-pill small:after{content:' ·'}
+ #game .trump-pill strong{font-size:clamp(17px,5.1vw,22px)}
+ #game .table{top:192px;bottom:7px;left:5px;right:5px;border-width:11px;border-radius:33px}
+ #game .inner-line{inset:5px}
+ #game .seat.top{top:2.6%;max-width:90%;gap:7px}
+ #game .seat.top .seat-label{font-size:14px}
+ #game .seat.top .back-hand{height:clamp(35px,8.6vh,64px);padding:0 4px;gap:0}
+ #game .seat.top .back-card{height:clamp(35px,8.3vh,59px);width:clamp(25px,9vw,42px)}
+ #game .seat.top .back-card:not(:first-child){margin-left:-13px}
+ #game .seat.left,#game .seat.right{top:25%;max-width:26%;gap:5px}
+ #game .seat.left{left:2.7%}#game .seat.right{right:2.7%}
+ #game .seat.left .back-hand,#game .seat.right .back-hand{order:-1;flex-direction:column;height:auto;max-height:115px;padding:1px}
+ #game .seat.left .back-card,#game .seat.right .back-card{width:clamp(29px,9vw,40px);height:clamp(40px,6.6vh,57px)}
+ #game .seat.left .back-card:not(:first-child),#game .seat.right .back-card:not(:first-child){margin-left:0;margin-top:clamp(-39px,-4.5vh,-26px)}
+ #game .seat.left .back-count,#game .seat.right .back-count{margin:2px 0 0}
+ #game .seat-label{font-size:12px;gap:3px;padding:4px 6px}
+ #game .seat .avatar{width:14px;height:14px}
+ #game .seat .dealer{font-size:9px}
+ #game .trick{width:66%;height:calc(2 * var(--trick-card) * 1.44 + 3px);top:41%;left:50%}
+ #game .slot{width:var(--trick-card);height:calc(var(--trick-card)*1.44)}
+ #game .slot.west{left:0;top:50%;transform:translateY(-50%)}
+ #game .slot.east{right:0;top:50%;transform:translateY(-50%)}
+ #game .slot.north{top:0}
+ #game .slot.south{bottom:0}
+ #game .bottom-zone{bottom:2.1%;left:3%;right:3%;gap:6px}
+ #game .turn-line{grid-template-columns:minmax(70px,.85fr) minmax(0,1.85fr) minmax(43px,.65fr);gap:4px}
+ #game .turn-line strong{font-size:clamp(13px,3.7vw,17px);min-height:35px;padding:5px 7px;gap:4px}
+ #game .turn-line strong::before{width:14px;height:14px}
+ #game .trick-pill{font-size:10px;padding:5px 6px}
+ #game .variant{font-size:10px}
+ #game .hand{width:100%;max-width:calc(6 * var(--card-w) + 10px);display:grid;grid-template-columns:repeat(6,var(--card-w));justify-content:center;justify-items:center;gap:3px 2px;padding:1px 0}
+ #game .hand .card{width:var(--card-w);height:var(--card-h);border-radius:6px}
+ #game .hand-foot{font-size:9px;width:98%}
+ #game .human-actions{gap:4px;width:100%}
+ #game .human-actions .action-btn{font-size:12px;padding:4px 3px;gap:3px}
+ #game .human-actions .action-btn .trump-art{width:21px;height:29px}
+ #game[data-phase=declare] .table-brand,#game[data-phase=double] .table-brand{opacity:.13}
+ #game[data-phase=declare] .seat.left,#game[data-phase=declare] .seat.right,#game[data-phase=double] .seat.left,#game[data-phase=double] .seat.right{top:17%}
+ #game[data-phase=declare] .seat.left .back-hand,#game[data-phase=declare] .seat.right .back-hand,#game[data-phase=double] .seat.left .back-hand,#game[data-phase=double] .seat.right .back-hand{order:0;flex-direction:row;height:34px}
+ #game[data-phase=declare] .seat.left .back-card,#game[data-phase=declare] .seat.right .back-card,#game[data-phase=double] .seat.left .back-card,#game[data-phase=double] .seat.right .back-card{width:23px;height:32px}
+ #game[data-phase=declare] .seat.left .back-card:not(:first-child),#game[data-phase=declare] .seat.right .back-card:not(:first-child),#game[data-phase=double] .seat.left .back-card:not(:first-child),#game[data-phase=double] .seat.right .back-card:not(:first-child){margin-top:0;margin-left:-16px}
+}
+@media(orientation:portrait) and (max-height:740px){
+ #game .hud{grid-template-rows:44px 46px 47px;gap:4px}
+ #game .brand-block{display:grid;grid-row:1;grid-column:1;align-self:center;gap:2px}
+ #game .brisca-brand{grid-row:auto;grid-column:auto;height:24px;padding:3px 6px;border-radius:13px}
+ #game .brisca-brand strong{font-size:19px}
+ #game .brisca-brand span{font-size:12px}
+ #game .game-title{grid-row:auto;grid-column:auto;font-size:11px;background:none;border:0;box-shadow:none;padding:0}
+ #game .hud #wifi,#game .hud #settings,#game .hud #recent,#game .hud .taula-fullscreen{grid-row:1}
+ #game .hud .score-group,#game .hud .round{grid-row:2}
+ #game .trump-pill{grid-row:3;height:47px;min-height:47px}
+ #game .trump-pill>span{width:36px;height:36px;min-width:36px}
+ #game .table{top:155px;border-width:9px;border-radius:26px}
+ #game{--card-w:clamp(42px,min(calc((100vw - 46px)/6),8.2vh),66px);--trick-card:clamp(39px,min(15vw,8.1vh),60px)}
+ #game .seat.top{top:1.8%;gap:3px}
+ #game .seat.top .back-hand{height:clamp(32px,7vh,46px)}
+ #game .seat.top .back-card{width:clamp(23px,7.3vw,32px);height:clamp(32px,7vh,46px)}
+ #game .seat.left,#game .seat.right{top:23%}
+ #game .seat.left .back-hand,#game .seat.right .back-hand{max-height:83px}
+ #game .seat.left .back-card,#game .seat.right .back-card{width:27px;height:39px}
+ #game .seat.left .back-card:not(:first-child),#game .seat.right .back-card:not(:first-child){margin-top:-28px}
+ #game .trick{top:40%;width:66%}
+ #game .turn-line{grid-template-columns:73px minmax(0,1fr) 44px}
+ #game .turn-line strong{min-height:30px;font-size:12px}
+ #game .bottom-zone{gap:4px;bottom:2%}
+ #game .human-actions .action-btn{font-size:11px;min-height:44px}
+ #game .human-actions .action-btn .trump-art{width:19px;height:25px}
+}
+@media(orientation:portrait) and (max-height:620px){
+ #game .table{top:149px;border-width:8px}
+ #game .hud{grid-template-rows:44px 44px 44px;gap:3px}
+ #game .trump-pill{height:44px;min-height:44px}
+ #game .trump-pill>span{height:33px;width:33px;min-width:33px}
+ #game .score-group .score{height:44px}
+ #game .score span{font-size:11px}
+ #game .score strong{font-size:24px}
+ #game .seat-label{font-size:11px;padding:3px 5px}
+ #game .seat.top .seat-label{font-size:12px}
+ #game .seat.left,#game .seat.right{top:20%}
+ #game .seat.left .back-hand,#game .seat.right .back-hand{max-height:70px}
+ #game .seat.left .back-card,#game .seat.right .back-card{height:34px;width:23px}
+ #game .seat.left .back-card:not(:first-child),#game .seat.right .back-card:not(:first-child){margin-top:-25px}
+ #game .trick{top:38%;width:66%;height:calc(2 * var(--trick-card) * 1.44 + 2px)}
+ #game .hand-foot{font-size:8px}
+ #game .human-actions .action-btn{min-height:40px}
+ #game[data-phase=declare] .seat.top,#game[data-phase=double] .seat.top{top:1%}
+ #game[data-phase=declare] .seat.top .back-hand,#game[data-phase=double] .seat.top .back-hand{height:27px}
+ #game[data-phase=declare] .seat.top .back-card,#game[data-phase=double] .seat.top .back-card{width:20px;height:27px}
+ #game[data-phase=declare] .seat.left,#game[data-phase=declare] .seat.right,#game[data-phase=double] .seat.left,#game[data-phase=double] .seat.right{top:8%;max-width:28%}
+ #game[data-phase=declare] .seat-call,#game[data-phase=double] .seat-call{font-size:9px}
+}
+@media(orientation:landscape){
+ #game{--card-w:clamp(43px,min(calc((100vw - 120px)/12),12vh),88px);--card-h:calc(var(--card-w)*1.44);--trick-card:clamp(37px,min(6vw,9vh),79px)}
+ #game .hud{grid-template-columns:auto minmax(0,1fr) auto auto}
+ #game .table{top:68px;border-radius:42px}
+ #game .hand{gap:clamp(3px,.6vw,8px);flex-wrap:nowrap}
+ #game .hand .card{width:var(--card-w);height:var(--card-h)}
+ #game .trick{top:40%;width:35%;height:calc(2 * var(--trick-card) * 1.44 + 5px)}
+ #game .slot{width:var(--trick-card);height:calc(var(--trick-card)*1.44)}
+ #game .slot.west{left:5%;top:50%;transform:translateY(-50%)}
+ #game .slot.east{right:5%;top:50%;transform:translateY(-50%)}
+ #game .bottom-zone{bottom:2%;gap:5px}
+ #game .turn-line{max-width:650px}
+ #game .turn-line strong{min-height:35px;font-size:18px}
+ #game .seat.top .back-card{width:clamp(23px,5vw,47px);height:clamp(32px,8vh,64px)}
+ #game .seat.top .back-card:not(:first-child){margin-left:-10px}
+ #game .seat.left .back-hand,#game .seat.right .back-hand{order:-1;flex-direction:column;height:auto}
+ #game .seat.left .back-card,#game .seat.right .back-card{width:clamp(23px,5vw,44px);height:clamp(31px,7vh,61px)}
+ #game .seat.left .back-card:not(:first-child),#game .seat.right .back-card:not(:first-child){margin-left:0;margin-top:calc(-1 * clamp(16px,5vh,36px))}
+ #game .seat.left .back-count,#game .seat.right .back-count{margin:3px 0}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #game{--card-w:clamp(39px,min(calc((100vw - 100px)/12),12.8vh),60px);--trick-card:clamp(29px,min(4.5vw,9.3vh),46px)}
+ #game .hud{top:4px;gap:5px;left:7px;right:7px}
+ #game .brand-block{gap:2px}
+ #game .brisca-brand{font-size:15px;padding:3px 7px}
+ #game .brisca-brand strong{font-size:18px}
+ #game .brisca-brand span{font-size:12px}
+ #game .game-title{font-size:10px}
+ #game .score-group .score{height:44px;padding:4px 6px;border-radius:15px}
+ #game .score span{font-size:11px}
+ #game .score strong{font-size:23px}
+ #game .trump-pill{height:46px;min-height:46px;min-width:104px;padding:2px 6px;gap:4px}
+ #game .trump-pill>span{width:34px;height:34px;min-width:34px}
+ #game .trump-pill small{font-size:8px}
+ #game .trump-pill strong{font-size:14px}
+ #game .trump-pill b{font-size:12px;padding:3px 5px}
+ #game .hud .round{padding:0 6px}
+ #game .table{top:57px;bottom:5px;border-width:9px;border-radius:30px}
+ #game .seat.top{top:1.2%;gap:3px}
+ #game .seat.top .back-hand{height:27px}
+ #game .seat.top .back-card{width:21px;height:28px}
+ #game .seat-label{font-size:11px;padding:3px 6px}
+ #game .seat.left,#game .seat.right{top:21%}
+ #game .seat.left .back-card,#game .seat.right .back-card{width:25px;height:32px}
+ #game .seat.left .back-card:not(:first-child),#game .seat.right .back-card:not(:first-child){margin-top:-23px}
+ #game .trick{top:40.5%;width:31%;height:calc(2 * var(--trick-card) * 1.44 + 4px)}
+ #game .turn-line strong{font-size:13px;min-height:31px;padding:4px 6px}
+ #game .bottom-zone{gap:3px;bottom:2%}
+ #game .human-actions .action-btn{min-height:44px;padding:5px 6px;font-size:11px}
+ #game[data-phase=declare] .seat.left,#game[data-phase=declare] .seat.right,#game[data-phase=double] .seat.left,#game[data-phase=double] .seat.right{top:10%}
+ #game[data-phase=declare] .seat.left .back-hand,#game[data-phase=declare] .seat.right .back-hand,#game[data-phase=double] .seat.left .back-hand,#game[data-phase=double] .seat.right .back-hand{flex-direction:row;order:0;height:28px}
+ #game[data-phase=declare] .seat.left .back-card:not(:first-child),#game[data-phase=declare] .seat.right .back-card:not(:first-child),#game[data-phase=double] .seat.left .back-card:not(:first-child),#game[data-phase=double] .seat.right .back-card:not(:first-child){margin-top:0;margin-left:-17px}
+}
+/* Separate every played card from the flank labels and from the turn badge. */
+#game .card.locked{filter:brightness(.77) saturate(.75);opacity:.88}
+@media(orientation:portrait){
+ #game .trick{width:56%}
+ #game .seat.left,#game .seat.right{max-width:23%}
+ #game .seat.left{left:1.9%}#game .seat.right{right:1.9%}
+}
+@media(orientation:portrait) and (max-height:620px){
+ #game{--trick-card:clamp(31px,min(11vw,6.1vh),37px)}
+ #game .trick{top:36.5%;width:56%}
+ #game .seat.top .back-hand{height:32px}
+ #game .seat.top .back-card{height:31px;width:22px}
+ #game[data-phase=declare] .seat.top .back-hand,#game[data-phase=double] .seat.top .back-hand{height:27px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #game{--trick-card:clamp(27px,min(4.5vw,8.7vh),44px)}
+ #game .trick{top:39.2%}
+}
+@media(orientation:portrait) and (max-height:620px){
+ #game .trick{top:35.5%}
+ #game .seat.left{left:0}#game .seat.right{right:0}
+}

@@ -26,7 +26,13 @@ function icon(s){
  if(s==='espases')return '<path d="M50 5L69 60 50 73 31 60Z" fill="#dbe5e1" stroke="'+outline+'" stroke-width="4"/><path d="M50 9V65" stroke="#60989e" stroke-width="4"/><path d="M23 65Q50 57 77 65l-2 10H25Z" fill="#dfb54e" stroke="'+outline+'" stroke-width="3"/><path d="M44 74h12v17H44Z" fill="#a64037" stroke="'+outline+'" stroke-width="3"/><circle cx="50" cy="94" r="5" fill="#d8a53b" stroke="'+outline+'" stroke-width="2"/>';
  return '<path d="M48 91 40 56C19 42 21 18 42 8 64-1 80 20 72 38 68 48 58 54 59 65l8 24Z" fill="#568348" stroke="'+outline+'" stroke-width="4"/><path d="M43 18q-12 15 4 25m13-25q10 10-3 25m-2 19 6 22" stroke="#b1ba64" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M47 64q-19-3-19-18 17 2 19 18m10-25q15 0 17-11-15-1-17 11" fill="#997a35" stroke="'+outline+'" stroke-width="2"/>';
 }
-function suitSVG(s){return B.SUITS.includes(s)?'<svg viewBox="0 0 100 100" aria-hidden="true">'+icon(s)+'</svg>':'<span aria-hidden="true">✦</span>'}
+function suitSVG(s){
+ const view={oros:'42 100 216 230',copes:'56 84 190 265',espases:'86 82 128 267',bastos:'100 82 100 267'}[s];
+ const href=window.BOTI_CARD_DATA?.[s+'-1'];
+ if(!view||!href)return '<span class="no-trump" aria-hidden="true">✦</span>';
+ const [x,y,w,h]=view.split(' ');
+ return '<svg class="trump-art" viewBox="'+view+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><clipPath id="botiCrop-'+s+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5"/></clipPath></defs><image clip-path="url(#botiCrop-'+s+')" href="'+href+'" x="0" y="0" width="300" height="432"/></svg>';
+}
 function face(c){
  const key=B.id(c),src=(window.BOTI_CARD_DATA&&window.BOTI_CARD_DATA[key])||('cards/'+key+'.png');
  return '<img class="card-art" src="'+src+'" alt="" draggable="false" decoding="async" />';
