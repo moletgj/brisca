@@ -916,7 +916,13 @@ function celebrate(big){
  requestAnimationFrame(frame)
 }
 
+// Optional telemetry: the portal owns consent, session and transport. No game state is sent.
+const stats=(()=>{try{return window.parent!==window?window.parent.RemenaTelemetry:null}catch{return null}})();
+let statsGame=null;
+function statStart(game,mode){stats?.abandon(statsGame);statsGame=stats?.start(game,mode)||null}
+function statFinish(){if(statsGame!==null){stats?.finish(statsGame);statsGame=null}}
 function start(){
+ statStart('impostor','local');
  hits=[];scored=false;
  locked=0;clue=0;hint=-1
  remember()
@@ -996,7 +1002,8 @@ function spotlight(i){
 
 function show(s){
 if(noiseNode){try{noiseNode.stop()}catch{}noiseNode=null}
-if(s==='end')award()
+if(s==='end'){award();statFinish()}
+if(s==='home'){stats?.abandon(statsGame);statsGame=null}
 if(s==='home'&&league){league=null;checkpoint()}
 screen=s;root.dataset.screen=s;root.dataset.count=n
 

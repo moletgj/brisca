@@ -668,7 +668,8 @@ function art(x,y,w,h,cl=''){
 const menuPics=[[30,316,81,56],[20,378,88,52],[26,438,87,53],[22,498,85,54],[37,557,61,55],[32,615,78,56]];
 const catPics=[[786,160,43,43],[969,160,39,43],[785,225,45,46],[969,224,40,47],[785,292,46,45],[972,292,39,44],[789,360,41,43],[972,356,42,45],[788,427,43,43],[966,429,42,39],[788,492,41,44],[968,491,42,45],[789,559,45,44],[965,558,47,45]];
 function home(){
- clearAudio();quitBox.hidden=true;match=null;mode='';autoChain=false;
+ // A user returning home manually has abandoned any unfinished session.
+ stats?.abandon(statsGame);statsGame=null; clearAudio();quitBox.hidden=true;match=null;mode='';autoChain=false;
  draw('home','<div class="landing"><header><div class="brand">'+art(25,21,79,49,'logo')+'La veu<br>al revés</div><button class="help" aria-label="Ajuda" onclick="help()">'+icon('help')+'</button>'+fullButton()+'</header>'+
  '<div class="intro"><h1>Què diu?</h1><p>Escolta, imita i endevina.</p>'+art(37,190,208,22,'swoop')+art(227,53,145,176,'mascot')+'</div>'+
  btn(icon('bolt')+'Partida ràpida',"choose('quick')",'quick primary')+
@@ -735,13 +736,18 @@ function toggleAll(){draft=new Set(draft.size===available().length?[]:available(
 function changeCat(i,b){draft.has(i)?draft.delete(i):draft.add(i);b.setAttribute('aria-pressed',draft.has(i));syncCats()}
 function syncCats(){let n=available().length;screenRoot.querySelector('.summary b').textContent=draft.size+' de '+n;screenRoot.querySelector('.summary button').textContent=draft.size===n?'Desmarca-les totes':'Tria-les totes';screenRoot.querySelector('.start button').disabled=!draft.size}
 function changeTeams(d){teams=Math.max(2,Math.min(Math.floor(count/2),teams+d));side=arr(12).map(i=>i%teams);setup()}
+// Optional telemetry: the portal owns consent, session and transport. No game state is sent.
+const stats=(()=>{try{return window.parent!==window?window.parent.RemenaTelemetry:null}catch{return null}})();
+let statsGame=null;
+function statStart(game,mode){stats?.abandon(statsGame);statsGame=stats?.start(game,mode)||null}
+function statFinish(){if(statsGame!==null){stats?.finish(statsGame);statsGame=null}}
 function begin(){
  clearAudio();if(!selected.size)return;
  let people=arr(count).map(i=>({name:names[i]?.trim()||'Jugador '+(i+1),face:faces[avatars[i]]}));
  let players=mode==='team'?arr(teams).map(k=>({name:'Equip '+(k+1),members:people.filter((_,i)=>side[i]===k)})):people;
  if(players.some(p=>p.members&&p.members.length<2))return show('Cada equip necessita almenys dues persones.');
  players.forEach(p=>Object.assign(p,{points:0,run:0,hits:0,turns:0,lives:3,face:p.face||p.members[0].face}));
- match={players,queue:players.slice(),round:1,tie:false,chain:[],pos:0};handoff()
+ match={players,queue:players.slice(),round:1,tie:false,chain:[],pos:0};statStart('veu','local');handoff()
 }
 function nextWord(){
  let all=[...selected].flatMap(category=>pool(category).map(item=>({item,category})));
@@ -857,7 +863,7 @@ function advance(){
 }
 function again(){match.pos=0;match.round++;handoff()}
 function scores(final){
- clearAudio();let m=match,rank=m.players.slice().sort((a,b)=>b.points-a.points);
+ if(final)statFinish(); clearAudio();let m=match,rank=m.players.slice().sort((a,b)=>b.points-a.points);
  if(mode==='life')rank.sort((a,b)=>b.lives-a.lives);
  let first=rank[0],tied=rank[1]?.points===first.points&&(mode!=='life'||first.lives===rank[1]?.lives);
  draw(final?'scores':'rank',nav(final?'Resultats':'Classificació')+'<div class="scene"><p class="kicker">'+(final?'FINAL':m.tie?'MORT SOBTADA':'RONDA '+m.round)+'</p><h1>'+(final?(tied?'Empat!':E(first.name)):m.tie?'Desempat!':'Com anem?')+'</h1></div>'+
@@ -868,7 +874,7 @@ function scores(final){
 }
 function confetti(){screenRoot.insertAdjacentHTML('beforeend','<div class="confetti">'+arr(36).map(i=>'<i style="left:'+Math.random()*100+'%;background:'+['#ff838a','#91ffe4','#ffcb63','#c4a3ff'][i%4]+';animation-delay:'+Math.random()*.55+'s"></i>').join('')+'</div>')}
 function chainEnd(){
- clearAudio();match.chain.forEach((v,i)=>clips[i]=v);
+ if(match.round>=rounds)statFinish(); clearAudio();match.chain.forEach((v,i)=>clips[i]=v);
  draw('chainEnd',nav('Cadena · '+match.round+' / '+rounds)+'<h1>'+E(match.item[0])+'</h1><p class="sub">Així ha canviat la paraula en passar de veu en veu.</p>'+btn('Escolta tota la cadena','sequence()','primary')+clips.map((v,i)=>action('play',i,i?E(match.players[i-1].name):'Original','')+(i?saveButton(i,i-1):'')).join('')+primary(match.round<rounds?'Següent ronda':'Acaba','autoChain=false;match.round<rounds?again():home()'))
 }
 function sequence(){stopPlayback();autoChain=true;track=0;play(0)}

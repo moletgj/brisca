@@ -3,6 +3,11 @@
 const B=window.Brisca,$=id=>document.getElementById(id), K='brisca-game-v1',P='brisca-pref-v1';
 const defaults={players:2,target:1,difficulty:'normal',speed:650,allowSwap:true,visiblePoints:true};
 function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
+// Optional telemetry: the portal owns consent, session and transport. No game state is sent.
+const stats=(()=>{try{return window.parent!==window?window.parent.RemenaTelemetry:null}catch{return null}})();
+let statsGame=null;
+function statStart(game,mode){stats?.abandon(statsGame);statsGame=stats?.start(game,mode)||null}
+function statFinish(){if(statsGame!==null){stats?.finish(statsGame);statsGame=null}}
 let prefs=Object.assign({},defaults,read(P)||{}),g=read(K),blocked=false,timer,noticeTimer;
 const first=!g||g.version!==1||![2,4].includes(g.players)||!Array.isArray(g.hands)||g.hands.length!==g.players||!['play','trickEnd','handEnd','gameEnd'].includes(g.phase);
 if(first)g=B.newGame(prefs);
@@ -21,6 +26,7 @@ function suitSVG(s){return B.SUITS.includes(s)?'<svg viewBox="0 0 100 100" aria-
 function cardName(c){return (c.n===1?'As':c.n===3?'Tres':c.n===10?'Sota':c.n===11?'Cavall':c.n===12?'Rei':c.n)+' de '+B.LABEL[c.s].toLowerCase()}
 function card(c,cls='',button=false){const key=B.id(c),tag=button?'button':'div';return '<'+tag+' class="card '+cls+'" '+(button?'type="button" data-card="'+key+'"':'')+' aria-label="'+cardName(c)+'"><img class="card-art" src="'+window.DECK_ART[key]+'" alt="" draggable="false"></'+tag+'>'}
 function render(){
+ if(g.phase==='gameEnd')statFinish();
  $('table').classList.toggle('duel',g.players===2);$('usLabel').textContent=label(0).toUpperCase();$('themLabel').textContent=label(1).toUpperCase();
  for(let i=0;i<2;i++){let s=i===0?'Us':'Them';$('score'+s).textContent=prefs.visiblePoints?g.totals[i]:g.wins[i];$('bar'+s).style.width=Math.min(100,(prefs.visiblePoints?g.totals[i]/120:g.wins[i]/g.target)*100)+'%'}
  $('roundLabel').textContent='Mà '+g.round;$('trumpLabel').textContent=B.LABEL[g.trump];$('trumpIcon').innerHTML=suitSVG(g.trump);
@@ -60,7 +66,7 @@ function schedule(){
 }
 function modal(html){clearTimeout(timer);blocked=true;$('modalContent').innerHTML=html;$('modal').classList.remove('hidden')}
 function close(){blocked=false;$('modal').classList.add('hidden');render();schedule()}
-function newGame(){g=B.newGame(prefs);close()}
+function newGame(){g=B.newGame(prefs);statStart('brisca','solo');close()}
 function settings(initial=false){
  modal('<h2 id="modalTitle">'+(initial?'Juguem a Brisca':'Configuració')+'</h2><p>Juga sense internet, al teu ritme.</p><div class="settings-grid"><div><label for="mode">Modalitat</label><select id="mode"><option value="2">Individual</option><option value="4">Per parelles</option></select><small class="mode-hint" id="modeHint"></small></div><div><label for="target">Mans per guanyar</label><select id="target"><option value="1">1 mà</option><option value="3">3 mans</option><option value="5">5 mans</option></select></div><div><label for="difficulty">Dificultat</label><select id="difficulty"><option value="easy">Fàcil</option><option value="normal">Normal</option><option value="hard">Difícil</option></select></div><div><label for="speed">Ritme</label><select id="speed"><option value="350">Ràpid</option><option value="650">Normal</option><option value="1150">Tranquil</option></select></div></div><label><input id="swapCheck" type="checkbox"> Permetre canviar la carta de triomf</label><label><input id="pointCheck" type="checkbox"> Mostrar punts durant la mà</label><div class="modal-actions"><a class="action-btn secondary" href="./">Menú principal</a><button class="action-btn secondary" id="help">Com es juga</button>'+(initial?'':'<button class="action-btn secondary" id="resume">Continua</button>')+'<button class="action-btn" id="start">'+(initial?'Comença a jugar':'Nova partida')+'</button></div>');
  $('mode').value=prefs.players;const modeHint=()=>{$('modeHint').textContent=$('mode').value==='4'?'Tu i una màquina contra dues.':'Tu contra la màquina.'};$('mode').onchange=modeHint;modeHint();$('target').value=prefs.target;$('difficulty').value=prefs.difficulty;$('speed').value=prefs.speed;$('swapCheck').checked=prefs.allowSwap;$('pointCheck').checked=prefs.visiblePoints;

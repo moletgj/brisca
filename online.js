@@ -1,6 +1,11 @@
 (function(){
 'use strict';
 const B=window.Brisca,P=window.BriscaProtocol,$=id=>document.getElementById(id);
+// Optional telemetry: the portal owns consent, session and transport. No game state is sent.
+const stats=(()=>{try{return window.parent!==window?window.parent.RemenaTelemetry:null}catch{return null}})();
+let statsGame=null;
+function statStart(game,mode){stats?.abandon(statsGame);statsGame=stats?.start(game,mode)||null}
+function statFinish(){if(statsGame!==null){stats?.finish(statsGame);statsGame=null}}
 let role=null,relay=null,connected=false,g=null,rev=0,token=null,room=null,hostSecret=null,waiting=false,closed=false,timer=null,noticeTimer=null,modalMode=null,target=3,lastActionId=0,reconnectTimer=null,retries=0;
 const chars=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 const valid=s=>typeof s==='string'&&/^[a-f0-9]{32}$/.test(s);
@@ -54,7 +59,7 @@ function guestDialog(message){
  setStatus(message);$('exitBtn').onclick=leave;$('retryBtn').onclick=()=>{cleanupRelay();join()};
 }
 function cleanupRelay(){const old=relay;relay=null;old?.close();connected=false;waiting=false;clearTimeout(timer);clearTimeout(reconnectTimer)}
-function leave(){closed=true;cleanupRelay();window.LaTaula?.goHome()}
+function leave(){stats?.abandon(statsGame);statsGame=null;closed=true;cleanupRelay();window.LaTaula?.goHome()}
 function messageFor(code){return ({'not-found':'La partida no és oberta o ha caducat. Demana un enllaç nou.','expired':'La partida ha caducat. Crea’n una de nova.','occupied':'Aquesta plaça ja està ocupada.','rate-limit':'Massa missatges. Espera un moment i torna-ho a provar.','forbidden':'L’enllaç no és vàlid.','timeout':'El servidor no ha respost. Torna-ho a provar.','network':'No hi ha connexió amb el servidor.'})[code]||'Connexió interrompuda. Torna-ho a provar.'}
 function paused(message){
  connected=false;waiting=false;clearTimeout(timer);net('Partida en pausa');
@@ -65,7 +70,7 @@ function peerReady(present){
  if(!present){paused(role==='host'?'Partida creada. Esperant el teu rival…':'Esperant que l’amfitrió es connecti…');return}
  if(role==='host'){
   connected=true;waiting=false;
-  if(!g){g=B.newGame({players:2,target,allowSwap:true});rev=1}
+  if(!g){g=B.newGame({players:2,target,allowSwap:true});statStart('brisca','online-host');rev=1}
   net('En línia · 2 jugadors',true);hide();publish();advance()
  }else{
   net('Sincronitzant…');if(!g)setStatus('Sincronitzant la partida…')
@@ -79,7 +84,10 @@ function receive(m){
   try{P.move(g,1,m.action);rev++;publish();advance()}catch(e){send({t:'error',message:'Jugada no vàlida',rev,g:P.project(g)})}
  }else{
   if(!['state','error'].includes(m.t)||!Number.isInteger(m.rev)||m.rev<rev||!P.validate(m.g))return;
-  g=m.g;rev=m.rev;waiting=false;connected=true;net('En línia · 2 jugadors',true);
+  // Count only a genuine start projection or observed final->new transition, not resumed middle games.
+   const newGuest=!g||g.phase==='gameEnd';
+   if(newGuest&&m.g.phase==='play'&&m.g.round===1&&m.g.trickNo===1&&m.g.trick.length===0)statStart('brisca','online-guest');
+   g=m.g;rev=m.rev;waiting=false;connected=true;net('En línia · 2 jugadors',true);
   if(['connection','lobby','result'].includes(modalMode))hide();
   if(m.t==='error')notice('Jugada no vàlida');render()
  }
@@ -95,7 +103,7 @@ function scheduleReconnect(){
  reconnectTimer=setTimeout(()=>{if(!closed){relay?.close();relayConnect()}},delay)
 }
 function host(){
- role='host';room=chars();token=chars();hostSecret=chars();g=null;rev=0;retries=0;closed=false;
+ stats?.abandon(statsGame);statsGame=null;role='host';room=chars();token=chars();hostSecret=chars();g=null;rev=0;retries=0;closed=false;
  hostDialog('Creant la partida al servidor…');net('Creant partida');relayConnect()
 }
 function join(){
@@ -103,6 +111,7 @@ function join(){
  role='guest';room=incomingRoom;token=incomingKey;closed=false;relayConnect();guestDialog('Obrint la connexió segura…');net('Connectant')
 }
 function render(showResult=true){
+ if(g?.phase==='gameEnd')statFinish();
  $('table').classList.add('duel','online-table');$('seat1').classList.add('hidden');$('seat3').classList.add('hidden');
  if(!g)return;
  text('usLabel','TU');text('themLabel','RIVAL');text('scoreUs',g.totals[0]);text('scoreThem',g.totals[1]);$('barUs').style.width=g.totals[0]/120*100+'%';$('barThem').style.width=g.totals[1]/120*100+'%';
@@ -129,7 +138,7 @@ function result(){
  const tc=i=>'<div class="result-team '+(i?'opponents':'allies')+(w===i?' took-hand':'')+'"><div class="result-name">'+name(i)+(w===i?' ✦':'')+'</div><strong class="raw-total">'+r.total[i]+' <small>punts</small></strong><div class="score-breakdown"><span>Bases <b>'+r.counts[i]+'</b></span><span>Cartes <b>'+r.captured[i].length+'</b></span></div><div class="hand-earned">'+(w===i?'+1 mà':w<0?'Empat':'+0 mans')+'</div></div>';
  show('<div class="result-head"><div class="result-kicker">'+(final?'FINAL DE PARTIDA':'MÀ '+g.round+' · RECOMPTE')+'</div><h2 id="modalTitle">'+title+'</h2><div class="result-trump">Triomf: '+B.LABEL[g.trump]+'</div></div><div class="result-teams">'+tc(0)+tc(1)+'</div><div class="points-track"><i style="width:'+r.total[0]/120*100+'%"></i><i style="width:'+r.total[1]/120*100+'%"></i></div><div class="result-total-label">120 punts totals · 20 bases</div><div class="br-pip-counts">'+[1,3,12,11,10].map(n=>'<div><b>'+r.captured[0].filter(c=>c.n===n).length+'</b><span>'+({1:'As',3:'Tres',12:'Rei',11:'Cavall',10:'Sota'}[n])+' · '+B.VALUES[n]+'</span><b>'+r.captured[1].filter(c=>c.n===n).length+'</b></div>').join('')+'</div><div class="cumulative"><div class="cum-title">Mans guanyades <span>Objectiu '+g.target+'</span></div><div class="cum-score">'+[0,1].map(i=>'<div class="'+(i?'opponents':'allies')+'"><div><small>'+name(i)+'</small><strong>'+g.wins[i]+'</strong></div><div class="progress-track"><i style="width:'+g.wins[i]/g.target*100+'%"></i></div></div>').join('')+'</div></div><div class="modal-actions result-actions"><button id="historyBtn" class="action-btn secondary">Històric</button>'+(role==='host'?'<button class="action-btn" id="nextHand">'+(final?'Revenja':'Següent mà')+'</button>':'<span class="online-note">Esperant l’amfitrió…</span>')+'<button id="exitBtn" class="action-btn secondary">Surt</button></div>','result');
  $('historyBtn').onclick=history;$('exitBtn').onclick=leave;
- if(role==='host')$('nextHand').onclick=()=>{if(!connected)return;if(final)g=B.newGame({players:2,target,allowSwap:true});else B.startHand(g);rev++;hide();publish()};
+ if(role==='host')$('nextHand').onclick=()=>{if(!connected)return;if(final){g=B.newGame({players:2,target,allowSwap:true});statStart('brisca','online-host')}else B.startHand(g);rev++;hide();publish()};
 }
 function history(){
  if(!g)return;show('<h2 id="modalTitle">Històric de mans</h2><div class="history-summary"><span>Tu <b>'+g.wins[0]+'</b></span><span>Rival <b>'+g.wins[1]+'</b></span></div>'+(g.history.length?'<div class="history-scroll"><table class="score-history"><thead><tr><th>Mà</th><th>Triomf</th><th>Punts</th><th>Mans</th></tr></thead><tbody>'+g.history.slice().reverse().map(h=>'<tr><td>'+h.round+'</td><td>'+B.LABEL[h.trump]+'</td><td>'+h.total.join(' – ')+'</td><td>'+h.wins.join(' – ')+'</td></tr>').join('')+'</tbody></table></div>':'<p>Encara no s’ha acabat cap mà.</p>')+'<div class="modal-actions"><button id="returnBtn" class="action-btn">Torna</button></div>','history');$('returnBtn').onclick=()=>{hide();render()}

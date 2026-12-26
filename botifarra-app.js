@@ -3,6 +3,12 @@
 const B=window.Boti,L=window.BotiLan,$=id=>document.getElementById(id);
 const names=['Tu','Rival 2','Company','Rival 1'], k='botifarra-game-v2', prefKey='botifarra-pref-v2';
 const defaultPrefs={variant:'occidental',santBotifarra:false,speed:650,assist:true};
+// Optional telemetry: the portal owns consent, session and transport. No game state is sent.
+const stats=(()=>{try{return window.parent!==window?window.parent.RemenaTelemetry:null}catch{return null}})();
+let statsGame=null;
+function statStart(game,mode){stats?.abandon(statsGame);statsGame=stats?.start(game,mode)||null}
+function statFinish(){if(statsGame!==null){stats?.finish(statsGame);statsGame=null}}
+let recovered=false;
 let prefs=Object.assign({},defaultPrefs,read(prefKey)||{}),g,blocked=false,timer=null,noticeTimer=null;
 let lan={mode:'solo'},soloBackup=null;
 const online=()=>lan.mode==='host'||lan.mode==='guest';
@@ -10,7 +16,7 @@ const online=()=>lan.mode==='host'||lan.mode==='guest';
 const remoteSeat=()=>lan.mode==='host'?lan.seat:lan.mode==='guest'?(4-lan.seat)%4:-1;
 function read(key){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
 function save(){try{if(lan.mode==='solo')localStorage.setItem(k,JSON.stringify(g));localStorage.setItem(prefKey,JSON.stringify(prefs))}catch{}}
-function restored(){let x=read(k);if(x&&x.version===2&&x.hands?.length===4&&['declare','double','play','trickEnd','handEnd','gameEnd'].includes(x.phase))return B.ensureHistory(x);return B.newGame({...prefs,dealer:0})}
+function restored(){let x=read(k);if(x&&x.version===2&&x.hands?.length===4&&['declare','double','play','trickEnd','handEnd','gameEnd'].includes(x.phase)){recovered=true;return B.ensureHistory(x)};return B.newGame({...prefs,dealer:0})}
 g=restored();
 const suitColors={oros:'#dba62b',copes:'#bd4535',espases:'#3a8596',bastos:'#54864c'};
 function icon(s){
@@ -31,6 +37,7 @@ function cardHTML(c,cls='',button=false){
 }
 function badge(c){return '<span class="back-count">'+c+'</span>'}
 function render(){
+ if(g.phase==='gameEnd')statFinish();
  $('wifi').classList.toggle('connected',online()&&lan.connected);$('wifi').title=online()?'Partida en línia':'Jugar en línia';$('scoreUs').textContent=g.scores[0];$('scoreThem').textContent=g.scores[1];$('barUs').style.width=Math.min(100,g.scores[0]/101*100)+'%';$('barThem').style.width=Math.min(100,g.scores[1]/101*100)+'%';
  $('roundLabel').textContent='Mà '+g.round;$('trumpLabel').textContent=g.trump?B.LABEL[g.trump]:'Pendent';$('trumpIcon').innerHTML=g.trump?suitSVG(g.trump):'◇';$('multBadge').textContent='×'+g.mult;
  $('trickLabel').textContent='Basa '+g.trickNo+' de 12';$('variantLabel').textContent=g.variant==='occidental'?'Lliure':'Obligada';$('recent').disabled=!g.lastTrick.length;
@@ -86,7 +93,7 @@ function schedule(){
 function showModal(html){clearTimeout(timer);blocked=true;$('modalContent').innerHTML=html;$('modal').classList.remove('hidden')}
 function closeModal(){blocked=false;$('modal').classList.add('hidden');render();schedule()}
 function newGame(){
- blocked=false;$('modal').classList.add('hidden');g=B.newGame({...prefs,dealer:0});changed()
+ blocked=false;$('modal').classList.add('hidden');g=B.newGame({...prefs,dealer:0});statStart('botifarra',lan.mode==='host'?'online-host':'solo');changed()
 }
 function scoreBars(values,cap,cls=''){
  return '<div class="points-track '+cls+'" aria-hidden="true"><i style="width:'+Math.min(100,values[0]/cap*100)+'%"></i><i style="width:'+Math.min(100,values[1]/cap*100)+'%"></i></div>';
@@ -142,13 +149,13 @@ const incoming=valid(hashParams.get('room'))&&valid(hashParams.get('key'))&&hash
 let relay=null,room=null,key=null,secret=null,retryTimer=null,retries=0,hostSeat=2,stopped=false;
 const soloEntry=new URLSearchParams(location.search).get('mode')==='solo'&&!incoming;
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-function rememberSolo(){save();soloBackup=g;clearTimeout(timer)}
+function rememberSolo(){stats?.abandon(statsGame);statsGame=null;save();soloBackup=g;clearTimeout(timer)}
 function clearOverlay(){blocked=false;$('modal').classList.add('hidden')}
 function send(m){return relay?.send({...m,gameCode:'botifarra'})===true}
 function publish(){if(lan.mode==='host'&&lan.connected)send(L.state(g,lan.seat,lan.rev))}
 function invitation(){const u=new URL(location.href);u.search='?v=3';u.hash=new URLSearchParams({game:'botifarra',room,key}).toString();return u.href}
 function stopSocket(){clearTimeout(retryTimer);const old=relay;relay=null;old?.close()}
-function leaveLan(){stopped=true;stopSocket();clearTimeout(timer);window.LaTaula?.goHome()}
+function leaveLan(){stats?.abandon(statsGame);statsGame=null;stopped=true;stopSocket();clearTimeout(timer);window.LaTaula?.goHome()}
 function lanMenu(){
  showModal('<h2 id="modalTitle">Botifarra en línia</h2><p>Dues persones i dues màquines. Crea una partida i comparteix l’enllaç privat amb l’altra persona.</p>'+
  (incoming?'<div class="lan-options"><button class="lan-choice" id="joinBtn"><b>Uneix-te a la partida</b><small>T’han convidat a jugar</small></button></div>':'<label>Modalitat<select id="onlineVariant"><option value="occidental">Lliure / occidental</option><option value="oriental">Obligada / oriental</option><option value="oriental-carrega">Obligada amb excepció de càrrega</option></select></label><div class="lan-options"><button class="lan-choice" id="sameTeam"><b>Junts</b><small>Vosaltres dos contra dues màquines</small></button><button class="lan-choice" id="rivalTeam"><b>Rivals</b><small>Cadascú amb una màquina al seu equip</small></button></div>')+
@@ -188,7 +195,7 @@ function peer(present,role){
  if(!present){disconnected();return}
  lan.connected=true;lan.pending=false;
  if(role==='host'){
-  if(lan.mode==='hostLobby'){lan.mode='host';g=B.newGame({...prefs,dealer:0});lan.rev=1}
+  if(lan.mode==='hostLobby'){lan.mode='host';g=B.newGame({...prefs,dealer:0});statStart('botifarra','online-host');lan.rev=1}
   clearOverlay();publish();render();schedule()
  }else guestLobby('Sincronitzant la partida…')
 }
@@ -215,7 +222,9 @@ function receive(msg){
  }else if(lan.mode==='guest'||lan.mode==='guestLobby'){
   if(msg.type==='reject'&&msg.version===L.VERSION){lan.pending=false;notice('Jugada no vàlida. Torna-ho a provar.');render();return}
   if(msg.type!=='state'||msg.version!==L.VERSION||![1,2].includes(msg.seat)||!Number.isSafeInteger(msg.rev)||msg.rev<lan.rev||!validGame(msg.game))return;
-  lan.mode='guest';lan.seat=msg.seat;lan.rev=msg.rev;lan.pending=false;g=msg.game;clearOverlay();render();schedule()
+  const newGuest=lan.mode==='guestLobby'||g.phase==='gameEnd';
+   if(newGuest&&msg.game.phase==='declare'&&msg.game.round===1&&msg.game.trickNo===1&&msg.game.trick.length===0)statStart('botifarra','online-guest');
+   lan.mode='guest';lan.seat=msg.seat;lan.rev=msg.rev;lan.pending=false;g=msg.game;clearOverlay();render();schedule()
  }
 }
 function lanStatus(){
@@ -229,6 +238,6 @@ function confirmLeave(){
 $('settings').onclick=settings;$('recent').onclick=recent;$('scoreBoard').onclick=showHistory;$('wifi').onclick=()=>lan.mode==='solo'?lanMenu():lanStatus();
 window.addEventListener('pagehide',()=>{save();stopped=true;stopSocket()});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(lan.mode!=='solo')lanStatus();else if(soloEntry&&blocked&&!['handEnd','gameEnd'].includes(g.phase))closeModal()}});
-render();if(soloEntry)schedule();else lanMenu();
+render();if(soloEntry){if(!recovered)statStart('botifarra','solo');schedule()}else lanMenu();
 })();
 
