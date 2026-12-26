@@ -3164,7 +3164,7 @@ button:focus-visible,.mode-card:focus-visible{outline:3px solid #ffe370;outline-
 #p2-setup-modal .mc-profile-manage{margin:8px 0 0;padding-top:7px;border-top:1px solid #b9945f}
 .modal-box .btn-game:not(.btn-action):not(.btn-cancel):not(.btn-neutral){background:linear-gradient(#af793a,#70431a)!important;border:3px ridge #ffd482!important;color:#fff4d2!important;text-shadow:0 1px #482715}
 #p2-setup-modal #p2-confirm{background:linear-gradient(#ffeb82,#f4a91d)!important;color:#5a3714!important;text-shadow:0 1px #fff4be;min-height:48px}
-#briefing-modal .modal-box>div:not(.mc-modal-return){background:linear-gradient(#fff4d8,#e8ca96)!important;border:2px ridge #dcb271!important;color:#304c3e!important;padding:10px!important;margin-bottom:10px!important}
+#briefing-modal .modal-box>div:not(.mc-modal-return):not(.mc-scene-nav){background:linear-gradient(#fff4d8,#e8ca96)!important;border:2px ridge #dcb271!important;color:#304c3e!important;padding:10px!important;margin-bottom:10px!important}
 #briefing-modal .briefing-stat{gap:6px;color:#304c3e}.briefing-val{color:#174a3e!important}
 #round-intermission-modal .intermission-round,#round-intermission-modal .intermission-winner,#round-intermission-modal .next-round-name,#round-intermission-modal .next-round-desc,#round-intermission-modal .next-round-label{color:#23473c!important;text-shadow:none}
 #round-intermission-modal .intermission-score,#round-intermission-modal .next-round-preview{background:linear-gradient(#fff1d2,#e3bf84)!important;border:2px ridge #d7ac63;color:#304b3d!important}
@@ -3184,3 +3184,142 @@ button:focus-visible,.mode-card:focus-visible{outline:3px solid #ffe370;outline-
 #victory-banner .victory-text{font-size:clamp(23px,6vw,36px);letter-spacing:1px}
 #victory-banner .victory-subtext{margin-top:3px;font-size:clamp(11px,3vw,16px)}
 @media(max-height:610px){.modal-overlay:not(.mc-screen)>.modal-box{padding:8px 12px 11px}.mc-submenu-hero{max-height:74px}#p2-setup-modal .mc-duel-submenu{max-height:100px}.modal-box h2{font-size:18px!important;padding:5px 12px}.modal-mode-banner .banner-icon{width:42px!important;height:42px!important}.modal-mode-banner .banner-icon img{width:35px!important;height:35px!important}}
+
+/* V36: Illustrated scenes, not modal forms. Same exact jungle artwork, typography,
+   gold rails, green game tiles and wooden plaques as the approved main menu. */
+.modal-overlay.mc-scene{
+  inset:0!important;width:100%!important;height:100dvh!important;
+  background:linear-gradient(180deg,#0b826d11,#06574b22),url('memory-bg.webp') center/cover no-repeat,#22564b!important;
+  backdrop-filter:none!important;align-items:stretch!important;justify-content:center!important;overflow:hidden;
+}
+.modal-overlay.mc-scene>.modal-box{
+ width:min(100%,550px)!important;max-width:550px!important;height:100%!important;max-height:100%!important;
+ min-height:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:transparent!important;backdrop-filter:none!important;padding:5px 12px 14px!important;
+ color:#fff1cf!important;display:flex;flex-direction:column;align-items:stretch;gap:6px;overflow-y:auto!important;scrollbar-width:thin;
+ text-align:center;isolation:isolate;
+}
+.mc-scene-nav{width:100%;display:grid;grid-template-columns:92px 1fr 92px;align-items:center;min-height:44px;flex-shrink:0;gap:0;position:relative}
+.mc-scene-nav .mc-modal-return{margin:0!important;justify-self:start;min-height:36px!important;border-radius:20px!important}
+.mc-scene-nav>img{width:100%;max-width:170px;height:53px;object-fit:contain;filter:drop-shadow(0 3px 3px #003d32aa);justify-self:center}
+.mc-scene .mc-scene-art{display:block;width:min(78%,300px);height:clamp(72px,15vh,128px);object-fit:contain;align-self:center;flex-shrink:0;filter:drop-shadow(0 5px 5px #003d3299)}
+.mc-scene .modal-box h2,.mc-scene .modal-box .mc-wood-heading,.mc-scene .profile-section-title{
+ width:min(90%,420px)!important;margin:1px auto 4px!important;flex-shrink:0;padding:7px 12px!important;
+ border:4px ridge #e2a353!important;border-radius:19px!important;
+ background:repeating-linear-gradient(3deg,#925a2c30 0 2px,#512b1811 3px 6px),linear-gradient(#b57436,#6b371c)!important;
+ color:#fff0c1!important;font:900 clamp(19px,5.5vw,27px)/1.08 MenaDisplay,Georgia,serif!important;
+ text-shadow:0 2px 2px #3b210f!important;box-shadow:0 4px 5px #003b32a0!important;justify-content:center;text-align:center;
+}
+.mc-scene .modal-box p,.mc-scene #modal-msg,.mc-scene #rival-history,.mc-scene .mc-modal-intro{
+ color:#fff3ce!important;text-shadow:0 2px 3px #003c31;font-weight:650;
+ margin:3px auto 5px!important;max-width:94%;line-height:1.35;font-size:clamp(13px,3.8vw,16px)!important;
+}
+.mc-scene .modal-box .btn-game,.mc-scene .btn-profile-action{
+ appearance:none;display:block;width: min(94%,420px);align-self:center;flex-shrink:0;min-height:49px;max-width:100%;
+ padding:9px 14px!important;margin:4px auto!important;text-align:center;
+ border:4px ridge #ffe39a!important;border-radius:26px!important;background:linear-gradient(#ffeb85,#e8a12a)!important;
+ color:#432706!important;font:900 clamp(15px,4.7vw,22px)/1.1 MenaDisplay,Georgia,serif!important;
+ text-shadow:0 1px #fff0a7!important;box-shadow:inset 0 0 0 2px #b77518,0 4px 5px #003d32aa!important;cursor:pointer;
+}
+.mc-scene .modal-box .btn-game.btn-cancel,.mc-scene .modal-box .btn-game.btn-neutral,.mc-scene .btn-close-profile,.mc-scene #p2-setup-modal .mc-profile-manage .btn-game{
+ color:#fff1cd!important;border-color:#e4b761!important;background:linear-gradient(#b77639,#67391c)!important;text-shadow:0 2px #3e210e!important;
+ box-shadow:0 4px 5px #003d32a0,inset 0 0 0 1px #bd864c!important;
+}
+.mc-scene .modal-box .btn-game.btn-action{background:linear-gradient(#8ed747,#318b28)!important;color:#fff4d2!important;text-shadow:0 2px #1f5420!important;border-color:#f7d174!important}
+.mc-scene .modal-box .btn-game[style*="display:none"],.mc-scene .modal-box .btn-game[style*="display: none"]{display:none!important}
+.mc-scene .modal-box button:focus-visible{outline:3px solid #fff2a1;outline-offset:2px}
+.mc-scene .modal-box button:active{transform:translateY(2px)}
+.mc-scene .modal-box button[style*="float:right"]{align-self:flex-end;background:linear-gradient(#b77639,#67391c)!important;color:#fff4d2!important;border:3px ridge #e8ba72!important;border-radius:50%;width:40px;height:40px;line-height:1;margin:0 0 -43px auto;z-index:2;flex-shrink:0;cursor:pointer}
+.mc-scene .modal-box .mc-submenu-hero{display:block;width:min(100%,440px);height:clamp(110px,25vh,220px);max-height:none;object-fit:contain;align-self:center;flex-shrink:0;margin:0!important;border-radius:0;filter:drop-shadow(0 4px 5px #06453599)}
+#p2-setup-modal .mc-duel-submenu{height:clamp(145px,31vh,255px)!important;max-height:none!important;margin:0!important}
+#p2-setup-modal .mc-modal-intro{font-size:clamp(14px,4vw,17px)!important}
+#p2-setup-modal .p2-users-grid{display:flex;flex-direction:column;gap:8px;max-height:36vh;width:100%;margin:1px auto;padding:3px 3px 6px;flex-shrink:0;overflow:auto}
+#p2-setup-modal .p2-user-card{display:grid;grid-template-columns:72px 1fr 30px;align-items:center;gap:8px;width:100%;min-height:82px;padding:4px 9px 4px 4px!important;border:4px ridge #e9bd73!important;border-radius:21px!important;background:linear-gradient(135deg,#08746b,#10483f)!important;color:#ffe8b1!important;text-align:left;box-shadow:0 4px 5px #003e32a0!important}
+#p2-setup-modal .p2-user-card.selected{border-color:#ffe48b!important;background:linear-gradient(135deg,#408d3f,#1d623f)!important;box-shadow:0 0 0 2px #ffe29a,0 4px 5px #003e32a0!important}
+#p2-setup-modal .p2-user-avatar{width:65px;height:65px;display:grid;place-items:center;overflow:hidden;border:2px solid #db9d4f;border-radius:15px;background:linear-gradient(#ffe5a0,#a76b2c);margin:0!important;font-size:33px}
+#p2-setup-modal .p2-user-avatar img{width:100%;height:100%;object-fit:contain}
+#p2-setup-modal .mc-player-info{min-width:0}
+#p2-setup-modal .p2-user-name{font:900 clamp(17px,5vw,22px)/1.1 MenaDisplay,Georgia,serif!important;color:#fff0c1!important;text-shadow:0 2px #173a28;overflow:hidden;text-overflow:ellipsis}
+#p2-setup-modal .mc-player-info small{color:#ffebbe;font-size:11px;display:block;margin-top:3px;font-weight:700}
+#p2-setup-modal .mc-player-check{display:grid;place-items:center;width:26px;height:26px;border:2px solid #f8d48a;border-radius:50%;font:900 20px/1 MenaText,system-ui;background:#264e3e;color:#fff0af}
+#p2-setup-modal .selected .mc-player-check{background:#39a441}
+#p2-setup-modal .mc-profile-manage{width:100%;border:0!important;padding:0!important;margin:0!important}
+#p2-setup-modal .mc-profile-manage button{font-size:15px!important;min-height:40px;background:linear-gradient(#b77639,#67391c)!important;color:#fff1cd!important;text-shadow:0 2px #3e210e!important}
+#p2-setup-modal #p2-confirm{font-size:22px!important;min-height:51px}
+#p2-setup-modal .btn-cancel{min-height:41px;font-size:16px!important}
+#briefing-modal .modal-box>div:not(.mc-scene-nav){background:linear-gradient(145deg,#fff1ce,#e7bd77)!important;border:4px ridge #d3a45d!important;color:#432b19!important;box-shadow:0 5px 4px #004a3770!important;border-radius:19px!important;margin:2px auto!important;width:min(100%,420px);padding:10px 13px!important}
+#briefing-modal .briefing-stat{padding:9px 0;border-bottom:1px solid #be955957}
+#briefing-modal .briefing-stat:last-child{border-bottom:0}
+#profile-modal .profile-header{display:flex;flex-direction:column;align-items:center;margin:0 auto 1px;width:100%;color:#fff3ce}
+#profile-modal .profile-name{color:#fff3ce!important;text-shadow:0 2px #153d29!important}
+#profile-modal .profile-avatar-large,#rival-modal #rival-detail-avatar{background:linear-gradient(#fff0cc,#e1bc7f)!important;border:4px ridge #e1b160!important;box-shadow:0 4px 5px #003d32a0}
+#profile-modal .profile-stat-card,#profile-modal .trophy-card,#rival-modal .modal-box>div:last-of-type{background:linear-gradient(135deg,#08746b,#10483f)!important;border:3px ridge #e4b761!important;color:#fff1ce!important;box-shadow:0 4px 5px #003e32a0}
+#profile-modal .profile-stat-value,#profile-modal .profile-stat-label{color:#fff3ce!important;opacity:1}
+#profile-modal .trophy-card.unlocked{background:linear-gradient(135deg,#528434,#285c39)!important}
+#profile-modal .trophy-grid{margin:0!important}
+#profile-modal .profile-actions{margin-top:5px}
+#user-modal .user-item{background:linear-gradient(135deg,#08746b,#10483f)!important;border:3px ridge #ebc477!important;color:#fff1ce!important;box-shadow:0 4px 5px #003d32a0;padding:8px 10px}
+#user-modal .user-item.active{background:linear-gradient(135deg,#4a974c,#1d623f)!important}
+#user-modal .saved-users-container{max-height:27vh;padding:3px;margin:0}
+#user-modal #new-user-input{border:3px ridge #d5a35b!important;background:linear-gradient(#fff1d2,#e3bf84)!important;min-height:44px;padding:10px 13px!important;margin:0!important;font-weight:800}
+#user-modal .avatar-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:3px 0}
+#user-modal .avatar-option{border:2px ridge #dca967;background:linear-gradient(#fff1cc,#e3ba74);border-radius:12px;padding:4px 0;min-width:0}
+#user-modal .avatar-option.selected{background:linear-gradient(#8ed747,#318b28)!important;border:3px ridge #ffe48b!important;transform:none;box-shadow:0 0 0 2px #ffe48b}
+#user-modal hr{display:none}
+#round-intermission-modal .intermission-round,#round-intermission-modal .intermission-winner,#tournament-champion-modal .champion-title,#tournament-champion-modal .champion-name,#tournament-champion-modal .champion-result,#rival-modal #rival-detail-name{color:#fff1bc!important;text-shadow:0 2px 4px #173a28!important}
+#round-intermission-modal .intermission-score,#round-intermission-modal .next-round-preview,#season-end-modal .season-summary-table,#modal-overlay .mem-result-stats{border:4px ridge #e4b761!important;border-radius:20px!important;background:linear-gradient(#fff1d2,#e3bf84)!important;color:#432b19!important;padding:12px}
+#ranking-overlay .rank-tab{border:3px ridge #e3b15b!important;background:linear-gradient(#b77639,#67391c)!important;color:#fff1cd!important;font-weight:800}
+#ranking-overlay .rank-tab.active{background:linear-gradient(#8ed747,#318b28)!important}
+#exit-modal .modal-box>div:last-child,#delete-user-modal .modal-box>div:last-child{flex-direction:column!important;gap:6px!important}
+#exit-modal .modal-box,#game-help-modal .modal-box,#delete-user-modal .modal-box,#modal-overlay .modal-box,#tournament-champion-modal .modal-box{justify-content:center}
+#exit-modal .mc-scene-nav,#game-help-modal .mc-scene-nav,#delete-user-modal .mc-scene-nav,#modal-overlay .mc-scene-nav,#tournament-champion-modal .mc-scene-nav{margin-top:0}
+#delete-user-modal button[onclick="confirmDeleteUser()"]{width:min(94%,420px)!important;background:linear-gradient(#b65f43,#83331e)!important;color:#fff5d5!important}
+#delete-user-modal button[onclick="cancelDeleteUser()"]{width:min(94%,420px)!important}
+#rival-modal .modal-box strong{color:#fff3ce!important}
+@media(max-height:650px) and (orientation:portrait){
+ .mc-scene-nav>img{height:38px}.mc-scene-nav{min-height:38px}
+ #p2-setup-modal .mc-duel-submenu{height:clamp(98px,23vh,145px)!important}
+ #p2-setup-modal .p2-user-card{min-height:66px;grid-template-columns:56px 1fr 26px}
+ #p2-setup-modal .p2-user-avatar{width:50px;height:50px}
+ .mc-scene .modal-box .btn-game,.mc-scene .btn-profile-action{min-height:40px;font-size:16px!important;padding:5px 11px!important}
+ #p2-setup-modal #p2-confirm{min-height:43px;font-size:19px!important}
+ .mc-scene .mc-scene-art{height:70px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .modal-overlay.mc-scene>.modal-box{width:min(100%,850px)!important;max-width:850px!important;gap:4px;padding:3px 12px 9px!important}
+ .mc-scene-nav>img{height:34px}.mc-scene-nav{min-height:34px}
+ .mc-scene .mc-scene-art{height:58px}.mc-scene .modal-box .mc-submenu-hero{height:72px}
+ .mc-scene .modal-box h2,.mc-scene .modal-box .mc-wood-heading{font-size:19px!important;padding:4px 10px!important}
+ .mc-scene .modal-box .btn-game,.mc-scene .btn-profile-action{min-height:35px;font-size:16px!important;padding:4px 9px!important}
+ #p2-setup-modal .modal-box{display:grid;grid-template-columns:minmax(0,44%) minmax(0,56%);grid-template-rows:36px 36px 27px minmax(76px,1fr) 40px 42px;align-items:center;gap:4px 14px;padding-right:24px!important}
+ #p2-setup-modal .mc-scene-nav{grid-column:1/-1;grid-row:1}
+ #p2-setup-modal .mc-duel-submenu{grid-column:1;grid-row:2/6;height:100%!important;max-height:230px!important;align-self:center}
+ #p2-setup-modal .mc-wood-heading{grid-column:2;grid-row:2}
+ #p2-setup-modal .mc-modal-intro{grid-column:2;grid-row:3}
+ #p2-setup-modal .p2-users-grid{grid-column:2;grid-row:4;width:100%;max-height:100%;align-self:center}
+ #p2-setup-modal .p2-user-card{min-height:62px;grid-template-columns:54px 1fr 23px}
+ #p2-setup-modal .p2-user-avatar{width:48px;height:48px}
+ #p2-setup-modal .mc-profile-manage{grid-column:2;grid-row:5}
+ #p2-setup-modal #p2-confirm{grid-column:2;grid-row:6;min-height:36px;font-size:17px!important}
+ #p2-setup-modal .btn-cancel{grid-column:1;grid-row:6;min-height:35px}
+ #p2-setup-modal .mc-profile-manage button{min-height:32px}
+ #user-modal .avatar-list{grid-template-columns:repeat(10,minmax(0,1fr))}
+ #exit-modal .modal-box,#game-help-modal .modal-box,#delete-user-modal .modal-box,#modal-overlay .modal-box,#tournament-champion-modal .modal-box{justify-content:flex-start}
+}
+#briefing-modal .modal-box>.mc-scene-nav{width:100%!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#profile-modal .profile-section-title{color:#fff0c1!important;text-shadow:0 2px 2px #3b210f!important}
+#profile-modal .trophy-card.locked{opacity:.82;filter:none;background:linear-gradient(135deg,#3b7165,#184e43)!important}
+#profile-modal .trophy-card.locked .trophy-icon{filter:grayscale(.5);opacity:.85}
+#profile-modal .trophy-name,#profile-modal .trophy-progress,#profile-modal .trophy-stars{color:#fff1cf!important}
+
+#briefing-modal .modal-box>.mc-scene-nav{background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
+#exit-modal .modal-box,#game-help-modal .modal-box,#delete-user-modal .modal-box,#modal-overlay .modal-box,#tournament-champion-modal .modal-box{justify-content:flex-start}
+#exit-modal .mc-scene-art,#game-help-modal .mc-scene-art,#modal-overlay .mc-scene-art{margin-top:clamp(14px,8vh,64px)}
+#game-help-modal .modal-box>p,#exit-modal .modal-box>p{background:#14584ce6;border:2px solid #e6b96b;border-radius:16px;padding:13px!important;width:100%;text-shadow:none!important}
+@media(max-height:650px){#exit-modal .mc-scene-art,#game-help-modal .mc-scene-art,#modal-overlay .mc-scene-art{margin-top:10px}}
+@media(max-height:650px) and (orientation:portrait){
+ #briefing-modal .mc-submenu-hero{height:clamp(78px,17vh,106px)}
+ #briefing-modal .briefing-stat{padding:5px 0}
+ #briefing-modal .modal-box>div:not(.mc-scene-nav){padding:6px 10px!important}
+ #briefing-modal .modal-box{gap:4px}
+}

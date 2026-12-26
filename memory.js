@@ -984,7 +984,7 @@
             const cont=document.getElementById('p2-saved-users');cont.replaceChildren();
             const availableUsers=savedUsers.filter(u=>u!==currentUser&&u.name!==currentUser.name);
             if(!tempPlayer2||tempPlayer2===currentUser||(!tempPlayer2.isGuest&&!availableUsers.includes(tempPlayer2)))tempPlayer2=availableUsers[0]||guestProfile();
-            function card(u,isGuest){const btn=document.createElement('button');btn.type='button';btn.className='p2-user-card'+((isGuest?tempPlayer2.isGuest:u===tempPlayer2)?' selected':'');btn.setAttribute('aria-pressed',String(isGuest?!!tempPlayer2.isGuest:u===tempPlayer2));btn.onclick=()=>{tempPlayer2=isGuest?guestProfile():u;renderP2SavedUsers()};const rankInfo=getUserRankInfo(u);btn.innerHTML='<div class="p2-user-avatar">'+esc(u.avatar)+'</div><div class="p2-user-name">'+esc(u.name)+'</div><div class="p2-user-rank" style="background:'+rankInfo.bg+';color:white">'+(isGuest?'SENSE PERFIL':rankInfo.name)+'</div>';return btn}
+            function card(u,isGuest){const btn=document.createElement('button');btn.type='button';btn.className='p2-user-card'+((isGuest?tempPlayer2.isGuest:u===tempPlayer2)?' selected':'');btn.setAttribute('aria-pressed',String(isGuest?!!tempPlayer2.isGuest:u===tempPlayer2));btn.onclick=()=>{tempPlayer2=isGuest?guestProfile():u;renderP2SavedUsers()};const rankInfo=getUserRankInfo(u);btn.innerHTML='<div class="p2-user-avatar'+(isGuest?' mc-guest-art':'')+'">'+(isGuest?'<img src="mc-nav-play.webp" alt="">':esc(u.avatar))+'</div><div class="mc-player-info"><div class="p2-user-name">'+esc(u.name)+'</div><small>'+ (isGuest?'Juga sense crear un perfil':esc(rankInfo.name))+'</small></div><i class="mc-player-check" aria-hidden="true">'+((isGuest?tempPlayer2.isGuest:u===tempPlayer2)?'✓':'')+'</i>';return btn}
             cont.append(card(guestProfile(),true));for(const u of availableUsers)cont.append(card(u,false));
             document.getElementById('p2-confirm').disabled=false;
         }
@@ -2112,8 +2112,9 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
                 }
             }
             else {
-                soundManager.play('lose'); title.innerText = "GAME OVER"; msg.innerText = reason === 'time' ? "Temps esgotat." : "Has perdut."; if (gameState.type === 'league' || reason === 'forfeit') { currentUser.matchesPlayed = (currentUser.matchesPlayed || 0) + 1; if(gameState.type==='league')simulateLeagueDay();saveUsers(); btnLeague.style.display = 'inline-block'; if (reason === 'forfeit') { title.innerText = "ABANDONAMENT"; msg.innerText = "Has perdut el partit (0 punts)."; } }
+                soundManager.play('lose'); title.innerText = "FI DE PARTIDA"; msg.innerText = reason === 'time' ? "Temps esgotat." : "Has perdut."; if (gameState.type === 'league' || reason === 'forfeit') { currentUser.matchesPlayed = (currentUser.matchesPlayed || 0) + 1; if(gameState.type==='league')simulateLeagueDay();saveUsers(); btnLeague.style.display = 'inline-block'; if (reason === 'forfeit') { title.innerText = "ABANDONAMENT"; msg.innerText = "Has perdut el partit (0 punts)."; } }
             }
+            const resultArt=document.querySelector('#modal-overlay .mc-scene-art');if(resultArt)resultArt.src=(confetti?'mc-record-trophy.webp':'mc-logo-home.webp');
             if (confetti) { startConfetti(); startFireworks(); showVictoryBanner(reason); setTimeout(() => fadeOutConfetti(), 4000); }
 
             // Check achievements on win
@@ -2648,7 +2649,24 @@ function mcCycleAvatar(step){const idx=avatars.indexOf(currentUser.avatar);curre
 function mcRenderSummary(){const e=id=>document.getElementById(id);if(!e('mc-record-level')||!currentUser)return;const lvl=Math.min(25,currentUser.advLevel||1);e('mc-record-level').textContent='Nivell '+lvl+'/25';e('mc-record-bar').style.width=((lvl-1)/25*100)+'%';e('mc-games-count').textContent=currentUser.completedGames||0;let count=0;for(let m of ['classic','time','survival'])for(let size of ['small','medium','large'])count+=rankRead('mem_rank_'+m+'_'+size).filter(x=>x.name===currentUser.name).length;e('mc-record-count').textContent=count;e('mc-ach-count').textContent=currentUser.unlockedAchievements?.length||0}
 
 function mcExit(){try{if(parent!==window&&parent.LaTaula?.requestExit){parent.LaTaula.requestExit();return}}catch{}if(window.LaTaula?.goHome)window.LaTaula.goHome();else location.href='./'}
-for(const box of document.querySelectorAll('.modal-box')){const b=document.createElement('button');b.type='button';b.className='mem-return mc-modal-return';b.dataset.remenaExit='';b.textContent='‹ Remena!';b.setAttribute('aria-label','Torna a Remena');b.onclick=mcExit;box.prepend(b)}
+// Every secondary menu lives in the same illustrated world as the main game.
+const mcSceneArt={
+ 'profile-modal':'mc-record-trophy.webp','user-modal':'mc-home-duel.webp',
+ 'delete-user-modal':'mc-logo-small.webp','season-end-modal':'mc-record-trophy.webp',
+ 'modal-overlay':'mc-record-trophy.webp','exit-modal':'mc-logo-home.webp',
+ 'game-help-modal':'mc-quick-classic.webp','ranking-overlay':'mc-records-title.webp',
+ 'shop-modal':'mc-shop-title.webp','deck-details-modal':'mc-shop-title.webp',
+ 'rival-modal':'mc-league-title.webp'
+};
+for(const box of document.querySelectorAll('.modal-box')){
+ const overlay=box.parentElement;overlay.classList.add('mc-scene');
+ const header=document.createElement('div');header.className='mc-scene-nav';
+ const b=document.createElement('button');b.type='button';b.className='mem-return mc-modal-return';b.dataset.remenaExit='';b.textContent='‹ Remena!';b.setAttribute('aria-label','Torna a Remena');b.onclick=mcExit;
+ const brand=document.createElement('img');brand.src='mc-logo-small.webp';brand.alt='Memory Colibrí';header.append(b,brand);
+ box.prepend(header);
+ if(mcSceneArt[overlay.id]){const art=document.createElement('img');art.className='mc-scene-art';art.src=mcSceneArt[overlay.id];art.alt='';header.after(art)}
+}
+
 
 function mcShowOverview(){
  mcRenderSummary();document.getElementById('mc-overview-tab').classList.add('selected');document.getElementById('mc-challenges-tab').classList.remove('selected');document.querySelector('.mc-record-detail-tabs').style.display='none';document.getElementById('record-quick-modes').style.display='none';document.getElementById('tab-records-subtabs').style.display='none';

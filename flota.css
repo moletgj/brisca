@@ -82,3 +82,16 @@ dialog{max-width:min(92vw,460px);max-height:90dvh;overflow:auto;border:4px ridge
 #shipChoices .ship-choice img{pointer-events:none;user-select:none;-webkit-user-drag:none}
 #setupNotice,#setupTip{line-height:1.15}
 #setup .fleet-tray>b{font-size:13px}
+/* The opponent's impact gets a complete 3.5-second on-screen observation window. */
+#turnBanner{position:relative;overflow:hidden}
+#turnBanner.incoming-attack{background:linear-gradient(#cd442e,#8d271d);border-color:#ffce6c;box-shadow:0 0 0 2px #f4c66455,0 3px 8px #50251e98}
+#turnBanner.incoming-miss{background:linear-gradient(#267eaa,#0b547b);border-color:#b9edff}
+#attackMeter{display:block;height:4px;position:absolute;bottom:0;left:2px;right:2px;background:#1a293756;border-radius:4px;overflow:hidden}
+#attackFill{display:block;width:100%;height:100%;background:#ffe27b;transform-origin:left center;transform:scaleX(1)}
+.incoming-miss #attackFill{background:#aef7ff}
+#ownBoard .cell.rival-impact{outline:3px solid #fff564;outline-offset:-2px;z-index:5;box-shadow:inset 0 0 8px #fff5a6,0 0 9px #ffe75a;animation:mark-rival .7s ease-in-out infinite alternate}
+#ownBoard .cell.rival-impact::after{content:"";position:absolute;inset:2px;border-radius:3px;border:1px dashed #fff4aa;pointer-events:none}
+#ownBoard .cell.rival-impact .mark{filter:drop-shadow(0 0 3px #fff4ca)}
+#ownPane.under-attack h2{color:#fff3a7;text-shadow:0 0 7px #ffe454}
+@keyframes mark-rival{from{box-shadow:inset 0 0 2px #fff4a8,0 0 4px #ffe75a}to{box-shadow:inset 0 0 13px #fff7c0,0 0 11px #ffe75a}}
+@media(prefers-reduced-motion:reduce){#ownBoard .cell.rival-impact{animation:none}}

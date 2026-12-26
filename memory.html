@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ca">
 
-<head><script src="taula-entry.js?v=35"></script>
+<head><script src="taula-entry.js?v=36"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Memory Colibrí - Lliga Pro & 1vs1</title>
     
-    <link rel="stylesheet" href="taula-ui.css"><link rel="stylesheet" href="memory.css?v=35">
+    <link rel="stylesheet" href="taula-ui.css"><link rel="stylesheet" href="memory.css?v=36">
 
 <style>.portal-return,.veu-portal,#portalHome,#returnPortal,a#return,header>a.circle[href="./"],#exitBtn,#leaveLan,#leaveResult{display:none!important}</style></head>
 
@@ -409,7 +409,7 @@
         <div class="modal-box" style="max-width: 400px;">
             <img class="mc-submenu-hero mc-duel-submenu" src="mc-duel-hero.webp" alt="1 vs 1">
             <h2 class="mc-wood-heading">Tria el jugador 2</h2>
-            <p class="mc-modal-intro">Selecciona un perfil o juga amb un convidat.</p>
+            <p class="mc-modal-intro">Amb qui vols jugar?</p>
 
             <div id="p2-saved-users" class="p2-users-grid"></div>
 
@@ -417,14 +417,13 @@
                 <button class="btn-game"
                     style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); margin-bottom: 8px;"
                     onclick="openUserModalFromP2Setup()">
-                    👤 Gestiona perfils
+                    Gestiona els jugadors
                 </button>
             </div>
 
-            <button class="btn-game" style="background: #8E2DE2; margin-top: 10px;" id="p2-confirm" onclick="confirmP2Setup()">✓
-                COMENÇAR!</button>
+            <button class="btn-game" style="background: #8E2DE2; margin-top: 10px;" id="p2-confirm" onclick="confirmP2Setup()">▶ Comença el duel!</button>
             <button class="btn-game btn-cancel" style="background:#ccc; color:#555; margin-top:8px;"
-                onclick="soundManager.play('ui'); document.getElementById('p2-setup-modal').style.display='none'; resetTournament(); document.getElementById('bottom-nav').style.display='flex'; tournamentState.active=false;">Tornar</button>
+                onclick="soundManager.play('ui'); document.getElementById('p2-setup-modal').style.display='none'; resetTournament(); document.getElementById('bottom-nav').style.display='flex'; tournamentState.active=false;">‹ Tornar</button>
         </div>
     </div>
 
@@ -514,4 +513,4 @@
         <div class="announcer-sub">EL TEU TORN</div>
     </div>
 
-    <script src="taula-ui.js?v=31"></script><script src="memory-assets.js"></script><script src="memory.js?v=35"></script></body></html>
+    <script src="taula-ui.js?v=31"></script><script src="memory-assets.js"></script><script src="memory.js?v=36"></script></body></html>
