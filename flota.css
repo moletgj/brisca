@@ -82,7 +82,7 @@ dialog{max-width:min(92vw,460px);max-height:90dvh;overflow:auto;border:4px ridge
 #shipChoices .ship-choice img{pointer-events:none;user-select:none;-webkit-user-drag:none}
 #setupNotice,#setupTip{line-height:1.15}
 #setup .fleet-tray>b{font-size:13px}
-/* The opponent's impact gets a complete 3.5-second on-screen observation window. */
+/* The opponent's impact gets a complete 1.5-second on-screen observation window. */
 #turnBanner{position:relative;overflow:hidden}
 #turnBanner.incoming-attack{background:linear-gradient(#cd442e,#8d271d);border-color:#ffce6c;box-shadow:0 0 0 2px #f4c66455,0 3px 8px #50251e98}
 #turnBanner.incoming-miss{background:linear-gradient(#267eaa,#0b547b);border-color:#b9edff}
@@ -170,3 +170,23 @@ dialog{max-width:min(92vw,460px);max-height:90dvh;overflow:auto;border:4px ridge
 }
 @media(prefers-reduced-motion:reduce){#shipChoices .ship-choice[aria-pressed=true] .ship-rotate-indicator{animation:none}}
 .active-ship-label>span.active-ship-badge{width:auto;height:auto;min-height:17px;padding:2px 4px;line-height:1;font:900 9px/1 MenaText,system-ui;border-radius:8px;letter-spacing:.03em}
+
+/* Brief, game-scale impact feedback: splash fades into rings; hits leave a flame. */
+.cell.shot-miss .mark{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2042%2042%22%3E%3Cellipse%20cx%3D%2221%22%20cy%3D%2222%22%20rx%3D%2218%22%20ry%3D%2212%22%20fill%3D%22%2308718f%22%20fill-opacity%3D%22.4%22%20stroke%3D%22%23a9f6ff%22%20stroke-width%3D%221.6%22%2F%3E%3Cellipse%20cx%3D%2221%22%20cy%3D%2222%22%20rx%3D%2212%22%20ry%3D%228%22%20fill%3D%22none%22%20stroke%3D%22%23e1fcff%22%20stroke-width%3D%222%22%2F%3E%3Cellipse%20cx%3D%2221%22%20cy%3D%2222%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23d5faff%22%20opacity%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M5%2025q3%206%2010%207m13-1q6-2%209-7%22%20fill%3D%22none%22%20stroke%3D%22%2363d5ed%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E");width:88%;height:88%}
+.cell.shot-hit .mark{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2042%2042%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x1%3D%220%22%20x2%3D%220%22%20y1%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23ffe369%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23ff7628%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b92b17%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M20%202C29%2011%2024%2015%2028%2020c4-5%205-7%206-10%205%2010%206%2022-4%2028-10%206-26%200-27-10-1-8%207-14%2011-21-1%208%202%2011%205%2013%203-4%203-12%201-18Z%22%20fill%3D%22url%28%23a%29%22%20stroke%3D%22%23ffaf35%22%20stroke-width%3D%221.1%22%2F%3E%3Cpath%20d%3D%22M19%2018c5%207%2011%2010%208%2017-3%206-12%205-15-1-2-4%203-10%207-16Z%22%20fill%3D%22%23fff1a2%22%2F%3E%3C%2Fsvg%3E");width:79%;height:92%;filter:drop-shadow(0 1px 3px #a52613)}
+
+#ownBoard .cell.shot-hit{background:radial-gradient(#edaf3440,#d6331555 68%,#9f411b60)}
+#ownBoard .cell.shot-sunk{background:repeating-linear-gradient(45deg,#a3411c65 0 4px,#81402180 5px 9px)}
+.cell .shot-fx{position:absolute;inset:0;pointer-events:none;z-index:7;display:block;overflow:visible}
+.water-fx::before,.water-fx::after{content:"";position:absolute;inset:12% 4%;border:2px solid #d5faff;border-radius:50%;box-shadow:0 0 3px #54ddf9;opacity:0;animation:water-ring 1.15s ease-out both}
+.water-fx::after{animation-delay:.19s;border-color:#94e7ff}
+.water-fx i{--angle:calc(var(--particle)*60deg + 15deg);position:absolute;left:45%;top:46%;width:13%;height:22%;border-radius:70% 70% 58% 58%;background:linear-gradient(#fff,#8cdcf7);filter:drop-shadow(0 0 2px #dcfaff);animation:water-drop .72s cubic-bezier(.08,.55,.3,1) both;transform-origin:center}
+@keyframes water-ring{0%{opacity:1;transform:scale(.22)}60%{opacity:.68}100%{opacity:0;transform:scale(1.75)}}
+@keyframes water-drop{0%{opacity:1;transform:rotate(var(--angle)) translateY(0) scale(.5)}52%{opacity:1;transform:rotate(var(--angle)) translateY(-165%) scale(1)}100%{opacity:0;transform:rotate(var(--angle)) translateY(-240%) scale(.45)}}
+.fire-fx::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fffbd5 0 13%,#ffb332bb 28%,#f4432490 47%,transparent 69%);border-radius:50%;animation:fire-flash .5s ease-out both;mix-blend-mode:screen}
+.fire-fx i{position:absolute;left:calc(35% + var(--particle)*9%);top:15%;width:35%;height:35%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d1d2cdaa,#525962cc 65%,#35414d00);opacity:0;animation:fire-smoke 1.02s ease-out calc(.1s + var(--particle)*.14s) both}
+.cell:has(.fire-fx).shot-hit .mark{animation:flame-flicker .25s ease-in-out 5 alternate}
+@keyframes fire-flash{0%{opacity:1;transform:scale(.3)}45%{opacity:.9;transform:scale(1.6)}100%{opacity:0;transform:scale(1.9)}}
+@keyframes fire-smoke{0%{opacity:0;transform:translateY(0) scale(.45)}24%{opacity:.85}100%{opacity:0;transform:translate(-50%,-250%) scale(1.95)}}
+@keyframes flame-flicker{from{transform:scale(.94,.88)}to{transform:scale(1.06,1.08)}}
+@media(prefers-reduced-motion:reduce){.cell .shot-fx,.cell:has(.fire-fx).shot-hit .mark{animation:none}.cell .shot-fx{display:none}}
