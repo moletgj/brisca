@@ -143,3 +143,30 @@ dialog{max-width:min(92vw,460px);max-height:90dvh;overflow:auto;border:4px ridge
  .invite-qr canvas{width:160px}
  .invite-qr-graphic{padding:2px}
 }
+
+/* V39: one unmistakable active ship; a repeated tap rotates, a drag moves. */
+.active-ship-heading{width:100%;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:1px 3px 4px;line-height:1.04}
+.active-ship-label{min-width:0;display:flex;align-items:center;gap:4px;color:#593411;text-align:left}
+.active-ship-label>span{display:grid;place-items:center;flex:none;width:19px;height:19px;border:2px solid #bd843a;border-radius:50%;background:#ffe486;font-size:13px;font-weight:900;color:#573317}
+#activeShipName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 clamp(12px,3.8vw,16px)/1.1 var(--title)}
+#activeShipOrientation{flex:none;padding:3px 6px;border:1px solid #b78443;border-radius:12px;background:#fff0c4;color:#5a3716;font-size:clamp(10px,2.9vw,13px);font-weight:800;white-space:nowrap}
+#shipChoices .ship-choice{position:relative;min-width:0;isolation:isolate;border-width:2px;box-shadow:inset 0 1px 2px #fff3cc;transition:background .15s,border-color .15s}
+#shipChoices .ship-choice[aria-pressed=true]{border:3px solid #ffec76;background:linear-gradient(#fff2ab,#ffc34f)!important;outline:2px solid #845011;outline-offset:-1px;box-shadow:0 0 0 2px #ffdc65,0 0 9px #fbc34899,inset 0 0 2px #ffefb0;z-index:2;padding:2px}
+#shipChoices .ship-choice[aria-pressed=true] img{opacity:1;filter:drop-shadow(0 1px 2px #75502055)}
+#shipChoices .ship-choice[aria-pressed=true] small{font-weight:900}
+.ship-rotate-indicator{display:none;pointer-events:none;position:absolute;right:-4px;top:-5px;width:25px;height:25px;align-items:center;justify-content:center;line-height:1;font-family:system-ui,sans-serif;font-size:21px;font-weight:900;color:#fff4bb;background:linear-gradient(#167da0,#155671);border:2px solid #ffe57e;border-radius:50%;box-shadow:0 2px 3px #502d1c90;transform-origin:center}
+#shipChoices .ship-choice[aria-pressed=true] .ship-rotate-indicator{display:flex;animation:rotate-attention 1.65s ease-in-out infinite}
+@keyframes rotate-attention{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
+#setup .fleet-tray.locked .ship-rotate-indicator,#setup.ship-dragging .ship-rotate-indicator{animation:none}
+#setupBoard .boat.selected-boat::after{content:"";position:absolute;inset:1px;border:2px solid #ffe164;border-radius:7px;box-shadow:0 0 5px #ffe164a8,inset 0 0 3px #ffe16455;pointer-events:none}
+#setupBoard .boat.selected-boat{position:relative}
+#setupBoard .cell.active-ship-cell{box-shadow:inset 0 0 0 1px #ffe16b70;background-color:#f7ce5b16}
+#setupBoard .cell.active-ship-cell.preview,#setupBoard .cell.active-ship-cell.invalid{box-shadow:inset 0 0 0 2px #f0c94c}
+@media(max-height:650px){
+ .active-ship-heading{padding:0 2px 2px}
+ .active-ship-label>span{width:17px;height:17px;font-size:11px}
+ .ship-rotate-indicator{width:21px;height:21px;font-size:17px;top:-4px;right:-3px}
+ #activeShipOrientation{font-size:10px;padding:2px 5px}
+}
+@media(prefers-reduced-motion:reduce){#shipChoices .ship-choice[aria-pressed=true] .ship-rotate-indicator{animation:none}}
+.active-ship-label>span.active-ship-badge{width:auto;height:auto;min-height:17px;padding:2px 4px;line-height:1;font:900 9px/1 MenaText,system-ui;border-radius:8px;letter-spacing:.03em}
