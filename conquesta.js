@@ -1,45 +1,440 @@
 'use strict';
-const E=window.Conquesta,$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',COL=['#126fae','#e48918','#5c9b23','#9250b1'],TONE=['#70c7ff','#ffc45c','#b3dc56','#db92f0'],NAME=['Blau','Taronja','Verd','Lila'],P=['cq-blue.webp','cq-orange.webp','cq-green.webp','cq-purple.webp'],KEY='remena.conquesta.v1';
-let s=null,a=null,b=null,busy=false,token=0,zoom=1,noticeTimer,tracking=null;
-const svg=(tag,attrs={},children)=>{let n=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(children)n.textContent=children;return n};
-const defs=$('map').querySelector('defs');for(let i=0;i<4;i++){const grad=svg('linearGradient',{id:'landColor'+i,x1:'0%',y1:'0%',x2:'90%',y2:'100%'});grad.append(svg('stop',{offset:'0%', 'stop-color':TONE[i]}),svg('stop',{offset:'42%','stop-color':COL[i]}),svg('stop',{offset:'100%','stop-color':COL[i],'stop-opacity':'.76'}));defs.append(grad)}
-let seed=52;const rand=()=>((seed=seed*1664525+1013904223>>>0)/4294967296),grid=[];
-for(let y=0;y<5;y++){grid[y]=[];for(let x=0;x<7;x++)grid[y][x]=[55+x*181+(rand()-.5)*90+(x===0?([45,0,50,5,85][y]):x===6?-([105,10,75,5,145][y]):0),65+y*147+(rand()-.5)*95+(y===0?[45,15,-18,20,-16,10,45][x]:y===4?-[65,10,45,5,50,0,90][x]:0)]}
-const edges=new Map();
-function edge(a,b){let k=a.join(',')+'|'+b.join(','),rev=b.join(',')+'|'+a.join(',');if(edges.has(k))return edges.get(k);if(edges.has(rev))return edges.get(rev).slice().reverse();let p=[a];for(let i=1;i<6;i++){let t=i/6,dx=b[0]-a[0],dy=b[1]-a[1],j=(rand()-.5)*34;p.push([a[0]+dx*t-dy/Math.hypot(dx,dy)*j,a[1]+dy*t+dx/Math.hypot(dx,dy)*j])}p.push(b);edges.set(k,p);return p}
-const portrait=matchMedia('(max-width:600px) and (orientation:portrait)').matches,wide=matchMedia('(orientation:landscape)').matches,MW=portrait?700:1200,MH=portrait?1200:wide?470:700; $('map').setAttribute('viewBox','0 0 '+MW+' '+MH);$('map').querySelector(':scope > rect').setAttribute('width',MW);$('map').querySelector(':scope > rect').setAttribute('height',MH)
-const regions=[],land=$('land');
-for(let i=0;i<24;i++){let x=i%6,y=Math.floor(i/6),corn=[grid[y][x],grid[y][x+1],grid[y+1][x+1],grid[y+1][x]],points=corn.flatMap((p,j)=>edge(p,corn[(j+1)%4]).slice(0,-1)),mapped=points.map(([x,y])=>portrait?[y,1200-x]:[x,y*MH/700]),d='M'+mapped.map(p=>p.join(',')).join('L')+'Z',ox=corn.reduce((v,p)=>v+p[0],0)/4,oy=corn.reduce((v,p)=>v+p[1],0)/4,cx=portrait?oy:ox,cy=portrait?1200-ox:oy*MH/700;regions.push({d,cx,cy})}
-for(const r of regions){land.append(svg('path',{d:r.d,stroke:'#b5dedc','stroke-width':15,fill:'#2b4d43',opacity:.52,transform:'translate(0 11)'}));land.append(svg('path',{d:r.d,stroke:'#42666b','stroke-width':7,fill:'#6c5843',transform:'translate(0 10)'}))}
-for(let i=0;i<24;i++){const r=regions[i],g=svg('g',{class:'region',tabindex:'0',role:'button','data-i':i});g.append(svg('path',{d:r.d,class:'surface',fill:COL[0]}));let overlay=svg('path',{d:r.d,fill:'#c1b675',opacity:'.20',filter:'url(#grain)','pointer-events':'none'});g.append(overlay);g.append(svg('path',{d:r.d,fill:'url(#texture)',opacity:'.7','pointer-events':'none'}));g.append(svg('path',{d:r.d,fill:'none',stroke:'#ffdea2','stroke-width':1.8,opacity:.55,'pointer-events':'none'}));g.append(svg('image',{href:'cq-trees.webp',x:r.cx-65,y:r.cy-62,width:47,height:47,'pointer-events':'none'}));for(let t=0;t<5;t++){const tx=r.cx+(rand()-.5)*100,ty=r.cy+(rand()-.5)*90;g.append(svg('path',{d:'M'+tx+' '+ty+'q13 -6 22 0t14 1',stroke:'#32452c','stroke-width':1.5,fill:'none',opacity:.26,'pointer-events':'none'}))}if(i%4===0)g.append(svg('image',{href:'cq-castle.webp',x:r.cx+29,y:r.cy-67,width:57,height:57,'pointer-events':'none'}));else if(i%4===2){g.append(svg('use',{href:'#mount',transform:'translate('+(r.cx+40)+' '+(r.cy-34)+') scale(.85)','pointer-events':'none'}));g.append(svg('use',{href:'#mount',transform:'translate('+(r.cx+65)+' '+(r.cy-21)+') scale(.7)','pointer-events':'none'}))}g.append(svg('image',{href:P[0],class:'pawn',x:r.cx-37,y:r.cy-35,width:49,height:64,filter:'url(#drop)','pointer-events':'none'}));g.append(svg('circle',{cx:r.cx+27,cy:r.cy+12,r:17,fill:'url(#gold)',stroke:'#66462e','stroke-width':3,filter:'url(#drop)','pointer-events':'none'}));g.append(svg('text',{class:'units',x:r.cx+27,y:r.cy+20,'text-anchor':'middle'},'3'));g.append(svg('text',{class:'name',x:r.cx,y:r.cy+44,'text-anchor':'middle'},E.names[i]));if(wide){let marks=Array.from(g.children).slice(4);let art=svg('g',{transform:'translate(0 '+r.cy+') scale(1 .72) translate(0 '+(-r.cy)+')'});marks.forEach(n=>art.append(n));g.append(art)}g.addEventListener('click',()=>pick(i));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i)}});land.append(g);r.g=g}
-for(let i=0;i<32;i++){let x=rand()*MW,y=rand()*MH;$('water').append(svg('path',{d:'M'+x+' '+y+'q12 -5 24 0t24 0',fill:'none',stroke:'#c0e8e8',opacity:.2,'stroke-width':2}))}
-$('legend').append(svg('text',{x:35,y:MH-25,fill:'#f0cc82','font-size':42},'✥'));
-function load(){try{const x=JSON.parse(localStorage.getItem(KEY));return E.valid(x)?x:null}catch{return null}}
-function telemetry(event,mode){try{if(parent===window||parent.location.origin!==location.origin)return;const t=parent.RemenaTelemetry;if(event==='start'){if(tracking)t?.abandon(tracking);tracking=t?.start('conquesta',mode)||null}else if(event==='finish'&&tracking){t?.finish(tracking);tracking=null}}catch{}}
-function save(){try{if(s)localStorage.setItem(KEY,JSON.stringify(s))}catch{}}
-function info(t){let n=$('toast');n.textContent=t;n.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove('show'),2100)}
-function render(){if(!s)return;if(s.winner!==null&&!s.doneTelemetry){s.doneTelemetry=true;telemetry('finish',s.humans===1?'solo':'local')}save();$('turn').textContent=s.winner!==null?'♛ GUANYA '+NAME[s.winner].toUpperCase():'⚜ TORN '+NAME[s.turn].toUpperCase()+' · '+s.round;$('turn').style.background='linear-gradient('+COL[s.turn]+',#182a44)';$('players').innerHTML=Array.from({length:s.n},(_,i)=>'<div class="player '+(i===s.turn?'current':'')+'"><span style="color:'+TONE[i]+'"><img class="player-pawn" src="'+P[i]+'" alt=""></span><span style="color:'+TONE[i]+'">'+NAME[i]+'<small>'+E.count(s,i)+'/18 · ♟ '+E.troops(s,i)+(i>=s.humans?' · IA':'')+'</small></span></div>').join('');
-regions.forEach((r,i)=>{const t=s.board[i];r.g.querySelector('.surface').setAttribute('fill','url(#landColor'+t.owner+')');r.g.querySelector('.pawn').setAttribute('href',P[t.owner]);r.g.querySelector('.units').textContent=t.units;r.g.classList.toggle('selected',a===i);r.g.classList.toggle('target',a!==null&&(s.phase==='attack'?E.legalAttack(s,a,i):s.phase==='move'?E.legalMove(s,a,i):false));r.g.setAttribute('aria-label',E.names[i]+', '+NAME[t.owner]+', '+t.units+' tropes')});
-for(let id of ['reinforce','attack','move'])$(id).classList.toggle('active',s.phase===id);
-$('pool').textContent=s.pool?'+'+s.pool:'';const human=!busy&&s.turn<s.humans&&s.winner===null;
-$('reinforce').disabled=true;$('attack').disabled=!human||s.phase!=='attack';$('move').disabled=!human||s.phase!=='attack';$('end').disabled=!human||s.phase==='reinforce';
-$('action').disabled=!human||a===null||(s.phase==='attack'&&b===null)||(s.phase==='move'&&b===null)||!['reinforce','attack','move'].includes(s.phase);$('action').textContent=s.phase==='reinforce'?'Afegeix 1 tropa':s.phase==='attack'?'Llança els daus':s.phase==='move'?'Mou tropes':'Torn complet';
-$('maphelp').textContent=s.winner!==null?NAME[s.winner]+' domina el mapa!':!human?'La màquina està jugant...':s.phase==='reinforce'?'Tria una regió teva i reparteix '+s.pool+' reforços.':s.phase==='attack'?a===null?'Tria una regió teva amb 2 o més tropes.':'Tria una regió rival veïna i llança els daus.':s.phase==='move'?'Tria dues regions teves veïnes.':'Acaba el torn per continuar.';
-let f=s.last;$('combatTitle').textContent=f?E.names[f.a]+' → '+E.names[f.b]+' · −'+f.al+' / −'+f.dl+(f.taken?' · Conquerida!':''):'Combat (prevista)';$('dice').replaceChildren(...(f?[...f.ad,...f.dd]:[5,3,6]).map((d,i)=>{const die=document.createElement('span');die.className='die'+(f&&i>=f.ad.length?' defender':'');die.setAttribute('aria-label','Dau '+d);const dots=({1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]})[d];for(let j=0;j<9;j++){const pip=document.createElement('i');if(dots.includes(j))pip.className='pip';die.append(pip)}return die}));
+
+const E = window.Conquesta;
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const COLORS = ['#52a0cf', '#dc964b', '#93b366', '#ad82c2'];
+const LIGHT = ['#aee2ff', '#ffd49a', '#d2e7a5', '#f0d0ff'];
+const SHADE = ['#2a5b82', '#946035', '#4b7049', '#694683'];
+const NAMES = ['Blau', 'Taronja', 'Verd', 'Lila'];
+const ART = ['cq-blue.webp', 'cq-orange.webp', 'cq-green.webp', 'cq-purple.webp'];
+const KEY = 'remena.conquesta.v1';
+const icons = { reinforce: 'Reparteix reforços', attack: 'Conquesta una frontera', move: 'Reagrupa les tropes', end: 'Torn complet' };
+const dots = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const portrait = matchMedia('(orientation:portrait)');
+const compactPortrait = matchMedia('(orientation:portrait) and (max-height:590px)');
+const map = $('map');
+let s = null, a = null, b = null, busy = false, token = 0, exitPending = false;
+let noticeTimer, tracking = null, lastShown = null, announcedWin = false;
+let MW = 1200, MH = 690, regions = [], zoom = 1, cx = 600, cy = 345;
+let pan = null, ignoreClickBefore = 0;
+
+function svg(tag, attrs, content) {
+  const node = document.createElementNS(NS, tag);
+  for (const [k,v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+  if (content !== undefined) node.textContent = content;
+  return node;
 }
-function pick(i){if(Date.now()<suppressPickUntil)return;if(!s||busy||s.turn>=s.humans||s.winner!==null)return;const own=s.board[i].owner===s.turn;if(s.phase==='reinforce'){if(own){a=i;b=null}else info('Només a les regions teves.')}else if(s.phase==='attack'||s.phase==='move'){if(a!==null&&((s.phase==='attack'&&E.legalAttack(s,a,i))||(s.phase==='move'&&E.legalMove(s,a,i))))b=i;else if(own&&s.board[i].units>1){a=i;b=null}else info('Tria una regió veïna vàlida.')}render()}
-$('action').onclick=()=>{if(s.phase==='reinforce')E.deploy(s,a);else if(s.phase==='attack'){E.attack(s,a,b);if(s.board[b].owner===s.turn){a=b;b=null}else if(s.board[a].units<2){a=b=null}}else if(s.phase==='move'){const max=s.board[a].units-1;$('moveLabel').textContent=E.names[a]+' → '+E.names[b]+' (1–'+max+')';$('moveNum').max=max;$('moveNum').value=max;$('moveDialog').showModal();return}if(s.phase!=='reinforce'&&s.phase!=='attack'){a=b=null}render()};
-$('move').onclick=()=>{E.beginMove(s);a=b=null;render()};$('end').onclick=()=>{if(E.end(s)){a=b=null;render();auto()}};
-function auto(){const id=++token;if(s.winner!==null||s.turn<s.humans){busy=false;render();return}busy=true;render();function step(){if(id!==token||!s)return;if(s.winner!==null||s.turn<s.humans){busy=false;render();return}E.ai(s);render();setTimeout(step,250)}setTimeout(step,250)}
-function setup(){let old=load();$('resume').hidden=!old;$('cancel').hidden=!s;$('setup').showModal()}
-$('new').onclick=()=>{if(load()&&!confirm('Vols substituir la partida desada?'))return;token++;busy=false;s=E.create(Number($('num').value),$('mode').value==='local'?Number($('num').value):1);a=b=null;$('setup').close();telemetry('start',s.humans===1?'solo':'local');render();auto()};
-$('resume').onclick=()=>{s=load();a=b=null;$('setup').close();render();auto()};$('cancel').onclick=()=>$('setup').close();$('reset').onclick=setup;$('rules').onclick=()=>$('ruleDialog').showModal();$('closeRules').onclick=()=>$('ruleDialog').close();
-function applyZoom(){$('map').classList.toggle('zoomed',zoom>1);if(matchMedia('(max-width:600px) and (orientation:portrait)').matches){$('map').style.setProperty('--map-width',100*zoom+'%');$('map').setAttribute('viewBox',portrait?'0 0 700 1200':'0 0 1200 700');return}const width=MW/zoom,height=MH/zoom;$('map').setAttribute('viewBox',[(MW-width)/2,(MH-height)/2,width,height].join(' '))} $('zoomin').onclick=()=>{zoom=Math.min(2.4,zoom+.3);applyZoom()};$('zoomout').onclick=()=>{zoom=Math.max(1,zoom-.3);applyZoom()};$('zoomreset').onclick=()=>{zoom=1;applyZoom()};
-let pan=null,suppressPickUntil=0;$('map').addEventListener('pointerdown',e=>{if(zoom>1&&!matchMedia('(max-width:600px) and (orientation:portrait)').matches)pan={x:e.clientX,y:e.clientY,box:$('map').viewBox.baseVal};});window.addEventListener('pointerup',()=>pan=null);$('map').addEventListener('pointermove',e=>{if(!pan||(!e.buttons&&e.pointerType!=='touch'))return;if(Math.hypot(e.clientX-pan.x,e.clientY-pan.y)<3)return;suppressPickUntil=Date.now()+250;const v=$('map').viewBox.baseVal,r=$('map').getBoundingClientRect();const x=Math.max(0,Math.min(MW-v.width,v.x-(e.clientX-pan.x)*v.width/r.width)),y=Math.max(0,Math.min(MH-v.height,v.y-(e.clientY-pan.y)*v.height/r.height));$('map').setAttribute('viewBox',[x,y,v.width,v.height].join(' '));pan.x=e.clientX;pan.y=e.clientY});
-setup();
+function el(tag, cls, txt) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (txt !== undefined) node.textContent = txt;
+  return node;
+}
+function addGradients() {
+  const defs = map.querySelector('defs');
+  ART.forEach((_, i) => {
+    const grad = svg('linearGradient', {id:'landColor'+i, x1:'9%', y1:'4%', x2:'86%', y2:'100%'});
+    grad.append(svg('stop',{offset:'0%', 'stop-color':LIGHT[i]}), svg('stop',{offset:'39%','stop-color':COLORS[i]}), svg('stop',{offset:'100%', 'stop-color':SHADE[i]}));
+    defs.append(grad);
+  });
+}
+function buildMap() {
+  const vertical = portrait.matches&&!compactPortrait.matches;
+  MW = vertical ? 760 : 1200;
+  MH = vertical ? 1160 : compactPortrait.matches ? 820 : 680;
+  map.classList.toggle('compact-portrait',compactPortrait.matches);
+  cx = MW / 2; cy = MH / 2; zoom = 1;
+  for (const id of ['water','land','territories','outlines','route']) $(id).replaceChildren();
+  map.querySelectorAll('.sea').forEach(rect => {rect.setAttribute('width',MW); rect.setAttribute('height',MH)});
+  const nCol = vertical ? 4 : 6, nRow = vertical ? 6 : 4;
+  const w = (MW - 91) / nCol, h = (MH - 65) / nRow;
+  const xStart = 44, yStart = 32;
+  let seed = 164273;
+  const rnd = () => (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296;
+  const vertices = [];
+  for (let y = 0; y <= nRow; y++) {
+    vertices[y] = [];
+    for (let x = 0; x <= nCol; x++) {
+      const fx = (rnd()-.5) * w * .42, fy = (rnd()-.5) * h * .37;
+      const coastalX = (y===0||y===nRow) && (x===0||x===nCol) ? (x===0?36:-36) : 0;
+      const coastalY = (x===0||x===nCol) && (y===0||y===nRow) ? (y===0?28:-28) : 0;
+      vertices[y][x] = [Math.round(xStart + x*w + fx + coastalX),Math.round(yStart + y*h + fy + coastalY)];
+    }
+  }
+  const boundaries = new Map();
+  function border(u,v,coast) {
+    const key = u.join(',')+'|'+v.join(','), back = v.join(',')+'|'+u.join(',');
+    if (boundaries.has(key)) return boundaries.get(key);
+    if (boundaries.has(back)) return [...boundaries.get(back)].reverse();
+    const dx = v[0]-u[0], dy = v[1]-u[1], length = Math.hypot(dx,dy);
+    const pts = [u];
+    for (let j = 1; j < 8; j++) {
+      const t = j/8, zig = (rnd()-.5) * (coast ? 25 : 35);
+      pts.push([Math.round(u[0]+t*dx - zig*dy/length),Math.round(u[1]+t*dy + zig*dx/length)]);
+    }
+    pts.push(v); boundaries.set(key,pts);
+    return pts;
+  }
+  const shape = points => 'M'+points.map(p=>p.join(',')).join('L')+'Z';
+  const rim = [];
+  const append = (u,v) => rim.push(...border(u,v,true).slice(0,-1));
+  for (let x=0; x<nCol; x++) append(vertices[0][x],vertices[0][x+1]);
+  for (let y=0; y<nRow; y++) append(vertices[y][nCol],vertices[y+1][nCol]);
+  for (let x=nCol; x>0; x--) append(vertices[nRow][x],vertices[nRow][x-1]);
+  for (let y=nRow; y>0; y--) append(vertices[y][0],vertices[y-1][0]);
+  const coast = shape(rim);
+  $('water').append(
+    svg('path',{d:coast,fill:'#164f5a',stroke:'#3d9290','stroke-width':20,opacity:.66,transform:'translate(0 4)'}),
+    svg('path',{d:coast,fill:'none',stroke:'#aadecc','stroke-width':2,opacity:.65,transform:'translate(0 5)'}),
+    svg('use',{href:'#compass',x:vertical?55:48,y:MH-51,color:'#edce8c',opacity:.86})
+  );
+  $('land').append(
+    svg('path',{d:coast,fill:'#4b5441',stroke:'#946e47','stroke-width':8,transform:'translate(0 10)',filter:'url(#islandShadow)'}),
+    svg('path',{d:coast,fill:'#a4825c',stroke:'#d5b484','stroke-width':7,'stroke-linejoin':'round'})
+  );
+  regions = E.names.map((name,i) => {
+    const x = vertical ? 3 - Math.floor(i/6) : i%6;
+    const y = vertical ? i%6 : Math.floor(i/6);
+    const corners = [vertices[y][x],vertices[y][x+1],vertices[y+1][x+1],vertices[y+1][x]];
+    const path = shape(corners.flatMap((p,j)=>border(p,corners[(j+1)%4],false).slice(0,-1)));
+    const px = Math.round(corners.reduce((sum,p)=>sum+p[0],0)/4);
+    const py = Math.round(corners.reduce((sum,p)=>sum+p[1],0)/4);
+    const group = svg('g',{class:'region',tabindex:0,role:'button','data-i':i,'aria-label':name});
+    const surface = svg('path',{d:path,class:'surface',fill:'url(#landColor'+(i%4)+')'});
+    group.append(surface,svg('path',{d:path,class:'province-shade'}));
+    const terrain = svg('g',{class:'terrain','aria-hidden':'true'});
+    if (i%5===1 || i%5===3) {
+      terrain.append(svg('use',{href:'#mount',transform:'translate('+(px-46)+' '+(py-36)+') scale(.72)'}));
+      terrain.append(svg('use',{href:'#mount',transform:'translate('+(px-23)+' '+(py-29)+') scale(.48)'}));
+    } else {
+      terrain.append(svg('image',{href:'cq-trees.webp',x:px-73,y:py-67,width:61,height:57}));
+      if (i%4===0) terrain.append(svg('image',{href:'cq-castle.webp',x:px+30,y:py-64,width:52,height:56}));
+    }
+    if (i%5!==3) terrain.append(svg('path',{class:'terrain-etch',d:'M'+(px-69)+' '+(py+49)+'q 24 -14 48 -4 t42 5',fill:'none',stroke:'#f9edb7','stroke-width':2,'stroke-dasharray':'4 5'}));
+    const pawn = svg('image',{class:'pawn',href:ART[i%4],x:px-51,y:py-40,width:62,height:71});
+    const units = svg('text',{class:'units',x:px+29,y:py+6},'3');
+    const medal = svg('circle',{class:'medal',cx:px+29,cy:py+7,r:23,fill:'url(#gold)',stroke:'#482f20','stroke-width':3});
+    group.append(terrain,pawn,medal,units,svg('text',{class:'name',x:px,y:py+48},name));
+    group.addEventListener('click',()=>pick(i));
+    group.addEventListener('keydown',ev=>{
+      if (ev.key==='Enter'||ev.key===' ') { ev.preventDefault(); pick(i); }
+      const dir = {ArrowUp:vertical?-1:-6, ArrowDown:vertical?1:6, ArrowLeft:vertical?6:-1, ArrowRight:vertical?-6:1}[ev.key];
+      if(dir && E.graph[i].includes(i+dir)){ev.preventDefault();regions[i+dir].group.focus();}
+    });
+    $('territories').append(group);
+    return {i,px,py,path,group,surface,pawn,units};
+  });
+  applyZoom();
+}
 
-let rotTimer;window.addEventListener('resize',()=>{clearTimeout(rotTimer);rotTimer=setTimeout(()=>{if(matchMedia('(max-width:600px) and (orientation:portrait)').matches!==portrait||matchMedia('(orientation:landscape)').matches!==wide){if(s){save();sessionStorage.setItem('cq-rotate','1')}location.reload()}},350)});if(sessionStorage.getItem('cq-rotate')){sessionStorage.removeItem('cq-rotate');if(load())$('resume').click()}
+function load() {
+  try {
+    const x = JSON.parse(localStorage.getItem(KEY));
+    if (!E.valid(x)) return null;
+    if (x.winner!==null && (!Number.isInteger(x.winner)||x.winner<0||x.winner>=x.n)) return null;
+    if (x.last && (!Number.isInteger(x.last.a)||!Number.isInteger(x.last.b)||!E.names[x.last.a]||!E.names[x.last.b]||!Array.isArray(x.last.ad)||!Array.isArray(x.last.dd))) x.last=null;
+    if (!Array.isArray(x.history)) x.history=[];
+    return x;
+  } catch { return null; }
+}
+function save() { try { if(s) localStorage.setItem(KEY,JSON.stringify(s)); } catch {} }
+function telemetry(event) {
+  try {
+    if (parent===window||parent.location.origin!==location.origin) return;
+    const t = parent.RemenaTelemetry;
+    if(event==='start'){
+      if(tracking) t?.abandon(tracking);
+      tracking = t?.start('conquesta',s.humans===1?'solo':'local') || null;
+    } else if (tracking) {
+      if(event==='finish') t?.finish(tracking); else t?.abandon(tracking);
+      tracking = null;
+    }
+  } catch {}
+}
+function info(txt) {
+  $('toast').textContent=txt;
+  $('toast').classList.add('show');
+  clearTimeout(noticeTimer);
+  noticeTimer=setTimeout(()=>$('toast').classList.remove('show'),2100);
+}
+function playable() { return !!(s && !busy && !exitPending && s.turn<s.humans && s.winner===null); }
+function canTarget(origin,i) {
+  return origin!==null && (s.phase==='attack'?E.legalAttack(s,origin,i):s.phase==='move'?E.legalMove(s,origin,i):false);
+}
+function canOrigin(i) {
+  if(s.board[i]?.owner!==s.turn) return false;
+  return s.phase==='reinforce' || E.graph[i].some(j=>canTarget(i,j));
+}
+function currentDestinations() { return a===null?[]:E.graph[a].filter(i=>canTarget(a,i)); }
+function pick(i) {
+  if (Date.now()<ignoreClickBefore || !playable()) return;
+  if (i===a) { a=b=null; render(); return; }
+  if (canTarget(a,i)) { b=i===b?null:i; render(); return; }
+  if (canOrigin(i)) { a=i; b=null; render(); return; }
+  if (s.phase==='end') return;
+  const t=s.board[i];
+  info(t.owner!==s.turn?(a===null?'Tria primer una regió teva.':'Aquesta regió no és un destí vàlid.'):(t.units<=1?'Cal deixar una tropa a la regió.':'Aquesta regió no té cap destí vàlid.'));
+}
+function paintMap() {
+  const human = playable(), targets = new Set(human?currentDestinations():[]);
+  $('outlines').replaceChildren(); $('route').replaceChildren();
+  regions.forEach((r,i)=>{
+    const t = s.board[i]; const isOrigin=a===i, isDest=b===i, isTarget=targets.has(i), eligible=human&&(canOrigin(i)||isTarget);
+    r.surface.setAttribute('fill','url(#landColor'+t.owner+')');
+    r.pawn.setAttribute('href',ART[t.owner]);
+    r.units.textContent=t.units;
+    r.group.classList.toggle('quiet',human&&!eligible);
+    r.group.classList.toggle('empty',t.units===1);
+    r.group.setAttribute('aria-disabled',String(!eligible));
+    r.group.setAttribute('aria-pressed',String(isOrigin||isDest));
+    r.group.setAttribute('aria-label',E.names[i]+', '+NAMES[t.owner]+', '+t.units+(t.units===1?' tropa':' tropes')+(isDest?', destí seleccionat':isOrigin?', origen seleccionat':isTarget?', destí disponible':''));
+    if(isTarget&&!isDest) $('outlines').append(svg('path',{d:r.path,class:'target-outline'}));
+  });
+  if(a!==null) $('outlines').append(svg('path',{d:regions[a].path,class:'outline-shadow'}),svg('path',{d:regions[a].path,class:'origin-outline'}));
+  if(b!==null){
+    $('outlines').append(svg('path',{d:regions[b].path,class:'outline-shadow'}),svg('path',{d:regions[b].path,class:'destination-outline'}));
+    const start=regions[a], end=regions[b], dx=end.px-start.px, dy=end.py-start.py, l=Math.hypot(dx,dy)||1;
+    const x1=start.px+dx/l*51, y1=start.py+dy/l*51, x2=end.px-dx/l*47, y2=end.py-dy/l*47;
+    const d='M'+x1+' '+y1+'Q'+((x1+x2)/2-dy/l*19)+' '+((y1+y2)/2+dx/l*19)+' '+x2+' '+y2;
+    $('route').append(svg('path',{d,class:'route-under'}),svg('path',{d,class:'route-line'}));
+  }
+}
+function paintPlayers() {
+  const leader=s.winner===null?s.turn:s.winner;
+  document.documentElement.style.setProperty('--accent',LIGHT[leader]);
+  $('turn').hidden=false;
+  $('turnLabel').textContent=(s.winner===null?'Torn ':'Guanya ')+NAMES[leader];
+  $('round').textContent='· R'+s.round;
+  $('round').setAttribute('aria-label','Ronda '+s.round);
+  $('players').replaceChildren(...Array.from({length:s.n},(_,i)=>{
+    const count=E.count(s,i), troopCount=E.troops(s,i);
+    const card=el('div','player'+(i===leader?' current':'')+(count===0?' eliminated':''));
+    card.style.setProperty('--team',LIGHT[i]);
+    card.setAttribute('aria-label',NAMES[i]+': '+count+' de 18 regions, '+troopCount+' tropes'+(i>=s.humans?', màquina':''));
+    const img=el('img','player-pawn');img.src=ART[i];img.alt='';
+    const name=el('strong',null,NAMES[i]);if(i>=s.humans) name.append(el('i',null,'IA'));
+    const stats=el('small');stats.append(el('b',null,count+'/18'),document.createTextNode(' · ♟ '+troopCount));
+    card.append(img,name,stats);return card;
+  }));
+}
+function paintActions() {
+  const human = playable(), phase=s.phase, end=phase==='end', won=s.winner!==null;
+  const attack=phase==='attack', move=phase==='move', reinforce=phase==='reinforce';
+  const hasAttack=attack&&s.board.some((_,i)=>canOrigin(i));
+  for(const [idx,id] of ['reinforce','attack','move'].entries()){
+    const n=$(id), phaseIndex=['reinforce','attack','move','end','won'].indexOf(phase);
+    n.classList.toggle('active',phase===id);
+    n.classList.toggle('done',idx<phaseIndex);
+    if(phase===id) n.setAttribute('aria-current','step'); else n.removeAttribute('aria-current');
+  }
+  $('phaseTitle').textContent=won?'Conquesta completa':!human?'Juga el '+NAMES[s.turn].toLowerCase():icons[phase];
+  $('pool').hidden=!reinforce || won;
+  $('pool').textContent=s.pool+' '+(s.pool===1?'tropa':'tropes');
+  const help = won?'El '+NAMES[s.winner].toLowerCase()+' domina el mapa.':!human?'La màquina està jugant. El teu torn arribarà de seguida.':
+    reinforce?(a===null?'Toca una regió teva per posar-hi tropes.':'Afegeix una tropa o posa-hi tots els reforços.'):
+    attack?(b!==null?'Llança els daus per atacar '+E.names[b]+'.':a!==null?'Toca una de les regions amb el contorn discontinu.':hasAttack?'Tria una regió teva que tingui una frontera rival.':'No hi ha cap atac disponible. Pots moure tropes o acabar.'):
+    move?(b!==null?'Tria quantes tropes vols traslladar.':a!==null?'Tria una regió pròpia veïna, amb el contorn discontinu.':'Tria una regió teva per moure tropes a una veïna.'):
+    'La reagrupació ja està feta. Passa el torn al següent jugador.';
+  if($('maphelp').textContent!==help) $('maphelp').textContent=help;
+  $('selection').hidden=a===null||won;
+  $('originName').textContent=a===null?'':E.names[a]+' · '+s.board[a].units;
+  $('targetName').textContent=b===null?'':E.names[b]+' · '+s.board[b].units;
+  $('targetName').hidden=$('selectionArrow').hidden=b===null;
+  $('all').hidden=!human||!reinforce||a===null||s.pool<2;
+  $('all').textContent='Posa-n\'hi '+s.pool;
+  $('action').hidden=won||end||!human;
+  $('action').disabled=!human||a===null||(!reinforce&&b===null);
+  $('action').textContent=reinforce?(a===null?'Tria una regió':'Afegeix 1 tropa'):attack?(b===null?'Tria un objectiu':'⚄ Llança els daus'):move?(b===null?'Tria un destí':'⇄ Mou tropes'):'Continua';
+  $('beginMove').hidden=!human||!attack;
+  $('end').hidden=!human||reinforce;
+  $('end').classList.toggle('finish',end);
+}
+function makeDie(d, defender) {
+  const die=el('span','die'+(defender?' defender':''));
+  die.setAttribute('aria-label','Dau: '+d);
+  die.setAttribute('role','img');
+  for(let i=0;i<9;i++) die.append(el('i',dots[d]?.includes(i)?'pip':''));
+  return die;
+}
+function paintCombat() {
+  const f=s.last; $('combat').hidden=!f;
+  if(f===lastShown) return;
+  lastShown=f;
+  $('combat').classList.remove('fresh');
+  if(!f) return;
+  $('combat').classList.toggle('taken',f.taken===true);
+  $('combatTitle').textContent=f.taken?'Conquerida: '+E.names[f.b]:E.names[f.a]+' → '+E.names[f.b];
+  $('combatLoss').textContent='Pèrdues: '+f.al+' atac · '+f.dl+' defensa';
+  const attack=el('div','dice-group'),defend=el('div','dice-group');
+  attack.setAttribute('aria-label','Daus de l’atac'); defend.setAttribute('aria-label','Daus de la defensa');
+  const ad=el('div','dice-row'), dd=el('div','dice-row');
+  ad.append(...f.ad.map(d=>makeDie(d,false)));
+  dd.append(...f.dd.map(d=>makeDie(d,true)));
+  attack.append(el('span','dice-label','Atac'),ad);
+  defend.append(el('span','dice-label','Defensa'),dd);
+  $('dice').replaceChildren(attack,defend);
+  requestAnimationFrame(()=>$('combat').classList.add('fresh'));
+}
+function render() {
+  if(!s) return;
+  if(s.winner!==null&&!s.doneTelemetry) {s.doneTelemetry=true;telemetry('finish');}
+  save();paintPlayers();paintMap();paintActions();paintCombat();
+  if(s.winner!==null&&!announcedWin){
+    announcedWin=true;
+    $('winPawn').src=ART[s.winner];
+    $('victoryTitle').textContent='Guanya el '+NAMES[s.winner].toLowerCase()+'!';
+    $('victoryStats').textContent=E.count(s,s.winner)+' regions dominades · '+s.round+(s.round===1?' ronda':' rondes');
+    $('victory').showModal();
+  }
+}
+function addUnits(num) {
+  if(!playable() || s.phase!=='reinforce' || a===null) return;
+  if(E.deploy(s,a,num) && s.phase!=='reinforce'){if(!canOrigin(a))a=null;b=null;}
+  render();
+}
+$('all').onclick=()=>addUnits(s.pool);
+$('clear').onclick=()=>{a=b=null;render();};
+$('action').onclick=()=>{
+  if (!playable()||a===null) return;
+  if(s.phase==='reinforce') return addUnits(1);
+  if(!canTarget(a,b)) return;
+  if(s.phase==='attack'){
+    const result=E.attack(s,a,b);
+    if(!result) return;
+    if(result.taken) { a=s.winner===null&&canOrigin(b)?b:null;b=null; }
+    else if(!canOrigin(a)){a=b=null;}
+    render();
+  } else if(s.phase==='move'){
+    const max=s.board[a].units-1;
+    $('moveLabel').textContent=E.names[a]+' → '+E.names[b];
+    $('moveNum').max=max;
+    $('moveNum').value=max;
+    updateMove();
+    $('moveDialog').showModal();
+  }
+};
+$('beginMove').onclick=()=>{if(playable()&&E.beginMove(s)){a=b=null;render();}};
+$('end').onclick=()=>{if(playable()&&E.end(s)){a=b=null;auto();}};
+function updateMove() {
+  const num=$('moveNum').valueAsNumber, max=Number($('moveNum').max);
+  const valid=Number.isInteger(num)&&num>=1&&num<=max;
+  $('moveConfirm').disabled=!valid;
+  $('moveMinus').disabled=!(num>1);
+  $('movePlus').disabled=!(num<max);
+  $('moveRemaining').textContent=valid?'A l’origen hi quedaran '+(max+1-num)+((max+1-num)===1?' tropa.':' tropes.'):'Tria entre 1 i '+max+' tropes.';
+}
+$('moveNum').oninput=updateMove;
+$('moveMinus').onclick=()=>{$('moveNum').stepDown();updateMove();};
+$('movePlus').onclick=()=>{$('moveNum').stepUp();updateMove();};
+$('moveConfirm').onclick=()=>{
+  if(!playable()||!E.move(s,a,b,$('moveNum').valueAsNumber)) return;
+  $('moveDialog').close(); a=b=null; render();
+};
+$('moveCancel').onclick=()=>$('moveDialog').close();
 
-$('moveConfirm').onclick=()=>{if(!E.move(s,a,b,Number($('moveNum').value))){info('Quantitat no vàlida');return}$('moveDialog').close();a=b=null;render()};$('moveCancel').onclick=()=>$('moveDialog').close();
+function auto() {
+  const id=++token;
+  busy=!!(s&&s.winner===null&&s.turn>=s.humans);
+  render();
+  if(!busy||exitPending||$('setup').open) return;
+  function step(){
+    if(id!==token||!s||exitPending||$('setup').open) return;
+    if(s.winner!==null||s.turn<s.humans){busy=false;render();return;}
+    E.ai(s);
+    busy=s.winner===null&&s.turn>=s.humans;
+    render();
+    if(busy) setTimeout(step,390);
+  }
+  setTimeout(step,390);
+}
+function setup() {
+  const old=load();
+  if(busy) token++;
+  $('resume').hidden=!old;
+  $('resumeDetails').textContent=old?NAMES[old.turn]+' · Ronda '+old.round+' · '+(old.humans===1?'Contra la màquina':'Mateix dispositiu'):'';
+  $('cancel').hidden=!s;
+  if(!$('setup').open) $('setup').showModal();
+}
+function newGame(){
+  const n=Number(document.querySelector('input[name=num]:checked').value);
+  const local=document.querySelector('input[name=mode]:checked').value==='local';
+  token++;s=E.create(n,local?n:1);a=b=null;busy=false;announcedWin=false;
+  if($('replaceDialog').open) $('replaceDialog').close();
+  $('setup').close();
+  telemetry('start');
+  auto();
+}
+$('new').onclick=()=>{if(load())$('replaceDialog').showModal();else newGame();};
+$('replaceNo').onclick=()=>$('replaceDialog').close();
+$('replaceYes').onclick=newGame;
+$('resume').onclick=()=>{
+  const existing=load(); if(!existing)return;
+  s=existing;a=b=null;announcedWin=false;$('setup').close();auto();
+};
+$('cancel').onclick=()=>$('setup').close();
+$('setup').addEventListener('close',()=>{if(busy&&s)auto();});
+$('setup').addEventListener('cancel',e=>{if(!s)e.preventDefault();});
+$('reset').onclick=setup;
+$('rules').onclick=()=>$('ruleDialog').showModal();
+$('closeRules').onclick=()=>$('ruleDialog').close();
+$('victoryMap').onclick=()=>$('victory').close();
+$('victoryNew').onclick=()=>{$('victory').close();setup();};
 
-window.RemenaExitHooks={pause(){const was=busy;token++;return was},resume(was){if(was&&s)auto()},cleanup(){token++;save()}};
+function applyZoom(){
+  const w=MW/zoom,h=MH/zoom;
+  const x=Math.max(0,Math.min(MW-w,cx-w/2)),y=Math.max(0,Math.min(MH-h,cy-h/2));
+  cx=x+w/2;cy=y+h/2;
+  map.setAttribute('viewBox',[x,y,w,h].join(' '));
+  map.classList.toggle('zoomed',zoom>1);
+  $('zoomout').disabled=$('zoomreset').disabled=zoom<=1;
+  $('zoomin').disabled=zoom>=2.4;
+}
+$('zoomin').onclick=()=>{
+  if(zoom===1&&a!==null){cx=regions[a].px;cy=regions[a].py;}
+  zoom=Math.min(2.4,zoom+.35);applyZoom();
+};
+$('zoomout').onclick=()=>{zoom=Math.max(1,zoom-.35);applyZoom();};
+$('zoomreset').onclick=()=>{zoom=1;cx=MW/2;cy=MH/2;applyZoom();};
+map.addEventListener('pointerdown',e=>{if(zoom>1&&e.button===0)pan={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};});
+map.addEventListener('pointermove',ev=>{
+  if(!pan||ev.pointerId!==pan.id)return;
+  if(!pan.moved&&Math.hypot(ev.clientX-pan.x,ev.clientY-pan.y)<5)return;
+  if(!pan.moved){pan.moved=true;map.setPointerCapture(ev.pointerId);map.classList.add('dragging');}
+  const matrix=map.getScreenCTM();
+  const scale=matrix?Math.abs(matrix.a):1;
+  cx-=(ev.clientX-pan.x)/scale;cy-=(ev.clientY-pan.y)/scale;applyZoom();pan.x=ev.clientX;pan.y=ev.clientY;
+});
+function stopPan(e){
+  if(!pan||e.pointerId!==pan.id)return;
+  if(pan.moved)ignoreClickBefore=Date.now()+240;
+  pan=null;map.classList.remove('dragging');
+}
+window.addEventListener('pointerup',stopPan);
+window.addEventListener('pointercancel',stopPan);
+let mapFrame;
+function relayout(){cancelAnimationFrame(mapFrame);mapFrame=requestAnimationFrame(()=>{buildMap();if(s)paintMap();});}
+portrait.addEventListener('change',relayout);
+compactPortrait.addEventListener('change',relayout);
+
+function requestPortalExit(e){
+  try {
+    if(parent!==window&&typeof parent.LaTaula?.requestExit==='function'){
+      e.preventDefault();parent.LaTaula.requestExit();return;
+    }
+  } catch {}
+  e.preventDefault();
+  ownExitState=window.RemenaExitHooks.pause();
+  if(!$('ownExit').open) $('ownExit').showModal();
+}
+document.querySelectorAll('.remena-link').forEach(button=>button.addEventListener('click',requestPortalExit));
+let ownExitState=false;
+$('ownStay').onclick=()=>$('ownExit').close();
+$('ownExit').addEventListener('close',()=>window.RemenaExitHooks.resume(ownExitState));
+$('ownLeave').onclick=()=>{window.RemenaExitHooks.cleanup();location.assign($('return').href);};
+window.RemenaExitHooks = {
+  pause(){const was=busy;exitPending=true;token++;return was;},
+  resume(was){exitPending=false;if(was&&s)auto();},
+  cleanup(){token++;save();telemetry('abandon');}
+};
+addGradients();buildMap();setup();

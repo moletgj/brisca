@@ -1,11 +1,6 @@
-/* Shared game-only chrome: a reserved row, never a floating control over a game. */
-#taula-shell{display:flex!important;flex-direction:column;box-sizing:border-box}
+#taula-shell{display:block!important;box-sizing:border-box}
 #taula-shell[hidden]{display:none!important}
-#taula-shell .remena-gamebar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;min-height:44px;padding:2px max(9px,env(safe-area-inset-right)) 2px max(9px,env(safe-area-inset-left));background:linear-gradient(180deg,#0d534a,#103a32);border-bottom:2px solid #d6aa60;box-shadow:0 2px 6px #0005;color:#f9e4b7;position:relative;z-index:2}
-#taula-shell .remena-gamebar button{font:800 16px MenaDisplay,Georgia,serif!important;letter-spacing:.01em;color:#ffefc7!important;background:linear-gradient(#624627,#3c281c)!important;border:2px ridge #e9bd73!important;border-radius:20px!important;padding:4px 14px!important;display:flex;align-items:center;gap:5px;min-height:38px;cursor:pointer;box-shadow:0 2px 3px #0006;text-shadow:0 1px #21170d;white-space:nowrap;touch-action:manipulation}
-#taula-shell .remena-gamebar button span{font:bold 23px/1 system-ui;display:inline-block;margin-top:-3px}
-#taula-shell .remena-gamebar .remena-game-title{font:700 13px MenaText,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;text-align:right;opacity:.94}
-#taula-shell iframe{flex:1 1 0;min-height:0;height:0!important;max-height:none!important}
+#taula-shell iframe{display:block;width:100%;height:100%!important;max-height:none!important;border:0}
 #remena-exit-dialog{position:fixed;inset:0 auto auto 50%;top:50%;transform:translate(-50%,-50%);margin:0;width:min(92vw,390px);max-height:90dvh;overflow:auto;box-sizing:border-box;padding:21px 20px 19px;border:4px ridge #e7c184;border-radius:24px;color:#213e34;background:linear-gradient(145deg,#fff1ce,#e7c88f);box-shadow:0 18px 65px #0009;text-align:center;z-index:2147483647}
 #remena-exit-dialog::backdrop{background:#091e1aca;backdrop-filter:blur(4px)}
 #remena-exit-dialog .remena-exit-emblem{display:grid;place-items:center;margin:0 auto 9px;width:62px;height:62px;border-radius:50%;background:linear-gradient(#0b7464,#125247);border:4px ridge #e1b46c;box-shadow:0 3px 4px #0005;font:900 italic 32px MenaDisplay,Georgia,serif;color:#ffebbd}
@@ -15,5 +10,5 @@
 #remena-exit-dialog button{font:800 15px MenaText,system-ui,sans-serif;border:3px ridge #c9a16a;border-radius:15px;min-height:48px;padding:8px 7px;color:#fff4d3;cursor:pointer;box-shadow:0 3px 5px #0004}
 #remena-exit-dialog .no{background:linear-gradient(#428f63,#216846)}
 #remena-exit-dialog .yes{background:linear-gradient(#ad643e,#793f2a)}
-#remena-exit-dialog button:focus-visible,#taula-shell .remena-gamebar button:focus-visible{outline:3px solid #ffe27d;outline-offset:3px}
-@media(max-height:460px){#taula-shell .remena-gamebar{min-height:38px;padding-top:1px;padding-bottom:1px}#taula-shell .remena-gamebar button{min-height:34px;font-size:14px!important;padding:2px 11px!important}#taula-shell .remena-gamebar .remena-game-title{font-size:12px}#remena-exit-dialog{padding:10px 15px}#remena-exit-dialog .remena-exit-emblem{width:44px;height:44px;font-size:25px;margin-bottom:5px}#remena-exit-dialog h2{font-size:21px}#remena-exit-dialog p{margin-bottom:10px}}
+#remena-exit-dialog button:focus-visible{outline:3px solid #ffe27d;outline-offset:3px}
+@media(max-height:460px){#remena-exit-dialog{padding:10px 15px}#remena-exit-dialog .remena-exit-emblem{width:44px;height:44px;font-size:25px;margin-bottom:5px}#remena-exit-dialog h2{font-size:21px}#remena-exit-dialog p{margin-bottom:10px}}

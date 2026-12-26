@@ -35,13 +35,57 @@ window.addEventListener('appinstalled',()=>{installPrompt=null;const b=doc.getEl
 function installControl(){const b=doc.getElementById('taula-install');if(!b)return;b.hidden=installed();b.addEventListener('click',async()=>{if(installed()){status('Ja tens Remena! instal·lada.');return}if(!installPrompt){hints();return}const p=installPrompt;installPrompt=null;try{await p.prompt();const choice=await p.userChoice;if(choice.outcome==='accepted'){b.hidden=true;status('Remena! ja es pot obrir des de la pantalla d’inici.')}else hints()}catch{hints()}})}
 function modalTool(){const m=doc.getElementById('modalContent');if(m&&!m.querySelector('[data-taula-fullscreen]')){const bar=doc.createElement('div');bar.className='taula-modal-tools';bar.append(fullscreenButton(true));m.prepend(bar)}}
 function impTool(){const m=doc.querySelector('main[data-screen]');if(!m||!['home','paused'].includes(m.dataset.screen)||m.querySelector('[data-taula-fullscreen]'))return;const b=fullscreenButton(true);b.classList.add('taula-impostor-full');m.append(b)}
+
+function installIntegratedExit(){
+ const path=location.pathname.split('/').pop(),card=['solo.html','online.html','botifarra.html'].includes(path),impostor=path==='impostor.html',veu=path==='veu.html',farkle=path==='farkle.html',memory=path==='memory.html',conquesta=path==='conquesta.html',paraula=path==='paraula.html';
+ if(!(card||impostor||veu||farkle||memory||conquesta||paraula))return;
+ const style=doc.createElement('style');style.textContent=`
+[data-remena-exit]{cursor:pointer;touch-action:manipulation}
+[data-remena-exit]:focus-visible{outline:3px solid #ffdc72!important;outline-offset:3px!important}
+.remena-integrated{display:inline-flex!important;align-items:center;justify-content:center;flex:none;white-space:nowrap;min-width:0!important;width:auto!important;min-height:34px!important;padding:4px 10px!important;border-radius:20px!important;font:800 13px/1.05 Georgia,serif!important;letter-spacing:-.02em;color:#74361f!important;background:linear-gradient(#fff5d5,#eec98d)!important;border:2px solid #e8ba6e!important;box-shadow:0 2px 0 #80522e,0 3px 6px #0004!important;text-decoration:none!important}
+.remena-integrated:hover{filter:brightness(1.05)}
+.remena-card-exit{min-width:0!important;cursor:pointer}
+.taula-modal-tools{display:flex!important;gap:7px;align-items:center;justify-content:space-between!important;margin-bottom:7px}
+.taula-modal-tools .remena-integrated{margin-right:auto;min-height:38px!important}
+.remena-modal-exit{margin-bottom:8px;align-self:start;justify-self:start}
+.remena-impostor-exit{background:linear-gradient(#fff9e2,#ffdfa4)!important;color:#29154f!important;border-color:#fff2c2!important;box-shadow:0 3px #8e6ab9!important;font-family:inherit!important}
+main .line.top:has(.remena-impostor-exit){display:flex!important;align-items:center;gap:4px!important;justify-content:space-between!important}
+main .line.top .headline{min-width:0;flex:1}
+main .line.top .remena-impostor-exit{padding:4px 7px!important;font-size:12px!important;min-height:44px!important}
+main[data-screen=home]>.remena-impostor-exit{position:absolute;top:3px;left:5px;z-index:6;min-height:36px!important;border-radius:16px!important;font-size:12px!important;padding:3px 8px!important}
+.remena-veu-exit{background:linear-gradient(#eadbff,#c5a5ef)!important;border-color:#dec6f7!important;color:#422761!important;box-shadow:0 3px #8965b1!important;font-family:inherit!important;min-height:44px!important;padding:4px 8px!important}
+body:has(.remena-veu-exit) header,body:has(.remena-veu-exit) nav{gap:4px!important}
+body:has(.remena-veu-exit) header .brand{min-width:0;flex:1;font-size:clamp(15px,4.4vw,25px)!important}
+body:has(.remena-veu-exit) header .art.logo{width:clamp(30px,8vw,58px)!important}
+body:has(.remena-veu-exit) nav b{min-width:0;flex:1;font-size:clamp(12px,4vw,20px)}
+header>a.remena-integrated{min-height:44px!important}
+.mem-game-brand .remena-integrated{min-height:32px!important;padding:3px 8px!important}
+@media(max-width:350px){.remena-integrated{font-size:12px!important;padding:3px 7px!important}.remena-veu-exit{padding:4px 6px!important}}
+`;doc.head.append(style);
+ function mark(el,cls=''){if(!el)return;el.dataset.remenaExit='';if(cls)el.classList.add(cls);if(!['BUTTON','A'].includes(el.tagName)){el.tabIndex=0;el.setAttribute('role','button')}el.setAttribute('aria-label','Torna a Remena!')}
+ function button(cls=''){const e=doc.createElement('button');e.type='button';e.textContent='Remena!';e.className='remena-integrated '+cls;mark(e);return e}
+ function add(parent,cls='',first=true){if(parent&&!parent.querySelector(':scope > [data-remena-exit]')){first?parent.prepend(button(cls)):parent.append(button(cls))}}
+ function update(){
+  if(card){mark(doc.querySelector('.brisca-brand'),'remena-card-exit');const m=doc.querySelector('#modalContent .taula-modal-tools');if(m)add(m,'',true)}
+  if(paraula){mark(doc.getElementById('returnPortal'))}
+  if(impostor){const main=doc.querySelector('main[data-screen]');if(main){const top=main.querySelector('.line.top');if(top)add(top,'remena-impostor-exit',false);else if(main.dataset.screen==='home')add(main,'remena-impostor-exit',true)}}
+  if(veu){const h=doc.querySelector('#screen header,#screen nav');if(h)add(h,'remena-veu-exit',true);else add(doc.querySelector('#screen .view'),'remena-veu-exit',true);add(doc.querySelector('#quit .panel'),'remena-veu-exit',true)}
+  if(farkle){mark(doc.querySelector('header>a[href="./"]'),'remena-integrated');for(const m of doc.querySelectorAll('dialog .dialog-frame'))add(m,'remena-modal-exit',true)}
+  if(conquesta && !doc.querySelector("a#return.remena-link")){mark(doc.querySelector('a#return'));for(const d of doc.querySelectorAll('dialog'))if(!d.querySelector('[data-remena-exit],button.remena-exit, a.remena-exit')){const m=d.querySelector('.dialog-frame')||d;add(m,'remena-modal-exit',true)}}
+  if(memory && !doc.body.hasAttribute('data-exit-integrated')){mark(doc.querySelector('.mem-return'));const brand=doc.querySelector('.mem-game-brand i');if(brand)mark(brand,'remena-integrated');for(const m of doc.querySelectorAll('.modal-box'))if(!m.querySelector('[data-remena-exit],.mem-return'))add(m,'remena-modal-exit',true)}
+ }
+ function exit(e){const target=e.target.closest('[data-remena-exit]');if(!target)return;e.preventDefault();e.stopImmediatePropagation();goHome()}
+ doc.addEventListener('click',exit,true);
+ doc.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-remena-exit]:not(button):not(a)'))exit(e)},true);
+ update();new MutationObserver(update).observe(doc.body,{childList:true,subtree:true});
+}
 function setup(){
  const hud=doc.querySelector('.hud-actions');if(hud&&!hud.querySelector('[data-taula-fullscreen]')){const b=fullscreenButton();b.classList.add('icon-btn');hud.append(b)}
  const portal=doc.getElementById('taula-tools');if(portal){portal.prepend(fullscreenButton(true));installControl()}
  const modal=doc.getElementById('modalContent');if(modal){modalTool();new MutationObserver(modalTool).observe(modal,{childList:true})}
  if(doc.body.classList.contains('taula-impostor')){const m=doc.querySelector('main');impTool();if(m)new MutationObserver(impTool).observe(m,{childList:true,attributes:true,attributeFilter:['data-screen']})}
  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./taula-sw.js',{scope:'./'}).catch(()=>{});
- syncFull()
+ syncFull();installIntegratedExit()
 }
 function goHome(){const parent=shell();if(parent){return parent.requestExit?.()??parent.exitGame()}location.href='./?v=30'}
 // Menu and mode changes stay in the outer app instead of loading a new top-level page.
