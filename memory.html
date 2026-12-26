@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ca">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Memory Colibrí - Lliga Pro & 1vs1</title>
+    
+    <link rel="stylesheet" href="taula-ui.css"><link rel="stylesheet" href="memory.css">
+
+</head>
+
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+    <div id="victory-banner">
+        <h1 class="victory-text">VICTÒRIA!</h1>
+        <div id="victory-player-name" class="victory-subtext">CAMPIONS</div>
+    </div>
+    <div id="explosion-overlay"></div>
+    <div id="turn-notification"></div>
+    <div id="rotate-device">
+        <div class="icon">📱🔄</div>
+        <h2>GIRA EL MÒBIL</h2>
+        <p>Per jugar millor, posa el dispositiu en vertical.</p>
+    </div>
+
+    <div id="special-card-popup">
+        <div class="popup-card-container">
+            <div class="popup-card-inner" id="popup-card-content"></div>
+        </div>
+        <div id="popup-text" class="popup-text"></div>
+    </div>
+
+    <div id="main-header"><a class="mem-return" href="./" aria-label="Torna a Remena">‹ <span>Remena!</span></a>
+        <div class="header-item profile-pill" onclick="openProfileModal()">
+            <div class="pill-avatar" id="display-avatar">
+                🐶
+                <div id="avatar-rank-label" class="rank-label-mini"></div>
+            </div>
+            <div class="pill-info">
+                <span class="pill-name" id="display-name">Jugador</span>
+                <span class="pill-sub" id="display-rank-text">Bronze</span>
+            </div>
+        </div>
+
+        <!-- COIN DISPLAY -->
+        <div class="header-item profile-pill" style="background: rgba(0,0,0,0.3);" onclick="switchTab('botiga')">
+            <div class="pill-avatar" style="background: gold; color: #b35900;">💰</div>
+            <div class="pill-info">
+                <span id="display-coins"
+                    style="font-weight: 900; color: gold; font-size: 1.1rem; text-shadow: 0 1px 2px rgba(0,0,0,0.5);">0</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="start-screen">
+        <!-- PESTANYA: JUGAR -->
+        <div id="tab-jugar" class="tab-content active">
+            <div class="logo-container">
+                <img src="memory-icon.webp" alt="Memory Colibrí Logo" class="logo-img">
+                <div class="game-title">MEMORY COLIBRÍ</div>
+            </div>
+
+            <div class="game-modes-grid">
+                <!-- Aventura -->
+                <div class="mode-card mode-adventure" onclick="openAdventureRoadmap()">
+                    <div class="mode-icon"><img src="mem-icon-mapa.svg" alt="Aventura"></div>
+                    <div class="mode-title">Aventura</div>
+                    <div class="mode-info" id="btn-adv-desc">Nivell 1</div>
+                    <div class="adv-progress-track">
+                        <div id="adv-bar" class="adv-progress-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Lliga -->
+                <div class="mode-card mode-league" onclick="openLeagueTable()">
+                    <div class="mode-icon"><img src="mem-icon-lliga.svg" alt="Lliga"></div>
+                    <div class="mode-title">Lliga</div>
+                    <div class="mode-info" id="btn-league-text">5a Divisió</div>
+                    <div class="league-dots">
+                        <div id="seg-div5" class="league-dot"></div>
+                        <div id="seg-div4" class="league-dot"></div>
+                        <div id="seg-div3" class="league-dot"></div>
+                        <div id="seg-div2" class="league-dot"></div>
+                        <div id="seg-div1" class="league-dot"></div>
+                    </div>
+                </div>
+
+                <!-- 1vs1 -->
+                <div class="mode-card mode-1v1" onclick="openGameSetup('local')">
+                    <div class="mode-icon"><img src="mem-icon-dosjugadors.svg" alt="1 vs 1"></div>
+                    <div class="mode-title">1 vs 1</div>
+                    <div class="mode-info">Local</div>
+                </div>
+
+                <!-- Partida Ràpida -->
+                <div class="mode-card mode-quick" onclick="openGameSetup('quick')">
+                    <div class="mode-icon"><img src="mem-icon-llamp.svg" alt="Ràpida"></div>
+                    <div class="mode-title">Ràpida</div>
+                    <div class="mode-info">Entrenament</div>
+                </div>
+            </div>
+            <div style="margin-top: 25px; font-size: 0.75rem; opacity: 0.5; color: white;">Remena! · Memory Colibrí</div>
+        </div>
+
+        <!-- PESTANYA: BOTIGA -->
+        <div id="tab-botiga" class="tab-content">
+            <h2 style="margin: 20px 0; font-family: 'Russo One'; color: var(--secondary);">🛒 BOTIGA</h2>
+            <div id="shop-container-tab" class="shop-grid"
+                style="width: 90%; max-height: 70vh; overflow-y: auto; padding: 10px;">
+                <!-- Dinàmic -->
+            </div>
+        </div>
+
+        <!-- PESTANYA: RÈCORDS -->
+        <div id="tab-records" class="tab-content">
+            <h2 style="margin: 20px 0; font-family: 'Russo One'; color: var(--accent);">🏆 RÈCORDS</h2>
+            <div class="rank-tabs" style="width: 90%; margin-bottom: 15px;">
+                <button class="rank-tab" onclick="switchHofCat('quick')">Ràpida</button>
+                <button class="rank-tab active" onclick="switchHofCat('adventure')">Aventura</button>
+                <button class="rank-tab" onclick="switchHofCat('league')">Lliga</button>
+                <button class="rank-tab" onclick="switchHofCat('achievements')">🏅 Reptes</button>
+            </div>
+            <!-- Subtabs for Quick mode -->
+            <div id="record-quick-modes" class="rank-tabs" style="display:none;width:90%;margin-bottom:5px"><button class="rank-tab active" onclick="switchQuickRecordMode('classic',this)">Clàssica</button><button class="rank-tab" onclick="switchQuickRecordMode('time',this)">Temps</button><button class="rank-tab" onclick="switchQuickRecordMode('survival',this)">Vides</button></div><div id="tab-records-subtabs" class="rank-tabs" style="display:none; width: 90%; margin-bottom: 10px;">
+                <button class="rank-tab active" onclick="switchHofSub('small')">Petit</button>
+                <button class="rank-tab" onclick="switchHofSub('medium')">Mitjà</button>
+                <button class="rank-tab" onclick="switchHofSub('large')">Gran</button>
+            </div>
+            <div id="ranking-list-tab"
+                style="width: 90%; background: rgba(255,255,255,0.1); border-radius: 20px; padding: 15px; max-height: 60vh; overflow-y: auto; margin-top: 5px;">
+                <!-- Dinàmic -->
+            </div>
+        </div>
+
+        <!-- PESTANYA: AJUSTOS -->
+        <div id="tab-ajustos" class="tab-content">
+            <h2 style="margin: 20px 0; font-family: 'Russo One'; color: var(--primary);">⚙️ AJUSTOS</h2>
+            <div id="settings-container-tab"
+                style="width: 90%; background: rgba(255,255,255,0.1); border-radius: 20px; padding: 20px; color: white;">
+                <!-- Moving profile/settings here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVEGACIÓ INFERIOR -->
+    <div id="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('jugar', this)">
+            <i><img src="mem-icon-joystick.svg" alt="Jugar"></i>
+            <span>Jugar</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('botiga', this)">
+            <i><img src="mem-icon-carro.svg" alt="Botiga"></i>
+            <span>Botiga</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('records', this)">
+            <i><img src="mem-icon-trofeu.svg" alt="Rècords"></i>
+            <span>Rècords</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('ajustos', this)">
+            <i><img src="mem-icon-engranatge.svg" alt="Ajustos"></i>
+            <span>Ajustos</span>
+        </div>
+    </div>
+
+    <div id="setup-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-mode-banner banner-quick" id="setup-modal-banner">
+                <div class="banner-icon">
+                    <img src="mem-icon-llamp.svg" alt="Partida Ràpida">
+                </div>
+            </div>
+            <h2 id="setup-title" style="color: var(--warning); margin-bottom: 10px;">PARTIDA RÀPIDA</h2>
+            <p style="color: #666; margin-bottom: 20px;">Tria la mida del tauler:</p>
+            <button class="btn-game" style="background: #2ED573; margin-bottom:10px;"
+                onclick="selectGameSize('small')">🌱 PETIT (12 Cartes)</button>
+            <button class="btn-game" style="background: #FFA502; margin-bottom:10px;"
+                onclick="selectGameSize('medium')">🔥 MITJÀ (20 Cartes)</button>
+            <button class="btn-game" style="background: #FF4757; margin-bottom:10px;"
+                onclick="selectGameSize('large')">💀 GRAN (30 Cartes)</button>
+            <button class="btn-game btn-cancel" style="background:#ccc; color:#555; margin-top:10px;"
+                onclick="closeSetupModal()">Cancel·lar</button>
+        </div>
+    </div>
+
+    <div id="quick-rules-modal" class="modal-overlay"><div class="modal-box"><h2>TRIA EL REPTE</h2><button class="btn-game btn-action" onclick="chooseQuickMode('classic')">✦ CLÀSSICA · sense pressa</button><button class="btn-game" style="background:#306ca3" onclick="chooseQuickMode('time')">⏱ CONTRARELLOTGE</button><button class="btn-game" style="background:#a04455" onclick="chooseQuickMode('survival')">♥ SUPERVIVÈNCIA</button><button class="btn-game btn-cancel" onclick="document.getElementById('quick-rules-modal').style.display='none'">Tornar</button></div></div><div id="game-interface">
+        <div class="mem-game-brand"><img src="memory-icon.webp" alt=""><div><i>Remena!</i><strong>MEMORY COLIBRÍ</strong></div></div><div class="hud-top">
+            <button onclick="requestExit()"
+                style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;">🏠</button>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <div class="score-display" id="hud-score">0</div>
+                <button aria-label="Efectes de so" id="hud-music-toggle" onclick="toggleMusicFromHud()"
+                    style="background:rgba(255,255,255,0.1); border:none; color:white; font-size:1.2rem; cursor:pointer; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center;">🔊</button>
+            </div>
+            <div class="mem-pair-box">Parelles <b id="mem-pairs">0/6</b></div><div id="hud-timer" style="font-variant-numeric: tabular-nums;">00:00</div>
+        </div>
+        <div class="stats-bar">
+            <div class="stat-item" id="stats-lives" style="display:none; color: #ff6b81;">❤️ 5</div>
+            <div class="stat-item" id="stats-info" style="color: #7bed9f;">Nivell 1</div>
+            <div class="stat-item" id="stats-combo" style="color: #f1c40f;">🔥 x1</div>
+            <div class="stat-item" id="stats-league-badge" style="display:none; color: gold;">🏆 Or</div>
+        </div>
+        <div class="player-status-container" id="player-status-hud" style="display:none;">
+            <div id="card-p1" class="player-card">
+                <div class="player-card-avatar" id="p1-avatar-hud">🐶</div>
+                <div class="player-card-info">
+                    <span class="player-card-name" id="p1-name-hud">Jugador 1</span>
+                    <span class="player-card-score" id="p1-score-hud">0</span>
+                </div>
+                <div class="turn-badge"></div>
+            </div>
+            <div id="card-p2" class="player-card p2">
+                <div class="player-card-avatar" id="p2-avatar-hud">👤</div>
+                <div class="player-card-info">
+                    <span class="player-card-name" id="p2-name-hud">Jugador 2</span>
+                    <span class="player-card-score" id="p2-score-hud">0</span>
+                </div>
+                <div class="turn-badge"></div>
+            </div>
+
+            <div id="last-match-badge"
+                style="display:none; position:absolute; top:110%; left:50%; transform:translateX(-50%); background:var(--warning); color:black; padding:4px 12px; border-radius:15px; font-weight:bold; font-size:0.75rem; white-space:nowrap; box-shadow:0 3px 10px rgba(0,0,0,0.3); animation: pulse-glow 0.8s infinite alternate;">
+                ÚLTIMA PARELLA!</div>
+        </div>
+        <div class="progress-container">
+            <div class="progress-fill" id="progress-bar"></div>
+        </div>
+        <div class="game-board-container" id="game-board-container">
+            <div id="flashlight-overlay" class="flashlight-overlay"></div>
+            <div id="game-board" class="game-board"></div>
+        </div><div class="mem-game-footer"><button onclick="requestExit()">Ⅱ Pausa</button><button onclick="showGameHelp()">? Ajuda</button></div>
+    </div>
+
+    <div id="game-help-modal" class="modal-overlay"><div class="modal-box"><h2>COM ES JUGA</h2><p>Gira dues cartes. Si són iguals, guanyes una parella. Si no, memoritza-les i prova de nou.</p><p style="margin:12px 0">Amb rival, una parella et permet continuar; si falles, canvia el torn. En Contrarellotge vigila el temps i en Supervivència, les vides.</p><button class="btn-game btn-action" onclick="closeGameHelp()">Continua jugant</button></div></div><div id="adventure-roadmap-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-mode-banner banner-adventure">
+                <div class="banner-icon">
+                    <img src="mem-icon-mapa.svg" alt="Aventura">
+                </div>
+            </div>
+            <h2 style="color:var(--primary); margin-bottom:15px;">EL TEU VIATGE</h2>
+            <div id="adventure-grid" class="roadmap-grid"></div>
+            <button id="adventure-continue-btn" class="btn-game btn-action"
+                onclick="continueFromRoadmap()">CONTINUAR</button>
+            <button class="btn-game btn-cancel" style="margin-top:10px; width:auto; padding:10px;"
+                onclick="soundManager.play('ui'); document.getElementById('adventure-roadmap-modal').style.display='none'; document.getElementById('bottom-nav').style.display='flex'">Tornar</button>
+        </div>
+    </div>
+
+    <div id="league-table-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-mode-banner banner-league">
+                <div class="banner-icon">
+                    <img src="mem-icon-lliga.svg" alt="Lliga">
+                </div>
+            </div>
+            <h2 id="league-table-title" style="color:var(--accent); margin-bottom:5px;">CLASSIFICACIÓ</h2>
+            <div class="league-nav">
+                <button id="tab-div5" class="league-nav-btn" onclick="viewLeagueTab('div5')">5a DIV</button>
+                <button id="tab-div4" class="league-nav-btn" onclick="viewLeagueTab('div4')">4a DIV</button>
+                <button id="tab-div3" class="league-nav-btn" onclick="viewLeagueTab('div3')">3a DIV</button>
+                <button id="tab-div2" class="league-nav-btn" onclick="viewLeagueTab('div2')">2a DIV</button>
+                <button id="tab-div1" class="league-nav-btn" onclick="viewLeagueTab('div1')">1a DIV</button>
+            </div>
+            <p id="league-msg" style="font-size:0.9rem; color:#666; margin-bottom:10px;">Jornada X</p>
+            <table class="league-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th style="text-align:left">Equip</th>
+                        <th>Pts</th>
+                        <th>PJ</th>
+                    </tr>
+                </thead>
+                <tbody id="league-tbody"></tbody>
+            </table>
+            <div style="font-size:0.75rem; color:#888; margin-bottom:10px; text-align:center;"><span
+                    style="color:#2ED573">●</span> Ascens (Top 2) &nbsp;&nbsp; <span style="color:#FF4757">●</span>
+                Descens (Bot 2)</div>
+            <div id="league-action-area"><button class="btn-game btn-action" onclick="playLeagueMatch()">JUGAR
+                    PARTIT</button></div>
+            <button class="btn-game btn-cancel" style="margin-top:10px; width:auto; padding:10px;"
+                onclick="closeLeagueModal()">Tornar</button>
+        </div>
+    </div>
+
+    <div id="season-end-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="season-header">
+                <span id="season-icon" class="season-result-icon">🎉</span>
+                <div id="season-title" class="season-result-title">ASCENS!</div>
+                <div id="season-badge" class="status-badge status-up">Puja a 4a Div</div>
+            </div>
+            <p style="color:#666; font-size:0.9rem; margin-bottom:10px;">CLASSIFICACIÓ FINAL</p>
+            <table class="season-summary-table">
+                <tbody id="season-standings-body"></tbody>
+            </table>
+            <p id="season-desc" class="season-result-desc" style="display:none">...</p>
+            <button class="btn-game btn-action" onclick="closeSeasonModal()">NOVA TEMPORADA</button>
+        </div>
+    </div>
+
+    <div id="briefing-modal" class="modal-overlay">
+        <div class="modal-box">
+            <h2 id="briefing-title" style="color:var(--accent); margin-bottom:5px;">TITOL</h2>
+            <p id="briefing-subtitle" style="color:#666; margin-bottom:20px; font-weight:bold;">Subtítol</p>
+            <div
+                style="background:#f8f9fa; border-radius:15px; padding:20px; margin-bottom:20px; text-align:left; color:#333; box-shadow: inset 0 0 10px rgba(0,0,0,0.05);">
+                <div class="briefing-stat"><span>🎯 Objectiu:</span> <strong id="briefing-goal"
+                        class="briefing-val">...</strong></div>
+                <div class="briefing-stat"><span>📐 Mida:</span> <strong id="briefing-size"
+                        class="briefing-val">...</strong></div>
+                <div class="briefing-stat"><span>⚡ Dificultat:</span> <strong id="briefing-diff"
+                        class="briefing-val">...</strong></div>
+                <div class="briefing-stat" id="briefing-extra-row"><span>⏳ Condició:</span> <strong id="briefing-extra"
+                        class="briefing-val" style="color:#ff4757;">...</strong></div>
+            </div>
+            <button class="btn-game btn-action" onclick="startGameFromBriefing()">COMENÇAR</button>
+            <button class="btn-game btn-cancel" style="background:#ccc; color:#555;"
+                onclick="closeBriefing()">Cancel·lar</button>
+        </div>
+    </div>
+
+    </div>
+
+    <!-- SHOP MODAL -->
+    <div id="shop-modal" class="modal-overlay">
+        <div class="modal-box" style="max-width: 600px; width: 95%;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h2 style="margin:0; color: var(--secondary);">BOTIGA DE CARTES</h2>
+                <div style="background: rgba(0,0,0,0.05); padding: 5px 10px; border-radius: 15px; font-weight: bold;">
+                    💰 <span id="shop-coins-display">0</span>
+                </div>
+            </div>
+            <p style="font-size:0.9rem; color:#666; margin-bottom:15px;">Aconsegueix monedes jugant on sigui!</p>
+
+            <div id="shop-container" class="shop-grid">
+                <!-- Javascript will populate this -->
+            </div>
+
+            <button class="btn-game btn-cancel" onclick="document.getElementById('shop-modal').style.display='none'"
+                style="margin-top:15px;">Tancar Botiga</button>
+        </div>
+    </div>
+
+    <!-- DECK DETAILS MODAL -->
+    <div id="deck-details-modal" class="modal-overlay">
+        <div class="modal-box" style="max-width: 500px;">
+            <button
+                onclick="soundManager.play('ui'); document.getElementById('deck-details-modal').style.display='none'"
+                style="float:right; border:none; background:none; font-size:1.5rem; cursor:pointer;">×</button>
+            <div id="dd-content" style="text-align:center; padding-top:20px;">
+                <!-- JS Populated -->
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-overlay" class="modal-overlay">
+        <div class="modal-box">
+            <h2 id="modal-title" style="font-size: 2rem; margin-bottom: 5px;">FINAL</h2>
+            <div id="modal-msg" style="margin-bottom: 20px; font-size: 1rem; color: #555;">Text</div>
+            <button id="btn-next-level" class="btn-game btn-action" style="display:none;"
+                onclick="nextAdventureLevel()">⏩ SEGÜENT NIVELL</button>
+            <button id="btn-league-return" class="btn-game btn-action" style="display:none;"
+                onclick="returnToLeagueTable()">📊 VEURE TAULA</button>
+            <button class="btn-game btn-neutral" onclick="resetToMenu()">Menú Principal</button>
+        </div>
+    </div>
+
+    <div id="exit-modal" class="modal-overlay">
+        <div class="modal-box">
+            <h2 style="color: var(--primary); margin-bottom: 15px;">Vols sortir?</h2>
+            <p id="exit-msg" style="margin-bottom: 25px; color:#666">Si surts ara, perdràs el progrés.</p>
+            <div style="display: flex; gap: 15px; justify-content: center;">
+                <button class="btn-game btn-action" onclick="cancelExit()" style="width:100px;">NO</button>
+                <button class="btn-game btn-cancel" onclick="confirmExit()" style="width:100px;">SÍ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PROFILE MODAL -->
+    <div id="profile-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="profile-header">
+                <div id="profile-avatar-display" class="profile-avatar-large">🐶</div>
+                <div id="profile-name-display" class="profile-name">Jugador</div>
+                <div id="profile-rank-badge" class="rank-badge-display badge-bronze">BRONZE</div>
+            </div>
+
+            <div class="profile-stats-grid">
+                <div class="profile-stat-card">
+                    <div class="profile-stat-icon">🗺️</div>
+                    <div id="profile-adv-level" class="profile-stat-value">1</div>
+                    <div class="profile-stat-label">Nivell Aventura</div>
+                </div>
+                <div class="profile-stat-card">
+                    <div class="profile-stat-icon">⚽</div>
+                    <div id="profile-league-div" class="profile-stat-value">5a</div>
+                    <div class="profile-stat-label">Divisió Lliga</div>
+                </div>
+                <div class="profile-stat-card">
+                    <div class="profile-stat-icon">🎮</div>
+                    <div id="profile-matches" class="profile-stat-value">0</div>
+                    <div class="profile-stat-label">Partits Lliga</div>
+                </div>
+                <div class="profile-stat-card">
+                    <div class="profile-stat-icon">💰</div>
+                    <div id="profile-coins" class="profile-stat-value">0</div>
+                    <div class="profile-stat-label">Monedes</div>
+                </div>
+            </div>
+
+            <div class="profile-section-title">🏆 Trofeus i Reptes</div>
+            <div id="profile-trophies" class="trophy-grid">
+                <!-- Dynamically populated -->
+            </div>
+
+            <div class="profile-actions">
+                <button class="btn-profile-action btn-switch-user" onclick="openUserModalFromProfile()">
+                    👤 Canviar Usuari
+                </button>
+                <button class="btn-profile-action btn-close-profile" onclick="closeProfileModal()">
+                    Tancar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="user-modal" class="modal-overlay">
+        <div class="modal-box">
+            <button onclick="closeUserModal()"
+                style="float:right; border:none; background:none; font-size:1.5rem;">×</button>
+            <h2 style="color: var(--accent); margin-bottom: 10px;">JUGADORS</h2>
+            <div id="saved-users-list" class="saved-users-container"></div>
+            <hr style="margin: 10px 0; border: 0; border-top: 1px solid #eee;">
+            <input type="text" id="new-user-input" placeholder="Nom..." maxlength="10"
+                style="width:100%; padding:10px; border:1px solid #ccc; border-radius:10px; margin-bottom:5px;">
+            <div class="avatar-list" id="new-avatar-list"></div>
+            <button class="btn-game btn-create" style="background:var(--primary)" onclick="createNewUser()">+ Crear
+                Nou</button>
+        </div>
+    </div>
+
+    <!-- DELETE USER CONFIRMATION MODAL -->
+    <div id="delete-user-modal" class="modal-overlay">
+        <div class="modal-box"
+            style="background: linear-gradient(135deg, rgba(47, 53, 66, 0.98) 0%, rgba(30, 39, 46, 0.98) 100%); border: 2px solid rgba(255, 255, 255, 0.2);">
+            <div style="font-size: 3.5rem; margin-bottom: 10px;">⚠️</div>
+            <h2 style="color: #FF4757; margin-bottom: 10px; font-size: 1.4rem;">ESBORRAR JUGADOR?</h2>
+            <p id="delete-user-name"
+                style="color: rgba(255,255,255,0.9); margin-bottom: 5px; font-size: 1.1rem; font-weight: bold;"></p>
+            <p style="color: rgba(255,255,255,0.6); margin-bottom: 25px; font-size: 0.85rem;">Tot el progrés d'aquest
+                jugador es perdrà per sempre!</p>
+            <div style="display: flex; gap: 15px; justify-content: center;">
+                <button class="btn-game btn-action" onclick="cancelDeleteUser()"
+                    style="width: 45%; background: #2ED573;">NO, CANCEL·LAR</button>
+                <button class="btn-game btn-cancel" onclick="confirmDeleteUser()"
+                    style="width: 45%; background: #FF4757;">SÍ, ESBORRAR</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ranking-overlay" class="modal-overlay">
+        <div class="modal-box">
+            <button onclick="soundManager.play('ui'); document.getElementById('ranking-overlay').style.display='none'"
+                style="float:right; border:none; background:none; font-size:1.5rem;">×</button>
+            <h2 style="color: var(--accent); margin-bottom: 15px;">HALL OF FAME</h2>
+            <div class="rank-tabs">
+                <button class="rank-tab" id="hof-quick" onclick="switchHofCat('quick')">Rècords</button>
+                <button class="rank-tab" id="hof-adventure" onclick="switchHofCat('adventure')">Aventura</button>
+                <button class="rank-tab" id="hof-league" onclick="switchHofCat('league')">Lliga</button>
+            </div>
+            <div id="hof-subtabs" class="rank-tabs" style="display:none; margin-top:5px;">
+                <button class="rank-tab" id="hof-small" onclick="switchHofSub('small')">Petit</button>
+                <button class="rank-tab" id="hof-medium" onclick="switchHofSub('medium')">Mitjà</button>
+                <button class="rank-tab" id="hof-large" onclick="switchHofSub('large')">Gran</button>
+            </div>
+            <div id="ranking-list-container" style="max-height:300px; overflow-y:auto; margin-top:10px;"></div>
+        </div>
+    </div>
+
+    <!-- NOU MODAL CONFIG JUGADOR 2 - SIMPLIFICAT -->
+    <div id="p2-setup-modal" class="modal-overlay">
+        <div class="modal-box" style="max-width: 400px;">
+            <div class="modal-mode-banner banner-1v1">
+                <div class="banner-icon">
+                    <img src="mem-icon-dosjugadors.svg" alt="1 vs 1">
+                </div>
+            </div>
+            <h2 style="color: #8E2DE2; margin-bottom: 5px;">🎮 JUGADOR 2</h2>
+            <p style="color: #666; margin-bottom: 20px; font-size: 0.9rem;">Selecciona qui serà el teu rival:</p>
+
+            <div id="p2-saved-users" class="p2-users-grid"></div>
+
+            <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee;">
+                <button class="btn-game"
+                    style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); margin-bottom: 8px;"
+                    onclick="openUserModalFromP2Setup()">
+                    👤 Gestionar Usuaris
+                </button>
+            </div>
+
+            <button class="btn-game" style="background: #8E2DE2; margin-top: 10px;" onclick="confirmP2Setup()">✓
+                COMENÇAR!</button>
+            <button class="btn-game btn-cancel" style="background:#ccc; color:#555; margin-top:8px;"
+                onclick="soundManager.play('ui'); document.getElementById('p2-setup-modal').style.display='none'; resetTournament(); document.getElementById('bottom-nav').style.display='flex'; tournamentState.active=false;">Tornar</button>
+        </div>
+    </div>
+
+    <!-- TOURNAMENT SELECTOR MODAL -->
+    <div id="tournament-selector-modal" class="modal-overlay">
+        <div class="modal-box"
+            >
+            <div class="modal-mode-banner banner-1v1">
+                <div class="banner-icon">
+                    <img src="mem-icon-dosjugadors.svg" alt="1 vs 1">
+                </div>
+            </div>
+            <h2 style="margin-bottom: 5px; color: white;">🏆 COPA 1 VS 1</h2>
+            <p style="color: #365448; margin-bottom: 15px; font-size: 0.9rem;">Millor de 5 rondes. Tria el
+                teu estil!</p>
+
+            <div class="tournament-selector-grid">
+                <div class="tournament-mode-card classic" onclick="selectTournamentMode('classic')">
+                    <div class="mode-icon">🏆</div>
+                    <div class="mode-title">Copa Clàssica</div>
+                    <div class="mode-desc">Dificultat progressiva. Demostra qui té millor memòria!</div>
+                </div>
+                <div class="tournament-mode-card crazy" onclick="selectTournamentMode('crazy')">
+                    <div class="mode-icon">🤪</div>
+                    <div class="mode-title">Copa Boja</div>
+                    <div class="mode-desc">Foscor, bombes i caos. Tot pot passar!</div>
+                </div>
+            </div>
+
+            <button class="btn-game btn-cancel" style="background:rgba(255,255,255,0.1); color:white; margin-top:10px;"
+                onclick="soundManager.play('ui'); document.getElementById('tournament-selector-modal').style.display='none'; document.getElementById('bottom-nav').style.display='flex'">Tornar</button>
+        </div>
+    </div>
+
+    <!-- ROUND INTERMISSION MODAL -->
+    <div id="round-intermission-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="intermission-header">
+                <div class="intermission-round">Final de la Ronda <span id="intermission-round-num">1</span></div>
+                <div class="intermission-winner" id="intermission-winner-text">Guanyador: Jugador 1 🎉</div>
+            </div>
+
+            <div class="intermission-score">
+                <span class="p1-score" id="intermission-p1-wins">0</span>
+                <span style="color: rgba(255,255,255,0.5);">-</span>
+                <span class="p2-score" id="intermission-p2-wins">0</span>
+            </div>
+
+            <div class="next-round-preview" id="next-round-preview">
+                <div class="next-round-label">A continuació</div>
+                <div class="next-round-name" id="next-round-name">RONDA 2: CAMP MINAT 💣</div>
+                <div class="next-round-desc" id="next-round-desc">Vigileu on toqueu!</div>
+            </div>
+
+            <button class="btn-game btn-action" onclick="startNextTournamentRound()">COMENÇAR RONDA</button>
+        </div>
+    </div>
+
+    <!-- TOURNAMENT CHAMPION MODAL -->
+    <div id="tournament-champion-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="tournament-type-badge" id="champion-cup-badge">COPA CLÀSSICA</div>
+            <div class="champion-trophy">🏆</div>
+            <div class="champion-title" id="champion-modal-title">CAMPIÓ!</div>
+            <div class="champion-avatar" id="champion-avatar">🐶</div>
+            <div class="champion-name" id="champion-name">Jugador 1</div>
+            <div class="champion-result" id="champion-result">Resultat: 2 - 1</div>
+            <button class="btn-game btn-action" onclick="closeTournamentChampion()">MENÚ PRINCIPAL</button>
+        </div>
+    </div>
+
+    <!-- RIVAL PROFILE MODAL -->
+    <div id="rival-modal" class="modal-overlay">
+        <div class="modal-box" style="text-align: center; max-width: 320px;">
+            <button onclick="soundManager.play('ui'); document.getElementById('rival-modal').style.display='none'"
+                style="float:right; border:none; background:none; font-size:1.5rem;">×</button>
+            <h2 style="color:var(--primary); margin-bottom:5px; font-size:1.2rem; text-transform: uppercase;">FITXA DEL
+                RIVAL</h2>
+
+            <div id="rival-detail-avatar"
+                style="font-size:4.5rem; margin:15px auto; width:100px; height:100px; display:flex; align-items:center; justify-content:center; border-radius:50%; border:5px solid #ccc; background:rgba(255,255,255,0.5);">
+            </div>
+
+            <h3 id="rival-detail-name" style="margin:5px 0; font-family:'Russo One', sans-serif; font-size:1.8rem;">Nom
+                Rival</h3>
+            <div id="rival-detail-rank" class="rank-badge-display"
+                style="font-size:1rem; padding:5px 15px; margin-bottom:20px;">RANG</div>
+
+            <div
+                style="margin-top:10px; text-align:left; background:#f8f9fa; padding:15px; border-radius:15px; font-size:0.9rem; border:1px solid #eee;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>🧠 Memòria:</span>
+                    <strong id="rival-stat-mem" style="color:var(--accent);">Intel·ligent</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>⚡ Velocitat:</span>
+                    <strong id="rival-stat-spd" style="color:var(--warning);">Normal</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;"><span>🏆 Divisió:</span> <strong
+                        id="rival-stat-div" style="color:#666;">5a</strong></div>
+            </div>
+
+            <div id="rival-history" style="margin-top:10px; font-size:0.8rem; color:#888; font-style:italic;">
+                "Un rival honorable en la lliga."
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- TURN ANNOUNCER OVERLAY -->
+    <div id="turn-announcer">
+        <div id="announcer-p-name" class="announcer-text">JUGADOR 1</div>
+        <div class="announcer-sub">EL TEU TORN</div>
+    </div>
+
+    <script src="taula-ui.js"></script><script src="memory-assets.js"></script><script src="memory.js"></script></body></html>

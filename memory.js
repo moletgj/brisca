@@ -1,0 +1,2726 @@
+
+        // --- TAB NAVIGATION ---
+        function switchTab(tabId, el) {
+            if (gameState.active) return; // No canviar pestanya durant el joc
+
+            soundManager.play('ui');
+
+            // Amagar totes les pestanyes
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+
+            // CLOSE ALL MODALS to ensure the tab is visible and not blocked by a "window"
+            document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
+
+            // Mostrar la pestanya seleccionada
+            const targetTab = document.getElementById(`tab-${tabId}`);
+            if (targetTab) targetTab.classList.add('active');
+
+            // Activar l'ítem de la nav (si s'ha passat l'element o el busquem)
+            if (el) {
+                el.classList.add('active');
+            } else {
+                const navItems = document.querySelectorAll('.nav-item');
+                const indexMap = { 'jugar': 0, 'botiga': 1, 'records': 2, 'ajustos': 3 };
+                if (navItems[indexMap[tabId]]) navItems[indexMap[tabId]].classList.add('active');
+            }
+
+            // Carregar contingut específic
+            if (tabId === 'botiga') renderShopTab();
+            if (tabId === 'records') renderRecordsTab();
+            if (tabId === 'ajustos') renderSettingsTab();
+        }
+
+        // Redirecció de funcions existents cap a pestanyes
+        function openShop() { switchTab('botiga'); }
+        function openHelpModal() { settingsState = 'help'; switchTab('ajustos'); }
+
+        function renderShopTab() {
+            const container = document.getElementById('shop-container-tab');
+            if (!container) return;
+
+            // Reutilitzem la lògica de renderShop però canviant el destí
+            container.innerHTML = '';
+            Object.values(DECKS).forEach(deck => {
+                const isOwned = currentUser.inventory.decks.includes(deck.id);
+                const isEquipped = currentUser.inventory.activeDeck === deck.id;
+                let statusClass = isOwned ? 'owned' : 'locked';
+                if (isEquipped) statusClass += ' equipped';
+
+                // Només indicadors visuals, sense botons d'acció directa
+                let statusHtml = '';
+                if (isEquipped) {
+                    statusHtml = `<div class="item-status-badge" style="
+                        background: linear-gradient(135deg, #2ED573 0%, #1ec45d 100%);
+                        color: white;
+                        padding: 6px 12px;
+                        border-radius: 20px;
+                        font-weight: bold;
+                        font-size: 0.75rem;
+                        text-transform: uppercase;
+                        letter-spacing: 0.5px;
+                        box-shadow: 0 3px 8px rgba(46, 213, 115, 0.4);
+                        display: inline-block;
+                        margin-top: 8px;
+                    ">✓ Equipada</div>`;
+                } else if (isOwned) {
+                    statusHtml = `<div class="item-status-badge" style="
+                        background: linear-gradient(135deg, #a8a8a8 0%, #888 100%);
+                        color: white;
+                        padding: 5px 10px;
+                        border-radius: 15px;
+                        font-size: 0.7rem;
+                        box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+                        display: inline-block;
+                        margin-top: 8px;
+                    ">✓ Comprada</div>`;
+                } else {
+                    statusHtml = `<div class="item-status-badge" style="
+                        background: linear-gradient(135deg, #FFB347 0%, #FF9500 100%);
+                        color: white;
+                        padding: 6px 14px;
+                        border-radius: 20px;
+                        font-weight: bold;
+                        font-size: 0.8rem;
+                        box-shadow: 0 3px 10px rgba(255, 165, 0, 0.4);
+                        display: inline-block;
+                        margin-top: 8px;
+                        text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+                    ">${deck.price} 💰</div>`;
+                }
+
+                const el = document.createElement('div');
+                el.className = `shop-item ${statusClass}`;
+                el.onclick = () => openDeckDetails(deck.id);
+                el.style.cursor = 'pointer';
+                const iconHtml = deck.iconImg ? `<img src="${cardArt(deck.iconImg)}" alt="${deck.name}" onerror="this.onerror=null; this.style.display='none'; this.parentElement.innerHTML='${deck.icon}';">` : deck.icon;
+                el.innerHTML = `
+                        <div class="item-icon">${iconHtml}</div>
+                        <div class="item-name" style="font-size:1rem">${deck.name}</div>
+                        <div class="item-desc" style="font-size:0.7rem">${deck.desc}</div>
+                        ${statusHtml}
+                    `;
+                container.appendChild(el);
+            });
+        }
+
+        function renderRecordsTab() {
+            const container = document.getElementById('ranking-list-tab');
+            if (!container) return;
+
+            // Forcem el render de HOF en el contenidor de la pestanya
+            updateRankingList();
+        }
+
+        function renderHofInContainer(container) {
+            container.innerHTML = '<p style="text-align:center; opacity:0.6;">Carregant...</p>';
+            const key = `hof_${hofState.cat}_${hofState.sub}`;
+            let list = rankRead(key);
+
+            if (list.length === 0) {
+                container.innerHTML = '<p style="text-align:center; padding:20px; opacity:0.6;">Encara no hi ha rècords en aquesta categoria.</p>';
+                return;
+            }
+
+            container.innerHTML = list.map((entry, i) => `
+                    <div class="rank-row" style="border-bottom: 1px solid rgba(255,255,255,0.1); padding: 12px 5px;">
+                        <span class="rank-pos" style="color: ${i < 3 ? 'gold' : 'rgba(255,255,255,0.6)'}">${i + 1}</span>
+                        <span class="rank-name" style="color:white; font-weight:600;">${esc(entry.name)}</span>
+                        <span class="rank-score" style="color:var(--secondary)">${esc(entry.score)}</span>
+                    </div>
+                `).join('');
+        }
+
+        function switchSettingsTab(tab) {
+            soundManager.play('ui');
+            settingsState = tab;
+            renderSettingsTab();
+        }
+
+        function renderSettingsTab() {
+            const container = document.getElementById('settings-container-tab');
+            if (!container) return;
+
+            const isSettings = settingsState === 'settings';
+            const isHelp = settingsState === 'help';
+
+            let content = `
+                    <div class="rank-tabs" style="width: 100%; margin-bottom: 20px;">
+                        <button class="rank-tab ${isSettings ? 'active' : ''}" onclick="switchSettingsTab('settings')">⚙️ Config</button>
+                        <button class="rank-tab ${isHelp ? 'active' : ''}" onclick="switchSettingsTab('help')">❓ Ajuda</button>
+                    </div>
+                `;
+
+            if (isSettings) {
+                content += `
+                        <div class="settings-card" style="background:transparent; border:none; padding:0;">
+                             <div class="settings-row" style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                <div class="settings-label" style="color:white">Perfil Actiu <span style="color:rgba(255,255,255,0.6)">Canvia de jugador</span></div>
+                                <button class="btn-game btn-neutral" style="width:auto; padding:5px 15px; margin:0;" onclick="openUserModal()">CANVIAR</button>
+                            </div>
+                            <div class="settings-row" style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                <div class="settings-label" style="color:white">Efectes de So</div>
+                                <div class="setting-controls">
+                                    <button id="btn-sfx-toggle-tab" class="toggle-switch-btn ${soundManager.sfxEnabled ? 'active' : ''}" onclick="toggleSfx(); renderSettingsTab();">${soundManager.sfxEnabled ? 'ON' : 'OFF'}</button>
+                                    <input type="range" class="volume-slider" min="0" max="1" step="0.1" value="${soundManager.sfxVol}" oninput="updateSfxVolume(this.value)">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+            } else {
+                // HELP CONTENT - Enhanced with better backgrounds and more information
+                content += `
+                        <div id="help-content-area" style="text-align:left; color:white; padding:0 5px; max-height:60vh; overflow-y:auto;">
+                            
+                            <div class="help-card" style="background:rgba(0,0,0,0.4); backdrop-filter:blur(10px); padding:18px; border-radius:15px; margin-bottom:15px; border:1px solid rgba(255,255,255,0.15);">
+                                <h3 style="color:var(--secondary); margin-bottom:12px; font-size:1.1rem;">🎴 COM ES JUGA</h3>
+                                <p style="font-size:0.95rem; line-height:1.5; color:rgba(255,255,255,0.95);">
+                                    <b>L'objectiu</b> és trobar totes les parelles de cartes idèntiques que estan girades cap avall.
+                                </p>
+                                <ul style="padding-left:20px; font-size:0.9rem; line-height:1.6; color:rgba(255,255,255,0.9); margin-top:10px;">
+                                    <li>Toca una carta per girar-la i veure la imatge.</li>
+                                    <li>Toca una segona carta per intentar trobar la parella.</li>
+                                    <li>Si coincideixen, les cartes desapareixen!</li>
+                                    <li>Si no coincideixen, es tornen a girar.</li>
+                                    <li>Intenta recordar la posició de cada carta!</li>
+                                </ul>
+                            </div>
+
+                            <div class="help-card" style="background:rgba(0,0,0,0.4); backdrop-filter:blur(10px); padding:18px; border-radius:15px; margin-bottom:15px; border:1px solid rgba(255,255,255,0.15);">
+                                <h3 style="color:var(--accent); margin-bottom:12px; font-size:1.1rem;">🎮 MODES DE JOC</h3>
+                                <div style="font-size:0.9rem; line-height:1.6; color:rgba(255,255,255,0.9);">
+                                    <div style="margin-bottom:12px; padding:10px; background:rgba(255,128,0,0.15); border-radius:10px;">
+                                        <b style="color:#FF9500;">🗺️ AVENTURA</b><br>
+                                        Supera 25 nivells progressius. Cada nivell té reptes únics: contrarellotge ⏱️, supervivència ❤️, o duels contra la CPU 🤖. Guanya 20 monedes per nivell!
+                                    </div>
+                                    <div style="margin-bottom:12px; padding:10px; background:rgba(0,128,255,0.15); border-radius:10px;">
+                                        <b style="color:#1E90FF;">⚽ LLIGA</b><br>
+                                        Competeix en 5 divisions (5a → 1a). Juga 5 partits per temporada.<br>
+                                        <span style="color:#2ED573;">• Victòria: +3 pts</span> | <span style="color:#FFA502;">• Empat: +1 pt</span> | <span style="color:#FF4757;">• Derrota: 0 pts</span><br>
+                                        Els 2 primers pugen, els 2 últims baixen. Guanya 50 monedes per victòria!
+                                    </div>
+                                    <div style="margin-bottom:12px; padding:10px; background:rgba(138,43,226,0.15); border-radius:10px;">
+                                        <b style="color:#8E2DE2;">👥 1vs1 LOCAL</b><br>
+                                        Juga amb un amic al mateix dispositiu! Per torns: si encertes una parella, tornes a tirar. Qui trobi més parelles guanya!
+                                    </div>
+                                    <div style="padding:10px; background:rgba(255,200,0,0.15); border-radius:10px;">
+                                        <b style="color:#FFC800;">⚡ PARTIDA RÀPIDA</b><br>
+                                        Tria clàssica, contrarellotge o supervivència i la mida del tauler: petit (12), mitjà (20) o gran (30 cartes).
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="help-card" style="background:rgba(0,0,0,0.4); backdrop-filter:blur(10px); padding:18px; border-radius:15px; margin-bottom:15px; border:1px solid rgba(255,255,255,0.15);">
+                                <h3 style="color:#f1c40f; margin-bottom:12px; font-size:1.1rem;">🔥 SISTEMA DE PUNTUACIÓ</h3>
+                                <div style="font-size:0.9rem; line-height:1.6; color:rgba(255,255,255,0.9);">
+                                    <p style="margin-bottom:10px;">Cada parella trobada et dona punts basats en el teu <b style="color:#f1c40f;">Combo</b>:</p>
+                                    <ul style="padding-left:20px; color:white;">
+                                        <li><b>1r encert:</b> 100 pts (x1 combo)</li>
+                                        <li><b>2n encert seguit:</b> 200 pts (x2 combo)</li>
+                                        <li><b>3r encert seguit:</b> 300 pts (x3 combo)</li>
+                                        <li>I així successivament...</li>
+                                    </ul>
+                                    <p style="margin-top:10px; color:#FF4757;">⚠️ Si falles, el combo torna a x1!</p>
+                                </div>
+                            </div>
+
+                            <div class="help-card" style="background:rgba(0,0,0,0.4); backdrop-filter:blur(10px); padding:18px; border-radius:15px; margin-bottom:15px; border:1px solid rgba(255,255,255,0.15);">
+                                <h3 style="color:var(--warning); margin-bottom:12px; font-size:1.1rem;">✨ PODERS DE BARALLA</h3>
+                                <p style="font-size:0.85rem; margin-bottom:12px; color:rgba(255,255,255,0.8);">Compra baralles a la Botiga 🛒 i equipa-les per obtenir poders especials:</p>
+                                <div style="font-size:0.9rem; line-height:1.6; color:rgba(255,255,255,0.9);">
+                                    <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:10px;">
+                                        <span style="font-size:1.3rem; width:30px;">🐻</span>
+                                        <div><b>Animals:</b> Baralla inicial gratuïta. Sense poder especial.</div>
+                                    </div>
+                                    <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:10px;">
+                                        <span style="font-size:1.3rem; width:30px;">🎬</span>
+                                        <div><b>Cinema (500💰):</b> Poder de <span style="color:#2ecc71;">Curació</span> - Cada 4 combos seguits recuperes +1 Vida ❤️ en mode Supervivència.</div>
+                                    </div>
+                                    <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:10px;">
+                                        <span style="font-size:1.3rem; width:30px;">🍔</span>
+                                        <div><b>Univers (1000💰):</b> Poder de <span style="color:#e67e22;">Vitalitat</span> - Comences amb +1 Vida extra en Supervivència.</div>
+                                    </div>
+                                    <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:10px;">
+                                        <span style="font-size:1.3rem; width:30px;">🗿</span>
+                                        <div><b>Monuments (1500💰):</b> Poder d'<span style="color:#3498db;">Escut</span> - El primer error és ignorat (no perds vida).</div>
+                                    </div>
+                                    <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:10px;">
+                                        <span style="font-size:1.3rem; width:30px;">🕹️</span>
+                                        <div><b>Retro (2000💰):</b> Poder del <span style="color:#9b59b6;">Temps</span> - +15% de temps extra en Contrarellotge.</div>
+                                    </div>
+                                    <div style="display:flex; align-items:flex-start; gap:10px;">
+                                        <span style="font-size:1.3rem; width:30px;">👻</span>
+                                        <div><b>Terror (3000💰):</b> Poder de <span style="color:#574b90;">Visió</span> - Veus totes les cartes durant 1 segon a l'inici!</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="help-card" style="background:rgba(0,0,0,0.4); backdrop-filter:blur(10px); padding:18px; border-radius:15px; margin-bottom:15px; border:1px solid rgba(255,255,255,0.15);">
+                                <h3 style="color:#ff6b81; margin-bottom:12px; font-size:1.1rem;">💥 CARTES ESPECIALS</h3>
+                                <p style="font-size:0.85rem; margin-bottom:12px; color:rgba(255,255,255,0.8);">En alguns nivells d'Aventura apareixen cartes especials!</p>
+                                <div style="display:flex; align-items:flex-start; gap:12px; margin-bottom:12px; padding:10px; background:rgba(255,0,0,0.1); border-radius:10px;">
+                                    <span style="font-size:1.8rem;">💣</span>
+                                    <div style="color:rgba(255,255,255,0.95);">
+                                        <b style="color:#FF4757;">BOMBA</b><br>
+                                        Compte! Si toques la bomba <b>dues vegades</b>, explota! 💥<br>
+                                        <span style="font-size:0.85rem;">• En Contrarellotge: -10 segons</span><br>
+                                        <span style="font-size:0.85rem;">• En Supervivència: -1 Vida</span>
+                                    </div>
+                                </div>
+                                <div style="display:flex; align-items:flex-start; gap:12px; padding:10px; background:rgba(0,255,100,0.1); border-radius:10px;">
+                                    <span style="font-size:1.8rem;">⏳</span>
+                                    <div style="color:rgba(255,255,255,0.95);">
+                                        <b style="color:#2ED573;">RELLOTGE</b><br>
+                                        Bonus! Toca'l per activar-lo i guanyar:<br>
+                                        <span style="font-size:0.85rem;">• En Contrarellotge: +10 segons</span><br>
+                                        <span style="font-size:0.85rem;">• En Supervivència: +1 Vida</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="help-card" style="background:rgba(0,0,0,0.4); backdrop-filter:blur(10px); padding:18px; border-radius:15px; margin-bottom:15px; border:1px solid rgba(255,255,255,0.15);">
+                                <h3 style="color:#00d2ff; margin-bottom:12px; font-size:1.1rem;">🏆 RANGS I DIVISIONS</h3>
+                                <div style="font-size:0.9rem; line-height:1.6; color:rgba(255,255,255,0.9);">
+                                    <p style="margin-bottom:10px;">El teu rang es basa en el progrés d'Aventura i Lliga:</p>
+                                    <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; color:white;">
+                                        <div style="padding:8px 15px; background:linear-gradient(135deg, #cd7f32, #a05a2c); border-radius:20px; font-weight:bold;">🥉 Bronze</div>
+                                        <div style="padding:8px 15px; background:linear-gradient(135deg, #bdc3c7, #95a5a6); border-radius:20px; font-weight:bold;">🥈 Plata</div>
+                                        <div style="padding:8px 15px; background:linear-gradient(135deg, #f1c40f, #f39c12); border-radius:20px; font-weight:bold;">🥇 Or</div>
+                                        <div style="padding:8px 15px; background:linear-gradient(135deg, #00d2ff, #3a7bd5); border-radius:20px; font-weight:bold;">💎 Platí</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="help-card" style="background:rgba(0,0,0,0.4); backdrop-filter:blur(10px); padding:18px; border-radius:15px; border:1px solid rgba(255,255,255,0.15);">
+                                <h3 style="color:#f6d365; margin-bottom:12px; font-size:1.1rem;">💰 ECONOMIA</h3>
+                                <div style="font-size:0.9rem; line-height:1.6; color:rgba(255,255,255,0.9);">
+                                    <p>Guanya monedes jugant:</p>
+                                    <ul style="padding-left:20px; margin-top:8px; color:white;">
+                                        <li><b>Aventura:</b> 20 💰 per nivell superat</li>
+                                        <li><b>Lliga:</b> 50 💰 per victòria</li>
+                                        <li><b>Ràpida/Local:</b> 10 💰 per partida</li>
+                                    </ul>
+                                    <p style="margin-top:10px;">Gasta les monedes a la <b>Botiga 🛒</b> per comprar noves baralles amb poders especials!</p>
+                                </div>
+                            </div>
+                            
+                            <div style="text-align:center; margin-top:25px; padding:15px; font-size:0.85rem; color:rgba(255,255,255,0.6); background:rgba(0,0,0,0.3); border-radius:10px;">
+                                🎮 Memory Colibrí - v23.5<br>
+                                <span style="font-size:0.75rem;">Diverteix-te i millora la teva memòria!</span>
+                            </div>
+                        </div>
+                    `;
+            }
+
+            container.innerHTML = content;
+        }
+
+
+
+        // --- GLOBAL VARIABLES ---
+        let settingsState = 'settings'; // Moved to top
+        let savedUsers = [];
+        let currentUser = null;
+        let tempPlayer2 = { name: 'Jugador 2', avatar: '👤' };
+        let tempAvatarSelection = '🐶';
+        let p2TempAvatarSelection = '🐱';
+        let activeTimeouts = [];
+        let pendingGameConfig = null;
+        let currentLeagueView = 'div5';
+        // removed old settingsState line
+        let cameFromGame = false;
+        let victoryInterval = null;
+        let animationId = null;
+        let particles = [];
+        const imageCache = [];
+        let pendingSetupType = 'quick'; // 'quick' or 'local'
+
+        // --- TOURNAMENT SYSTEM STATE ---
+        let tournamentState = {
+            active: false,
+            mode: null,      // 'classic' or 'crazy'
+            winsP1: 0,
+            winsP2: 0,
+            currentRound: 1
+        };
+
+        // Tournament round configurations
+        const TOURNAMENT_CONFIGS = {
+            classic: [
+                { round: 1, name: "L'Escalfament", size: 'small', modifiers: {}, desc: 'Tauler petit per escalfar' },
+                { round: 2, name: 'El Repte', size: 'medium', modifiers: {}, desc: 'Puja la dificultat' },
+                { round: 3, name: 'Visió Ràpida 👀', size: 'medium', modifiers: { peekAtStart: true }, desc: 'Mira ràpid abans de començar!' },
+                { round: 4, name: 'Expert en Memòria', size: 'large', modifiers: {}, desc: 'El tauler més gran!' },
+                { round: 5, name: 'La Gran Final 🏆', size: 'large', modifiers: { peekAtStart: true }, desc: 'Tot o res amb un cop d\'ull!' }
+            ],
+            crazy: [
+                { round: 1, name: 'Apagada Total 🔦', size: 'medium', modifiers: { flashlight: true }, desc: 'Només veus on toques!' },
+                { round: 2, name: 'Camp Minat 💣', size: 'medium', modifiers: { bombs: 4 }, desc: 'Vigileu les bombes!' },
+                { round: 3, name: 'Visió de Centella ⚡', size: 'medium', modifiers: { peekAtStart: true, bombs: 4 }, desc: 'Visió ràpida en camp minat!' },
+                { round: 4, name: 'Terratrèmol 🔄', size: 'large', modifiers: { shuffle: true }, desc: 'Tot es mourà!' },
+                { round: 5, name: 'El Caos Absolut 🌀', size: 'large', modifiers: { flashlight: true, bombs: 6, shuffle: true, peekAtStart: true }, desc: 'El repte definitiu per a la teva ment!' }
+            ]
+        };
+
+        function getUserRank(user) {
+            if (!user) return 'rank-bronze';
+            const lvl = user.advLevel || 1;
+            const league = user.leagueRank || 'div5';
+            if (league === 'div1' || lvl >= 25) return 'rank-platinum';
+            if (league === 'div2' || lvl >= 18) return 'rank-gold';
+            if (league === 'div4' || league === 'div3' || lvl >= 8) return 'rank-silver';
+            return 'rank-bronze';
+        }
+
+        function getRivalRank(tierKey) {
+            if (tierKey === 'div1') return 'rank-platinum';
+            if (tierKey === 'div2') return 'rank-gold';
+            if (tierKey === 'div4' || tierKey === 'div3') return 'rank-silver';
+            return 'rank-bronze';
+        }
+
+
+
+        function getRankName(rankClass) {
+            if (rankClass === 'rank-platinum') return 'PLATÍ 💎';
+            if (rankClass === 'rank-gold') return 'OR 🥇';
+            if (rankClass === 'rank-silver') return 'PLATA 🥈';
+            return 'BRONZE 🥉';
+        }
+
+        function getRankBadgeClass(rankClass) {
+            if (rankClass === 'rank-platinum') return 'badge-platinum';
+            if (rankClass === 'rank-gold') return 'badge-gold';
+            if (rankClass === 'rank-silver') return 'badge-silver';
+            return 'badge-bronze';
+        }
+
+        // IMPORTANT: Define config first
+        const config = {
+            sizes: {
+                small: { cols: 3, pairs: 6 },
+                medium: { cols: 4, pairs: 10 },
+                large: { cols: 5, pairs: 15 }
+            }
+        };
+
+        const DECKS = {
+            'animals': { id: 'animals', name: 'Animals', price: 0, icon: '🐻', iconImg: 'mem-animals-01.webp', desc: 'Baralla Bàsica' },
+            'movies': { id: 'movies', name: 'Cinema', price: 500, icon: '🎬', iconImg: 'mem-cinema-01.webp', desc: 'Poder: Curació' },
+            'univers': { id: 'univers', name: 'Univers', price: 1000, icon: '🌌', iconImg: 'mem-univers-01.webp', desc: 'Poder: Tanc (+1 Vida)' },
+            'monuments': { id: 'monuments', name: 'Monuments', price: 1500, icon: '🗿', iconImg: 'mem-monuments-01.webp', desc: 'Poder: Escut' },
+            'retro': { id: 'retro', name: 'Retro', price: 2000, icon: '🕹️', iconImg: 'mem-retro-01.webp', desc: 'Poder: Temps' },
+            'terror': { id: 'terror', name: 'Terror', price: 3000, icon: '👻', iconImg: 'mem-terror-01.webp', desc: 'Poder: Visió' }
+        };
+
+        // --- PHASE 3: DECK ASSETS ---
+        const DECK_ASSETS = {
+            'animals': {
+                imgs: ['mem-animals-01.webp', 'mem-animals-02.webp', 'mem-animals-03.webp', 'mem-animals-04.webp', 'mem-animals-05.webp', 'mem-animals-06.webp', 'mem-animals-07.webp', 'mem-animals-08.webp', 'mem-animals-09.webp', 'mem-animals-10.webp', 'mem-animals-11.webp', 'mem-animals-12.webp', 'mem-animals-13.webp', 'mem-animals-14.webp', 'mem-animals-15.webp'],
+                back: '#ff4757', // Original Red
+                emojis: ['🦘', '🐘', '🐿️', '🦒', '🐸', '🦁', '🐺', '🐞', '🦉', '🐼', '🦋', '🐧', '🦈', '🐯', '🦓']
+            },
+            'movies': {
+                imgs: ['mem-cinema-01.webp', 'mem-cinema-02.webp', 'mem-cinema-03.webp', 'mem-cinema-04.webp', 'mem-cinema-05.webp', 'mem-cinema-06.webp', 'mem-cinema-07.webp', 'mem-cinema-08.webp', 'mem-cinema-09.webp', 'mem-cinema-10.webp', 'mem-cinema-11.webp', 'mem-cinema-12.webp', 'mem-cinema-13.webp', 'mem-cinema-14.webp', 'mem-cinema-15.webp'],
+                back: '#2f3542', // Dark Grey
+                emojis: ['🎬','🎥','🎞️','🎟️','🍿','📽️','🎭','🎤','🎧','💡','🪑','📜','📣','🎦','⭐']
+            },
+            'univers': {
+                imgs: ['mem-univers-01.webp', 'mem-univers-02.webp', 'mem-univers-03.webp', 'mem-univers-04.webp', 'mem-univers-05.webp', 'mem-univers-06.webp', 'mem-univers-07.webp', 'mem-univers-08.webp', 'mem-univers-09.webp', 'mem-univers-10.webp', 'mem-univers-11.webp', 'mem-univers-12.webp', 'mem-univers-13.webp', 'mem-univers-14.webp', 'mem-univers-15.webp'],
+                back: '#1a1a2e', // Deep space blue
+                emojis: ['👨‍🚀', '🚀', '🛸', '⭐', '✨', '🌌', '🌙', '🔴', '☄️', '🛰️', '🪐', '💫', '📡', '💥', '🌍', '🌠']
+            },
+            'monuments': {
+                imgs: ['mem-monuments-01.webp', 'mem-monuments-02.webp', 'mem-monuments-03.webp', 'mem-monuments-04.webp', 'mem-monuments-05.webp', 'mem-monuments-06.webp', 'mem-monuments-07.webp', 'mem-monuments-08.webp', 'mem-monuments-09.webp', 'mem-monuments-10.webp', 'mem-monuments-11.webp', 'mem-monuments-12.webp', 'mem-monuments-13.webp', 'mem-monuments-14.webp', 'mem-monuments-15.webp'],
+                back: '#74b9ff', // Light Blue
+                emojis: ['🕰️', '🏟️', '🇧🇷', '🧱', '🗽', '⛰️', '🗿', '🌬️', '🎭', '🏜️', '⛪', '🕌', '🏛️', '🏢', '🗼']
+            },
+            'retro': {
+                imgs: ['mem-retro-01.webp', 'mem-retro-02.webp', 'mem-retro-03.webp', 'mem-retro-04.webp', 'mem-retro-05.webp', 'mem-retro-06.webp', 'mem-retro-07.webp', 'mem-retro-08.webp', 'mem-retro-09.webp', 'mem-retro-10.webp', 'mem-retro-11.webp', 'mem-retro-12.webp', 'mem-retro-13.webp', 'mem-retro-14.webp', 'mem-retro-15.webp'],
+                back: '#000000', // Black Neon
+                emojis: ['👾', '⚽', '🍄', '📼', '❤️', '💾', '⚔️', '🎮', '🕹️', '🎮', '🪙', '👻', '🧪', '🦔', '🧱']
+            },
+            'terror': {
+                imgs: ['mem-terror-01.webp', 'mem-terror-02.webp', 'mem-terror-03.webp', 'mem-terror-04.webp', 'mem-terror-05.webp', 'mem-terror-06.webp', 'mem-terror-07.webp', 'mem-terror-08.webp', 'mem-terror-09.webp', 'mem-terror-10.webp', 'mem-terror-11.webp', 'mem-terror-12.webp', 'mem-terror-13.webp', 'mem-terror-14.webp', 'mem-terror-15.webp'],
+                back: '#574b90', // Purple
+                emojis: ['🕷️', '🎩', '💀', '🎃', '🏚️', '👻', '🐈‍⬛', '🐺', '🖐️', '🧟', '🧙', '🤡', '🦇', '⚰️', '🧛']
+            }
+        };
+
+        // ACHIEVEMENTS CONFIGURATION
+        const ACHIEVEMENTS = {
+            'first_win': { id: 'first_win', icon: '🐣', name: 'El Primer Pas', desc: 'Guanyar la teva primera partida', reward: 50 },
+            'combo_master': { id: 'combo_master', icon: '🔥', name: 'On Fire', desc: 'Aconseguir un Combo x5 en una partida', reward: 100 },
+            'flash': { id: 'flash', icon: '⚡', name: 'Flash', desc: 'Guanyar Contrarellotge sobrant-te +20 segons', reward: 150 },
+            'immortal': { id: 'immortal', icon: '❤️', name: 'Immortal', desc: 'Guanyar Supervivència sense perdre cap vida', reward: 200 },
+            'elephant': { id: 'elephant', icon: '🧠', name: "Memòria d'Elefant", desc: 'Guanyar al nivell "Gran" (Hard)', reward: 250 },
+            'champion': { id: 'champion', icon: '⚽', name: 'Campió de Lliga', desc: 'Arribar a la 1a Divisió', reward: 500 },
+            'big_spender': { id: 'big_spender', icon: '🛍️', name: 'Big Spender', desc: 'Comprar la teva primera baralla a la Botiga', reward: 75 },
+            'millionaire': { id: 'millionaire', icon: '💎', name: 'Milionari', desc: 'Acumular 1.000 monedes al moneder', reward: 300 }
+        };
+
+
+        let gameState = {
+            active: false, paused: false,
+            type: 'quick', mode: 'solo', subMode: 'classic',
+            boardSize: 'medium', cards: [], flipped: [],
+            locked: false, matches: 0, totalPairs: 0,
+            score: 0, combo: 1, maxCombo: 1, lives: 0, livesLost: 0, seconds: 0, timer: null, timerStarted: false,
+            turn: 'p1', cpuScore: 0, // cpuScore s'usa com a punts del rival (CPU o Jugador 2)
+            aiMemory: [], rival: { name: 'CPU', avatar: '🤖' },
+            aiStats: { mem: 4, forget: 0.2, mistake: 0.1 },
+            specialMode: null, activeItems: {}, bombExploded: {}, hourglassUsed: {}
+        };
+        let hofState = { cat: 'adventure', sub: 'medium' };
+
+        const adventurePath = [
+            // BLOC 1: Introducció (1-5) - Taulers petits i mitjà, sense modificadors
+            { mode: 'time', val: 90, size: 'small', desc: 'Hola Colibrí!', items: {} },           // 1: Intro suau
+            { mode: 'survival', val: 10, size: 'small', desc: 'Primer Repte', items: {} },        // 2: Intro supervivència
+            { mode: 'time', val: 60, size: 'small', desc: 'Més Ràpid!', items: {} },              // 3: Una mica més de pressió
+            { mode: 'time', val: 90, size: 'medium', desc: 'Tauler Mitjà', items: {} },           // 4: Primer mitjà, temps generós
+            { mode: 'survival', val: 15, size: 'medium', desc: 'Resistència', items: {} },        // 5: Supervivència mitjà accessible
+
+            // BLOC 2: Primers reptes (6-10) - Introducció duels i tauler gran
+            { mode: 'vs', val: 0, size: 'small', desc: 'Duel de Pràctica', aiStats: { mem: 2, forget: 0.7, mistake: 0.5 }, rivalData: { name: 'CPU Fàcil', avatar: '👶' } }, // 6: Primer duel molt fàcil
+            { mode: 'survival', val: 6, size: 'small', desc: 'Precisió', items: {} },             // 7: Supervivència ajustada
+            { mode: 'time', val: 70, size: 'medium', desc: 'Accelera!', items: {} },              // 8: Temps més ajustat
+            { mode: 'time', val: 150, size: 'large', desc: 'El Gran Tauler', items: {} },         // 9: Primer gran, temps generós
+            { mode: 'survival', val: 18, size: 'large', desc: 'Marató', items: {} },              // 10: Supervivència gran accessible
+
+            // BLOC 3: Modificadors (11-15) - Bombes i llanterna
+            { mode: 'time', val: 45, size: 'small', desc: 'Sprint', items: {} },                  // 11: Sprint petit
+            { mode: 'vs', val: 0, size: 'medium', desc: 'Duel de Rivals', aiStats: { mem: 4, forget: 0.5, mistake: 0.3 }, rivalData: { name: 'CPU Normal', avatar: '👦' } }, // 12: Duel normal
+            { mode: 'time', val: 100, size: 'medium', desc: 'Atenció! Bomba', items: { specialSets: 1 } }, // 13: Primera bomba
+            { mode: 'time', val: 90, size: 'medium', desc: 'A les Fosques', special: 'flashlight', items: {} }, // 14: Primera llanterna
+            { mode: 'survival', val: 10, size: 'medium', desc: 'Camp Minat', items: { specialSets: 1 } }, // 15: Supervivència + bomba
+
+            // BLOC 4: Dificultat alta (16-20) - Combinacions difícils
+            { mode: 'vs', val: 0, size: 'large', desc: 'Duel de Titans', aiStats: { mem: 7, forget: 0.35, mistake: 0.2 }, rivalData: { name: 'CPU Avançada', avatar: '👨' } }, // 16: Duel difícil
+            { mode: 'time', val: 120, size: 'large', desc: 'Foscor Extrema', special: 'flashlight', items: {} }, // 17: Llanterna gran
+            { mode: 'survival', val: 12, size: 'large', desc: 'Supervivència Gran', items: { specialSets: 2 } }, // 18: Supervivència + bombes
+            { mode: 'survival', val: 4, size: 'small', desc: 'Mort Súbita', items: {} },          // 19: Poca vida (descans tauler petit)
+            { mode: 'time', val: 80, size: 'medium', desc: 'Caos Total', items: { specialSets: 3 } }, // 20: Moltes bombes
+
+            // BLOC 5: Expert (21-25) - Reptes extrems
+            { mode: 'vs', val: 0, size: 'large', desc: 'Duel de Mestres', aiStats: { mem: 10, forget: 0.25, mistake: 0.1 }, rivalData: { name: 'CPU Mestra', avatar: '🧙' } }, // 21: Duel molt difícil
+            { mode: 'time', val: 100, size: 'large', desc: 'Foscor i Bombes', special: 'flashlight', items: { specialSets: 2 } }, // 22: Combinació extrema
+            { mode: 'time', val: 35, size: 'small', desc: 'Hyper Sprint', items: {} },            // 23: Sprint extrem
+            { mode: 'survival', val: 2, size: 'small', desc: "Camí de l'Expert", items: {} },     // 24: Quasi zero errors
+            { mode: 'vs', val: 0, size: 'large', desc: 'EL DUEL FINAL', aiStats: { mem: 12, forget: 0.2, mistake: 0.12 }, rivalData: { name: 'CPU Llegendària', avatar: '👑' } } // 25: Duel final èpic
+        ];
+
+        // --- SOUND MANAGER FIX (ROBUST & iOS FRIENDLY) ---
+        class SoundManager {
+          constructor(){this.context=null;this.sfxEnabled=localStorage.getItem('mem_sfx_enabled')!=='false';this.sfxVol=0.25;this.bgmEnabled=false;this.bgmVol=0;try{const v=Number(localStorage.getItem('mem_sfx_vol'));if(Number.isFinite(v)&&localStorage.getItem('mem_sfx_vol')!==null)this.sfxVol=Math.max(0,Math.min(1,v));}catch{}}
+          startMusic(){} stopMusic(){} toggleBgmState(){return false} setBgmVolume(){}
+          setSfxVolume(v){this.sfxVol=Math.max(0,Math.min(1,Number(v)||0));localStorage.setItem('mem_sfx_vol',this.sfxVol)}
+          toggleSfxState(){this.sfxEnabled=!this.sfxEnabled;localStorage.setItem('mem_sfx_enabled',this.sfxEnabled);return this.sfxEnabled}
+          play(name){if(!this.sfxEnabled||!this.sfxVol||document.hidden)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!this.context)this.context=new AC();if(this.context.state==='suspended')this.context.resume().catch(()=>{});const osc=this.context.createOscillator(),gain=this.context.createGain(),now=this.context.currentTime;osc.type='sine';osc.frequency.setValueAtTime(name==='error'?170:name==='match'?720:440,now);osc.frequency.exponentialRampToValueAtTime(name==='error'?110:name==='match'?950:310,now+.09);gain.gain.setValueAtTime(this.sfxVol*.12,now);gain.gain.exponentialRampToValueAtTime(.001,now+.12);osc.connect(gain);gain.connect(this.context.destination);osc.start(now);osc.stop(now+.13)}catch{}}
+        }
+        const soundManager = new SoundManager();
+
+        // --- GLOBAL SOUND WRAPPERS ---
+        function toggleSfx() {
+            soundManager.toggleSfxState();
+        }
+        function updateSfxVolume(val) {
+            soundManager.setSfxVolume(val);
+        }
+        function toggleBgm() {
+            soundManager.toggleBgmState();
+        }
+        function updateBgmVolume(val) {
+            soundManager.setBgmVolume(val);
+        }
+
+        // --- DATA ---
+        const imageList = DECK_ASSETS.animals.imgs;
+        const avatars = ['🐶', '🐱', '🦊', '🦁', '🐸', '🦄', '🤖', '👽', '💀', '🤡'];
+
+        // --- FIX: ASSIGN UNIQUE EMOJIS TO EACH IMAGE FOR FALLBACK ---
+        const backupEmojis = ['🦘', '🐘', '🐿️', '🦒', '🐸', '🦁', '🐺', '🐞', '🦉', '🐼', '🦋', '🐧', '🦈', '🐯', '🦓'];
+        const iconMap = {};
+        imageList.forEach((img, i) => {
+            iconMap[img] = backupEmojis[i] || '❓';
+        });
+
+        // --- FUNCTIONS MUST BE DEFINED BEFORE WINDOW.ONLOAD ---
+        function handleImageError(img, emoji) {
+            img.style.display = 'none'; const div = document.createElement('div'); div.style.fontSize = '3rem'; div.style.display = 'flex'; div.style.justifyContent = 'center'; div.style.alignItems = 'center'; div.style.height = '100%'; div.style.width = '100%'; div.textContent = emoji; img.parentElement.appendChild(div);
+        };
+        window.handleImageError = handleImageError;
+
+        function shuffleArray(array, cols = 0) {
+            // 1. Fischer-Yates Shuffle robust
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+
+            // 2. Protecció contra "Parelles seguides" (Grid-aware): 
+            // Evitem que cartes idèntiques estiguin juntes horitzontalment o verticalment.
+            if (array.length > 4) {
+                for (let pass = 0; pass < 3; pass++) {
+                    for (let i = 0; i < array.length; i++) {
+                        const a = array[i];
+                        const adjacencies = [];
+                        if (i + 1 < array.length) adjacencies.push(i + 1); // Següent
+                        if (cols > 0 && i + cols < array.length) adjacencies.push(i + cols); // A sota
+
+                        for (const nextIdx of adjacencies) {
+                            const b = array[nextIdx];
+                            let isMatch = false;
+                            if (a && b && typeof a === 'object' && typeof b === 'object') {
+                                isMatch = (a.matchId !== undefined && a.matchId === b.matchId) ||
+                                    (a.img !== undefined && a.img === b.img);
+                            } else {
+                                isMatch = (a === b);
+                            }
+
+                            if (isMatch) {
+                                // Movem el segon element a una posició aleatòria distanciada
+                                let swapIdx = (nextIdx + Math.floor(array.length / 4) + Math.floor(Math.random() * (array.length / 2))) % array.length;
+                                [array[nextIdx], array[swapIdx]] = [array[swapIdx], array[nextIdx]];
+                            }
+                        }
+                    }
+                }
+            }
+            return array;
+        }
+
+
+        window.renderNewUserAvatars = renderNewUserAvatars;
+
+        function cleanName(v){return String(v??'Jugador').replace(/[<>&\u0000-\u001f]/g,'').trim().slice(0,32)||'Jugador'}
+        function cleanAvatar(v){return Array.isArray(avatars)&&avatars.includes(v)?v:'👤'}
+        function safeRead(key,fallback){try{const data=JSON.parse(localStorage.getItem(key));return data??fallback}catch{return fallback}}
+        function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+        function num(v,min,max,def){return Number.isFinite(Number(v))?Math.max(min,Math.min(max,Math.floor(Number(v)))):def}
+        function normalizeUser(u){u=u&&typeof u==='object'?u:{};const rank=/^div[1-5]$/.test(u.leagueRank)?u.leagueRank:'div5';let owned=Array.isArray(u.inventory?.decks)?u.inventory.decks.filter(d=>Object.hasOwn(DECKS,d)):[];owned=[...new Set(['animals',...owned])];return {name:cleanName(u.name),avatar:cleanAvatar(u.avatar),advLevel:num(u.advLevel,1,26,1),leagueRank:rank,matchesPlayed:num(u.matchesPlayed,0,5,0),leaguePoints:num(u.leaguePoints,0,15,0),coins:num(u.coins,0,100000000,5000),inventory:{decks:owned,activeDeck:owned.includes(u.inventory?.activeDeck)?u.inventory.activeDeck:'animals'},unlockedAchievements:Array.isArray(u.unlockedAchievements)?u.unlockedAchievements.filter(x=>Object.hasOwn(ACHIEVEMENTS,x)):[],leagueRivalsData:Array.isArray(u.leagueRivalsData)&&u.leagueRivalsData.length===leagueData[rank].rivals.length?leagueData[rank].rivals.map((r,i)=>({name:r.n,avatar:r.a,rank:r.rank,p:num(u.leagueRivalsData[i]?.p,0,15,0)})):null}}
+        function rankRead(key){const v=safeRead(key,[]);return Array.isArray(v)?v.filter(x=>x&&Number.isFinite(Number(x.pts))).map(x=>({name:cleanName(x.name),avatar:cleanAvatar(x.avatar),pts:num(x.pts,0,100000000,0),date:String(x.date||'').slice(0,40)})):[]}
+        let memoryToken=null;
+        function memTelemetry(name,...args){try{return parent!==window&&parent.location.origin===location.origin?parent.RemenaTelemetry?.[name]?.(...args):null}catch{return null}}
+        function memEnd(done){if(memoryToken){memTelemetry(done?'finish':'abandon',memoryToken);memoryToken=null}}
+        window.addEventListener('pagehide',()=>{memEnd(false);clearAllTimeouts();clearInterval(gameState.timer)});
+        function loadUsers(){const stored=safeRead('mem_users_v5',[]);savedUsers=(Array.isArray(stored)?stored:[]).slice(0,40).map(normalizeUser);if(!savedUsers.length)savedUsers=[normalizeUser({name:'Jugador 1',avatar:'🐶'})];const idx=num(localStorage.getItem('mem_last_idx'),0,savedUsers.length-1,0);currentUser=savedUsers[idx];if(!currentUser.leagueRivalsData)initLeagueSeason();saveUsers();updateProfileUI();}
+        function initLeagueSeason() {
+            const rKey = currentUser.leagueRank || 'div5';
+            const tier = leagueData[rKey];
+            currentUser.matchesPlayed = 0;
+            currentUser.leaguePoints = 0;
+            currentUser.leagueRivalsData = tier.rivals.map(r => ({ name: r.n, avatar: r.a, p: 0, rank: r.rank }));
+            saveUsers();
+        }
+
+        function saveUsers() { localStorage.setItem('mem_users_v5', JSON.stringify(savedUsers)); }
+
+        function updateProfileUI() {
+            const avatarEl = document.getElementById('display-avatar');
+            if (!avatarEl) return;
+
+            // Reset content to avatar + label container 
+            const rankClass = getUserRank(currentUser);
+            avatarEl.innerHTML = `${esc(currentUser.avatar)}<div id="avatar-rank-label" class="rank-label-mini"></div>`;
+            avatarEl.className = 'pill-avatar ' + rankClass;
+
+            // Set mini label (level)
+            const lvl = currentUser.advLevel || 1;
+            const rankLabelEl = document.getElementById('avatar-rank-label');
+            if (rankLabelEl) rankLabelEl.innerText = lvl;
+
+            // Set Name
+            const nameEl = document.getElementById('display-name');
+            if (nameEl) nameEl.innerText = currentUser.name;
+
+            // Set Rank Text in Header
+            const rankTextEl = document.getElementById('display-rank-text');
+            if (rankTextEl) {
+                rankTextEl.innerText = getRankName(rankClass);
+                // No need to change class if it's just text color, but we could add style if preferred
+                const badgeClass = getRankBadgeClass(rankClass);
+                // Mapping badge class to color or just hardcode for simplified header
+                let colors = { 'badge-platinum': '#e5e4e2', 'badge-gold': '#ffbc00', 'badge-silver': '#bdc3c7', 'badge-bronze': '#cd7f32' };
+                rankTextEl.style.color = colors[badgeClass] || '#fff';
+            }
+
+            // Update Adventure Bar (if visible)
+            const advDesc = document.getElementById('btn-adv-desc');
+            if (advDesc) advDesc.innerText = `Continuar: Nivell ${Math.min(lvl,25)}/25`;
+
+            const advBar = document.getElementById('adv-bar');
+            if (advBar) {
+                const pctAdv = Math.max(0, ((lvl - 1) / 25) * 100);
+                advBar.style.width = `${pctAdv}%`;
+            }
+
+            const rKey = currentUser.leagueRank || 'div5';
+            const tier = leagueData[rKey];
+
+            const leagueIcon = document.getElementById('league-btn-icon');
+            if (leagueIcon) leagueIcon.innerText = tier.icon;
+
+            const leagueText = document.getElementById('btn-league-text');
+            if (leagueText) leagueText.innerText = tier.name;
+
+            const leagueOrder = ['div5', 'div4', 'div3', 'div2', 'div1'];
+            const currentLeagueIdx = leagueOrder.indexOf(rKey);
+
+            leagueOrder.forEach((r, idx) => {
+                const el = document.getElementById(`seg-${r}`);
+                if (el) {
+                    el.className = 'league-dot';
+                    // Active current and all inferior leagues
+                    if (idx <= currentLeagueIdx) {
+                        el.classList.add('active');
+                    }
+                }
+            });
+
+            // Update Coins UI
+            const coinsEl = document.getElementById('display-coins');
+            if (coinsEl) coinsEl.innerText = currentUser.coins;
+        }
+
+        // --- SHOP FUNCTIONS ---
+
+        function renderShop() {
+            const container = document.getElementById('shop-container');
+            const coinsDisplay = document.getElementById('shop-coins-display');
+            coinsDisplay.innerText = currentUser.coins;
+
+            container.innerHTML = '';
+
+            Object.values(DECKS).forEach(deck => {
+                const isOwned = currentUser.inventory.decks.includes(deck.id);
+                const isEquipped = currentUser.inventory.activeDeck === deck.id;
+                let statusClass = isOwned ? 'owned' : 'locked';
+                if (isEquipped) statusClass += ' equipped';
+
+                let btnHtml = '';
+                if (isEquipped) {
+                    btnHtml = `<button class="item-action btn-equipped" onclick="event.stopPropagation()">EQUIPADA</button>`;
+                } else if (isOwned) {
+                    btnHtml = `<button class="item-action btn-equip" onclick="event.stopPropagation(); equipDeck('${deck.id}')">EQUIPAR</button>`;
+                } else {
+                    btnHtml = `<button class="item-action btn-buy" onclick="event.stopPropagation(); buyDeck('${deck.id}')">${deck.price} 💰</button>`;
+                }
+
+                const el = document.createElement('div');
+                el.className = `shop-item ${statusClass}`;
+                el.onclick = () => openDeckDetails(deck.id);
+                el.style.cursor = 'pointer';
+                const iconHtml = deck.iconImg ? `<img src="${cardArt(deck.iconImg)}" alt="${deck.name}" onerror="this.onerror=null; this.style.display='none'; this.parentElement.innerHTML='${deck.icon}';">` : deck.icon;
+                el.innerHTML = `
+                <div class="item-icon">${iconHtml}</div>
+                <div class="item-name">${deck.name}</div>
+                <div class="item-desc">${deck.desc}</div>
+                ${btnHtml}
+            `;
+                container.appendChild(el);
+            });
+        }
+
+        function openDeckDetails(deckId) {
+            soundManager.play('ui');
+            const deck = DECKS[deckId];
+            const assets = (typeof DECK_ASSETS !== 'undefined' && DECK_ASSETS[deckId]) ? DECK_ASSETS[deckId] : null;
+
+            const isOwned = currentUser.inventory.decks.includes(deckId);
+            const isEquipped = currentUser.inventory.activeDeck === deckId;
+
+            let actionBtn = "";
+            if (isEquipped) actionBtn = `<button class="btn-game" style="background:#ccc; cursor:default">JA ESTÀ EQUIPADA</button>`;
+            else if (isOwned) actionBtn = `<button class="btn-game btn-action" onclick="equipDeck('${deckId}'); document.getElementById('deck-details-modal').style.display='none'">EQUIPAR ARA</button>`;
+            else {
+                if (currentUser.coins >= deck.price) actionBtn = `<button class="btn-game" style="background:var(--warning)" onclick="buyDeck('${deckId}'); document.getElementById('deck-details-modal').style.display='none'">COMPRAR PER ${deck.price} 💰</button>`;
+                else actionBtn = `<button class="btn-game" style="background:#ccc; cursor:not-allowed">ET FALTEN ${(deck.price - currentUser.coins)} 💰</button>`;
+            }
+
+            let previewHtml = "";
+            if (assets && assets.imgs && assets.emojis) {
+                // Show 3 Cards
+                const samples = [0, 1, 2];
+                const cardsHtml = samples.map(i => {
+                    const img = assets.imgs[i] || "";
+                    const emoji = assets.emojis[i] || "❓";
+                    // Simulate a mini card
+                    // We use the same handleImageError logic but inline for simplicity or just force emoji if we know images fail?
+                    // Better to try the image path to be consistent with game
+                    const src = cardArt(img);
+                    return `
+                        <div class="card" style="width:70px; height:70px; margin:0; pointer-events:none; box-shadow:0 3px 6px rgba(0,0,0,0.2);">
+                            <div class="card-inner" style="transform: rotateY(180deg);"> <!-- Always show front -->
+                                <div class="card-face card-front" style="display:flex; align-items:center; justify-content:center; background:white;">
+                                    <img src="${src}" onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='block';" style="width:100%; height:100%; object-fit:cover;">
+                                    <div class="emoji" style="display:none; font-size:2.5rem; line-height:1;">${emoji}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                previewHtml = `
+                    <div style="margin:20px 0;">
+                        <p style="color:#666; font-size:0.9rem; margin-bottom:10px;">Exemples de cartes:</p>
+                        <div style="display:flex; justify-content:center; gap:15px;">
+                            ${cardsHtml}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Enhanced Description text based on deck ID if needed, or use deck.desc
+            // We can add a more verbose explanation here if we want constants for it.
+            let explanation = "";
+            switch (deckId) {
+                case 'animals': explanation = "La baralla clàssica de Memory Colibrí. Ideal per començar."; break;
+                case 'movies': explanation = "Activa el poder de <b style='color:#2ecc71'>CURACIÓ</b>. Recuperes 1 Vida cada 4 encerts consecutius."; break;
+                case 'univers': explanation = "Activa el poder de <b style='color:#e67e22'>VITALITAT</b>. Comences amb +1 Vida extra en mode Supervivència."; break;
+                case 'monuments': explanation = "Activa l' <b style='color:#3498db'>ESCUT</b>. El primer error que facis serà ignorat i no perdràs vides."; break;
+                case 'retro': explanation = "Activa el poder del <b style='color:#9b59b6'>TEMPS</b>. Tens un +15% de temps extra en Contrarellotge."; break;
+                case 'terror': explanation = "Activa el poder de <b style='color:#574b90'>VISIÓ</b>. Veus totes les cartes durant 1 segon en començar."; break;
+            }
+
+            const content = document.getElementById('dd-content');
+            content.innerHTML = `
+                <div style="font-size:4rem; margin-bottom:5px;">${deck.icon}</div>
+                <h2 style="color:var(--secondary); margin:0; font-size:1.8rem;">${deck.name}</h2>
+                <div style="background:#f1f2f6; padding:10px; border-radius:10px; margin:15px 0;">
+                    <p style="color:#333; font-size:1rem; margin:0;">${explanation}</p>
+                </div>
+                ${previewHtml}
+                <div style="margin-top:20px;">
+                    ${actionBtn}
+                </div>
+            `;
+            document.getElementById('deck-details-modal').style.display = 'flex';
+        }
+
+        function buyDeck(deckId) {
+            const deck = DECKS[deckId];
+            if (!deck || currentUser.inventory.decks.includes(deckId)) return;
+
+            if (currentUser.coins >= deck.price) {
+                // Success
+                currentUser.coins -= deck.price;
+                currentUser.inventory.decks.push(deckId);
+                // Auto-equip on buy? Maybe not, keep it manual.
+                saveUsers();
+                soundManager.play('match'); // Cha-ching!
+                checkAchievements({ type: 'shop_buy' }); // Big Spender achievement
+                renderShop();
+                renderShopTab(); // Actualitzar també el tab de la botiga
+                updateProfileUI(); // Update coin header
+            } else {
+                // Fail
+                soundManager.play('error');
+                const coinsDisplay = document.getElementById('shop-coins-display');
+                coinsDisplay.style.color = 'red';
+                coinsDisplay.style.transform = 'scale(1.2)';
+                setTimeout(() => {
+                    coinsDisplay.style.color = 'inherit';
+                    coinsDisplay.style.transform = 'scale(1)';
+                }, 500);
+            }
+        }
+
+        function equipDeck(deckId) {
+            if (!currentUser.inventory.decks.includes(deckId)) return;
+            currentUser.inventory.activeDeck = deckId;
+            saveUsers();
+            soundManager.play('ui');
+            renderShop();
+            renderShopTab(); // Actualitzar també el tab de la botiga
+            // Optional: visual confetti or sound
+        }
+
+        function addCoins(amount) {
+            currentUser.coins += amount;
+            saveUsers();
+            updateProfileUI();
+            soundManager.play('match'); // Coin sound
+            // Check millionaire achievement
+            checkAchievements({ type: 'coins_update' });
+        }
+
+        // --- ACHIEVEMENTS SYSTEM ---
+        function unlockAchievement(id) {
+            if (!currentUser.unlockedAchievements) currentUser.unlockedAchievements = [];
+            if (currentUser.unlockedAchievements.includes(id)) return false;
+
+            currentUser.unlockedAchievements.push(id);
+            const ach = ACHIEVEMENTS[id];
+            if (ach) {
+                // Give reward (without triggering checkAchievements again to avoid loop)
+                currentUser.coins += ach.reward;
+                saveUsers();
+                updateProfileUI();
+                soundManager.play('win');
+                showAchievementPopup(ach);
+            }
+            saveUsers();
+            return true;
+        }
+
+        function showAchievementPopup(ach) {
+            const toast = document.createElement('div');
+            toast.className = 'achievement-toast';
+            toast.innerHTML = `<span>${ach.icon}</span> ${ach.name} desbloquedat! +${ach.reward}💰`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function checkAchievements(context) {
+            if (!currentUser) return;
+            if (!currentUser.unlockedAchievements) currentUser.unlockedAchievements = [];
+
+            switch (context.type) {
+                case 'game_win':
+                    unlockAchievement('first_win');
+                    break;
+                case 'combo':
+                    if (context.combo >= 5) unlockAchievement('combo_master');
+                    break;
+                case 'timer_win':
+                    if (context.remainingTime > 20) unlockAchievement('flash');
+                    break;
+                case 'survival_win':
+                    if (context.livesLost === 0) unlockAchievement('immortal');
+                    break;
+                case 'hard_win':
+                    unlockAchievement('elephant');
+                    break;
+                case 'league_promote':
+                    if (context.newRank === 'div1') unlockAchievement('champion');
+                    break;
+                case 'shop_buy':
+                    unlockAchievement('big_spender');
+                    break;
+                case 'coins_update':
+                    if (currentUser.coins >= 1000) unlockAchievement('millionaire');
+                    break;
+            }
+        }
+
+        function renderAchievementsTab() {
+            const container = document.getElementById('ranking-list-tab');
+            if (!container) return;
+
+            const unlocked = currentUser.unlockedAchievements || [];
+
+            container.innerHTML = Object.values(ACHIEVEMENTS).map(ach => {
+                const isUnlocked = unlocked.includes(ach.id);
+                return `
+                    <div class="achievement-item ${isUnlocked ? 'achievement-unlocked' : 'achievement-locked'}">
+                        <div class="achievement-icon">${isUnlocked ? ach.icon : '🔒'}</div>
+                        <div class="achievement-info">
+                            <div class="achievement-name">${ach.name}</div>
+                            <div class="achievement-desc">${ach.desc}</div>
+                            ${!isUnlocked ? `<div class="achievement-reward">🏆 Recompensa: ${ach.reward} 💰</div>` : ''}
+                        </div>
+                        ${isUnlocked ? '<div class="achievement-check">✓</div>' : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- WINDOW ONLOAD ---
+        window.onload = () => {
+            loadUsers();
+            preloadImages();
+            renderNewUserAvatars();
+
+            document.addEventListener('mousemove', e => { if (gameState.specialMode === 'flashlight') { const rect = document.getElementById('flashlight-overlay').getBoundingClientRect(); document.getElementById('flashlight-overlay').style.setProperty('--x', (e.clientX - rect.left) + 'px'); document.getElementById('flashlight-overlay').style.setProperty('--y', (e.clientY - rect.top) + 'px'); } });
+            document.addEventListener('touchmove', e => { if (gameState.specialMode === 'flashlight') { const rect = document.getElementById('flashlight-overlay').getBoundingClientRect(); document.getElementById('flashlight-overlay').style.setProperty('--x', (e.touches[0].clientX - rect.left) + 'px'); document.getElementById('flashlight-overlay').style.setProperty('--y', (e.touches[0].clientY - rect.top) + 'px'); } });
+
+            // GLOBAL INTERACTION UNLOCK
+
+            soundManager.startMusic();
+        };
+
+        const leagueData = {
+            'div5': {
+                name: '5a Divisió', icon: '🪵', size: 'small', mem: 3, forget: 0.6, mistake: 0.3,
+                rivals: [
+                    { n: 'Rata', a: '🐀', rank: 'rank-bronze' },
+                    { n: 'Serp', a: '🐍', rank: 'rank-bronze' },
+                    { n: 'Aranya', a: '🕷️', rank: 'rank-bronze' },
+                    { n: 'Mosquit', a: '🦟', rank: 'rank-bronze' },
+                    { n: 'Porc', a: '🐗', rank: 'rank-bronze' } // Dropped from Div 4
+                ]
+            },
+            'div4': {
+                name: '4a Divisió', icon: '🥉', size: 'medium', mem: 5, forget: 0.4, mistake: 0.2,
+                rivals: [
+                    { n: 'Fantasma', a: '👻', rank: 'rank-silver' }, // Dropped from Div 3
+                    { n: 'Mòmia', a: '🧟', rank: 'rank-silver' }, // Dropped from Div 3
+                    { n: 'Àliga', a: '🦅', rank: 'rank-bronze' },
+                    { n: 'Escorpí', a: '🦂', rank: 'rank-bronze' },
+                    { n: 'Ratpenat', a: '🦇', rank: 'rank-bronze' } // Promoted from Div 5
+                ]
+            },
+            'div3': {
+                name: '3a Divisió', icon: '🥈', size: 'medium', mem: 8, forget: 0.3, mistake: 0.15,
+                rivals: [
+                    { n: 'Kraken', a: '🐙', rank: 'rank-gold' }, // Dropped from Div 2
+                    { n: 'Ogre', a: '👹', rank: 'rank-silver' },
+                    { n: 'Tengu', a: '👺', rank: 'rank-silver' },
+                    { n: 'Llop', a: '🐺', rank: 'rank-bronze' }, // Rising from Div 4
+                    { n: 'Tauró', a: '🦈', rank: 'rank-bronze' } // Rising from Div 4
+                ]
+            },
+            'div2': {
+                name: '2a Divisió', icon: '🥇', size: 'large', mem: 11, forget: 0.2, mistake: 0.1,
+                rivals: [
+                    { n: 'Poseidó', a: '🌊', rank: 'rank-platinum' }, // Relegated from Div 1
+                    { n: 'Cronos', a: '⏳', rank: 'rank-platinum' }, // Relegated from Div 1
+                    { n: 'Rex', a: '🦖', rank: 'rank-gold' },
+                    { n: 'Drac', a: '🐲', rank: 'rank-gold' },
+                    { n: 'Alien', a: '👾', rank: 'rank-silver' } // Rising Star from Div 3
+                ]
+            },
+            'div1': {
+                name: '1a Divisió', icon: '🏆', size: 'large', mem: 14, forget: 0.1, mistake: 0.08,
+                rivals: [
+                    { n: 'Zeus', a: '⚡', rank: 'rank-platinum' },
+                    { n: 'Atenea', a: '🛡️', rank: 'rank-platinum' },
+                    { n: 'Hades', a: '🔥', rank: 'rank-platinum' },
+                    { n: 'Godzilla', a: '🦕', rank: 'rank-gold' }, // Promoted from Div 2
+                    { n: 'Kong', a: '🦍', rank: 'rank-gold' } // Promoted from Div 2
+                ]
+            }
+        };
+
+        function cardArt(path){return window.MEMORY_CARD_ART?.[path]||path} function preloadImages() { imageList.forEach(src => { const img = new Image(); img.src = cardArt(src); imageCache.push(img); }); }
+
+        // Old duplicate functions removed - using the ones defined earlier in the file
+
+        function toggleMusicFromHud() {
+            const enabled = soundManager.toggleSfxState();
+            updateSettingsUI();
+            soundManager.play('ui');
+        }
+
+        function updateSettingsUI(){const hud=document.getElementById('hud-music-toggle');if(hud){hud.textContent=soundManager.sfxEnabled?'🔊':'🔇';hud.setAttribute('aria-pressed',String(soundManager.sfxEnabled));}}
+        // --- BUTTONS LOGIC ---
+        function openGameSetup(type) {
+            soundManager.play('ui');
+            pendingSetupType = type;
+            document.getElementById('bottom-nav').style.display = 'none';
+
+            if (type === 'local') {
+                // Show tournament selector for 1vs1 local
+                document.getElementById('tournament-selector-modal').style.display = 'flex';
+            } else {
+                // Show size selector for quick play
+                const titleEl = document.getElementById('setup-title');
+                titleEl.innerText = "PARTIDA RÀPIDA";
+                titleEl.style.color = "var(--warning)";
+                document.getElementById('setup-modal').style.display = 'flex';
+            }
+        }
+
+        function closeSetupModal() { soundManager.play('ui'); document.getElementById('setup-modal').style.display = 'none'; document.getElementById('bottom-nav').style.display = 'flex'; }
+
+        function selectGameSize(size) {
+            closeSetupModal();
+            if (pendingSetupType === 'local') openP2Setup(size);
+            else openQuickRules(size);
+        }
+
+        function openP2Setup(size) {
+            pendingGameConfig = {
+                type: 'local',
+                mode: 'local',
+                subMode: 'classic',
+                size: size,
+                title: "1 vs 1 Local",
+                desc: "Desafia a un amic!",
+                extraText: "Rival",
+                extraVal: "👤 Jugador 2"
+            };
+            renderP2AvatarList();
+            renderP2SavedUsers();
+            document.getElementById('p2-setup-modal').style.display = 'flex';
+        }
+
+        function renderP2AvatarList() {
+            const container = document.getElementById('p2-avatar-list');
+            if (container) {
+                container.innerHTML = avatars.map(av => `<div class="avatar-option ${av === p2TempAvatarSelection ? 'selected' : ''}" onclick="p2TempAvatarSelection='${av}'; renderP2AvatarList()">${av}</div>`).join('');
+            }
+        }
+
+        function renderP2SavedUsers() {
+            const cont = document.getElementById('p2-saved-users');
+            cont.innerHTML = '';
+
+            // Filter out current user (P1) from selection
+            const availableUsers = savedUsers.filter(u => u.name !== currentUser.name);
+
+            if (availableUsers.length === 0) {
+                cont.innerHTML = `
+                    <div style="text-align:center; padding:30px; color:#666;">
+                        <div style="font-size:2.5rem; margin-bottom:10px;">👤</div>
+                        <p style="margin-bottom:5px;">No hi ha altres usuaris.</p>
+                        <p style="font-size:0.85rem;">Crea'n un nou des de "Gestionar Usuaris"</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Auto-select first available user if none selected or current selection is P1
+            if (!tempPlayer2 || tempPlayer2.name === currentUser.name) {
+                tempPlayer2 = availableUsers[0];
+            }
+
+            availableUsers.forEach((u, i) => {
+                const div = document.createElement('div');
+                div.className = `p2-user-card ${u.name === tempPlayer2.name ? 'selected' : ''}`;
+                div.onclick = () => selectP2User(savedUsers.indexOf(u));
+
+                const rankInfo = getUserRankInfo(u);
+
+                div.innerHTML = `
+                    <div class="p2-user-avatar">${esc(u.avatar)}</div>
+                    <div class="p2-user-name">${esc(u.name)}</div>
+                    <div class="p2-user-rank" style="background:${rankInfo.bg}; color:white;">${rankInfo.name}</div>
+                `;
+                cont.appendChild(div);
+            });
+        }
+
+        function getUserRankInfo(user) {
+            const advLevel = user.advLevel || 1;
+            const leagueDiv = user.leagueRank || 'div5';
+            const divNum = parseInt(leagueDiv.replace('div', ''));
+
+            if (advLevel >= 20 && divNum <= 2) return { name: 'PLATÍ', bg: 'linear-gradient(135deg, #00d2ff, #3a7bd5)' };
+            if (advLevel >= 12 && divNum <= 3) return { name: 'OR', bg: 'linear-gradient(135deg, #f1c40f, #f39c12)' };
+            if (advLevel >= 6 && divNum <= 4) return { name: 'PLATA', bg: 'linear-gradient(135deg, #bdc3c7, #95a5a6)' };
+            return { name: 'BRONZE', bg: 'linear-gradient(135deg, #cd7f32, #a05a2c)' };
+        }
+
+        function selectP2User(i) {
+            tempPlayer2 = savedUsers[i];
+            renderP2SavedUsers();
+        }
+
+        function confirmP2Setup() {
+            soundManager.play('ui');
+
+            // Check if a valid P2 is selected
+            if (!tempPlayer2 || tempPlayer2.name === currentUser.name) {
+                // No valid P2 selected, show message
+                alert('Si us plau, selecciona un jugador o crea\'n un de nou des de "Gestionar Usuaris"');
+                return;
+            }
+
+            document.getElementById('p2-setup-modal').style.display = 'none';
+
+            // If tournament is active, start tournament round
+            if (tournamentState.active) {
+                startTournamentRound();
+            } else {
+                initGame(pendingGameConfig);
+            }
+        }
+
+        // Variable to track if we came from P2 setup
+        let returnToP2Setup = false;
+
+        function openUserModalFromP2Setup() {
+            soundManager.play('ui');
+            returnToP2Setup = true;
+            document.getElementById('p2-setup-modal').style.display = 'none';
+            openUserModal();
+        }
+
+        // --- TOURNAMENT SYSTEM FUNCTIONS ---
+        function selectTournamentMode(mode) {
+            soundManager.play('ui');
+            document.getElementById('tournament-selector-modal').style.display = 'none';
+
+            // Initialize tournament state
+            tournamentState = {
+                active: true,
+                mode: mode,
+                winsP1: 0,
+                winsP2: 0,
+                currentRound: 1
+            };
+
+            // Open P2 setup (no size needed, it comes from tournament config)
+            renderP2AvatarList();
+            renderP2SavedUsers();
+            document.getElementById('p2-setup-modal').style.display = 'flex';
+        }
+
+        function startTournamentRound() {
+            const roundConfig = TOURNAMENT_CONFIGS[tournamentState.mode][tournamentState.currentRound - 1];
+
+            // Build game config from tournament round
+            const cfg = {
+                type: 'local',
+                mode: 'local',
+                subMode: 'classic',
+                size: roundConfig.size,
+                title: `Ronda ${tournamentState.currentRound}: ${roundConfig.name}`,
+                desc: roundConfig.desc,
+                extraText: null,
+                extraVal: null,
+                // Apply modifiers
+                special: roundConfig.modifiers.flashlight ? 'flashlight' : null,
+                items: {}
+            };
+
+            // Handle crazy cup modifiers
+            if (roundConfig.modifiers.bombs) {
+                cfg.items.tournamentBombs = roundConfig.modifiers.bombs;
+            }
+            if (roundConfig.modifiers.shuffle) {
+                cfg.items.tournamentShuffle = true;
+            }
+            if (roundConfig.modifiers.peekAtStart) {
+                cfg.items.peekAtStart = true;
+            }
+
+            pendingGameConfig = cfg;
+            initGame(cfg);
+        }
+
+        function startNextTournamentRound() {
+            soundManager.play('ui');
+            document.getElementById('round-intermission-modal').style.display = 'none';
+            startTournamentRound();
+        }
+
+        function endTournamentRound(winnerIsP1) {
+            if (winnerIsP1) {
+                tournamentState.winsP1++;
+            } else {
+                tournamentState.winsP2++;
+            }
+
+            const p1Wins = tournamentState.winsP1;
+            const p2Wins = tournamentState.winsP2;
+
+            // Check if tournament is over (someone has 3 wins)
+            if (p1Wins >= 3 || p2Wins >= 3) {
+                showTournamentChampion(p1Wins >= 3);
+            } else {
+                // Show intermission and prepare next round
+                tournamentState.currentRound++;
+                showRoundIntermission(winnerIsP1);
+            }
+        }
+
+        function showRoundIntermission(winnerWasP1) {
+            const winnerName = winnerWasP1 ? currentUser.name : gameState.rival.name;
+            const prevRound = tournamentState.currentRound - 1;
+            const nextRoundConfig = TOURNAMENT_CONFIGS[tournamentState.mode][tournamentState.currentRound - 1];
+
+            document.getElementById('intermission-round-num').innerText = prevRound;
+            document.getElementById('intermission-winner-text').innerHTML = `Guanyador: ${esc(winnerName)} 🎉`;
+            document.getElementById('intermission-p1-wins').innerText = tournamentState.winsP1;
+            document.getElementById('intermission-p2-wins').innerText = tournamentState.winsP2;
+
+            document.getElementById('next-round-name').innerText = `RONDA ${tournamentState.currentRound}: ${nextRoundConfig.name}`;
+            document.getElementById('next-round-desc').innerText = nextRoundConfig.desc;
+
+            document.getElementById('round-intermission-modal').style.display = 'flex';
+        }
+
+        function showTournamentChampion(p1Won) {
+            const winner = p1Won ? currentUser : gameState.rival;
+            const cupName = tournamentState.mode === 'classic' ? 'COPA CLÀSSICA' : 'COPA BOJA';
+            const badgeClass = tournamentState.mode === 'classic' ? 'badge-classic' : 'badge-crazy';
+
+            document.getElementById('champion-cup-badge').innerText = cupName;
+            document.getElementById('champion-cup-badge').className = 'tournament-type-badge ' + badgeClass;
+            document.getElementById('champion-avatar').innerText = winner.avatar;
+            document.getElementById('champion-name').innerText = winner.name;
+            document.getElementById('champion-result').innerText = `Resultat: ${tournamentState.winsP1} - ${tournamentState.winsP2}`;
+
+            document.getElementById('tournament-champion-modal').style.display = 'flex';
+            startConfetti();
+            startFireworks();
+            soundManager.play('win');
+        }
+
+        function closeTournamentChampion() {
+            soundManager.play('ui');
+            document.getElementById('tournament-champion-modal').style.display = 'none';
+            stopConfetti();
+            resetTournament();
+            resetToMenu();
+        }
+
+        function resetTournament() {
+            tournamentState = {
+                active: false,
+                mode: null,
+                winsP1: 0,
+                winsP2: 0,
+                currentRound: 1
+            };
+        }
+
+        function openAdventureRoadmap() {
+            soundManager.play('ui');
+            document.getElementById('bottom-nav').style.display = 'none';
+            const grid = document.getElementById('adventure-grid'); grid.innerHTML = '';
+            const curr = currentUser.advLevel || 1;
+            for (let i = 1; i <= 25; i++) {
+                const div = document.createElement('div'); div.innerText = i; div.className = 'level-node';
+                if (i < curr) div.classList.add('completed'); else if (i === curr) div.classList.add('current');
+                else div.classList.add('locked');
+                if (i === 25) div.classList.add('final');
+                div.onclick = () => consultLevel(i);
+                grid.appendChild(div);
+            }
+            document.getElementById('adventure-roadmap-modal').style.display = 'flex';
+            // Show the continue button if there are more levels to play
+            const continueBtn = document.getElementById('adventure-continue-btn');
+            if (curr <= adventurePath.length) {
+                continueBtn.style.display = 'block';
+                continueBtn.innerText = `▶ CONTINUAR NIVELL ${curr}`;
+            } else {
+                continueBtn.style.display = 'none';
+            }
+        }
+
+        function consultLevel(n) {
+            soundManager.play('ui');
+            const data = adventurePath[n - 1];
+            const curr = currentUser.advLevel || 1;
+            const isLocked = n > curr;
+
+            let extraTxt = "";
+            if (data.mode === 'time') extraTxt = `${data.val} Seg`;
+            if (data.mode === 'survival') extraTxt = `${data.val} Vides`;
+
+            // Determinar mode correcte: 'vs' per duels d'aventura, 'solo' per la resta
+            const gameMode = data.mode === 'vs' ? 'vs' : 'solo';
+            const subMode = data.mode === 'vs' ? 'classic' : data.mode;
+
+            showBriefing({
+                type: 'adventure',
+                mode: gameMode,
+                subMode: subMode,
+                size: data.size,
+                title: `Nivell ${n}`,
+                desc: data.desc,
+                extraText: extraTxt,
+                extraVal: data.val,
+                special: data.special,
+                items: data.items,
+                levelNum: n,
+                locked: isLocked,
+                aiStats: data.aiStats,
+                rivalData: data.rivalData
+            });
+        }
+
+        function continueFromRoadmap() { soundManager.play('ui'); document.getElementById('adventure-roadmap-modal').style.display = 'none'; document.getElementById('bottom-nav').style.display = 'flex'; prepAdventure(); }
+        function nextAdventureLevel() { document.getElementById('modal-overlay').style.display = 'none'; prepAdventure(); }
+        function prepAdventure() {
+            soundManager.play('ui');
+            const lvl = currentUser.advLevel || 1;
+            if (lvl > adventurePath.length) { alert("Has completat tota l'aventura!"); return; }
+            const data = adventurePath[lvl - 1];
+            let extraTxt = ""; if (data.mode === 'time') extraTxt = `${data.val} Seg`; if (data.mode === 'survival') extraTxt = `${data.val} Vides`;
+            // Determinar mode correcte: 'vs' per duels d'aventura, 'solo' per la resta
+            const gameMode = data.mode === 'vs' ? 'vs' : 'solo';
+            const subMode = data.mode === 'vs' ? 'classic' : data.mode;
+            showBriefing({ type: 'adventure', mode: gameMode, subMode: subMode, size: data.size, title: `Nivell ${lvl}`, desc: data.desc, extraText: extraTxt, extraVal: data.val, special: data.special, items: data.items, levelNum: lvl, aiStats: data.aiStats, rivalData: data.rivalData });
+        }
+        function openLeagueTable() { soundManager.play('ui'); cameFromGame = false; document.getElementById('bottom-nav').style.display = 'none'; const myRank = currentUser.leagueRank || 'div5'; viewLeagueTab(myRank); document.getElementById('league-table-modal').style.display = 'flex'; }
+        function closeLeagueModal() { soundManager.play('ui'); document.getElementById('league-table-modal').style.display = 'none'; document.getElementById('bottom-nav').style.display = 'flex'; if (cameFromGame) { resetToMenu(); cameFromGame = false; } }
+        function viewLeagueTab(rank) {
+            soundManager.play('ui');
+            if (!leagueData[rank]) { rank = 'div5'; if (currentUser) { currentUser.leagueRank = 'div5'; saveUsers(); } }
+            currentLeagueView = rank; const tier = leagueData[rank];
+            ['div5', 'div4', 'div3', 'div2', 'div1'].forEach(r => { const btn = document.getElementById(`tab-${r}`); btn.className = (r === rank) ? 'league-nav-btn active' : 'league-nav-btn'; });
+            document.getElementById('league-table-title').innerText = `LLIGA ${tier.name.toUpperCase()}`;
+            const rivals = tier.rivals; let standings = [];
+            if (rank === (currentUser.leagueRank || 'div5')) {
+                document.getElementById('league-msg').innerText = `Lliga virtual · Jornada ${Math.min(5,(currentUser.matchesPlayed || 0) + 1)} de 5`;
+                document.getElementById('league-action-area').style.display = 'block';
+                standings.push({ n: currentUser.name, a: currentUser.avatar, p: currentUser.leaguePoints || 0, pj: currentUser.matchesPlayed || 0, isUser: true });
+                if (!currentUser.leagueRivalsData) initLeagueSeason();
+                currentUser.leagueRivalsData.forEach(r => {
+                    standings.push({ n: r.name, a: r.avatar, p: r.p, pj: currentUser.matchesPlayed || 0, rank: r.rank });
+                });
+            } else {
+                document.getElementById('league-msg').innerText = "Altres Divisions";
+                document.getElementById('league-action-area').style.display = 'none';
+                let currentDay = (currentUser.matchesPlayed || 0);
+                // Standardized points for others: Heuristic points based on 3-1-0 system
+                rivals.forEach((r, i) => {
+                    // Logic: Rivals have base strength based on index, but with significant variance (exceptions).
+                    // Base points per match: 0 (weakest) to 3 (strongest).
+                    let baseStrength = 2.5 - (i * 0.4);
+                    // Add noise: +/- 0.6 points per match variance to allow overlaps/upsets
+                    let performance = baseStrength + (Math.random() * 1.2 - 0.6);
+                    let pts = Math.floor(currentDay * performance);
+                    // Ensure realistic bounds
+                    pts = Math.max(0, Math.min(pts, currentDay * 3));
+                    standings.push({ n: r.n, a: r.a, p: pts, pj: currentDay, rank: r.rank });
+                });
+                standings.push({ n: "Líder", a: "👑", p: Math.floor(currentDay * 2.8), pj: currentDay });
+            }
+            standings.sort((a, b) => b.p - a.p);
+            const tbody = document.getElementById('league-tbody'); tbody.innerHTML = '';
+            standings.forEach((s, i) => {
+                const row = document.createElement('tr'); if (s.isUser) row.className = 'player-row';
+                if (i < 2 && rank !== 'div1') row.classList.add('row-promo');
+                if (i >= 4 && rank !== 'div5') row.classList.add('row-relegate');
+
+                const rankClass = s.isUser ? getUserRank(currentUser) : (s.rank || getRivalRank(rank));
+                const avatarHTML = `<span style="display:inline-flex; width:24px; height:24px; border-radius:50%; border:1px solid transparent; align-items:center; justify-content:center; margin-right:5px; font-size:0.9rem;" class="${rankClass}">${esc(s.a)}</span>`;
+
+                row.innerHTML = `<td>${i + 1}</td><td style="text-align:left; display:flex; align-items:center;">${avatarHTML} ${esc(s.n)}</td><td>${s.p}</td><td>${s.pj}</td>`;
+
+                // Add click event for details
+                row.style.cursor = 'pointer';
+                row.onclick = () => openRivalProfile(s.n, s.a, rankClass, rank);
+
+                tbody.appendChild(row);
+            });
+        }
+
+        function openRivalProfile(name, avatar, rankClass, divRank) {
+            soundManager.play('ui');
+            document.getElementById('rival-detail-name').innerText = name;
+            const rankBadge = document.getElementById('rival-detail-rank');
+            rankBadge.innerText = getRankName(rankClass);
+            rankBadge.className = 'rank-badge-display ' + getRankBadgeClass(rankClass);
+
+            const avEl = document.getElementById('rival-detail-avatar');
+            avEl.innerText = avatar;
+            avEl.className = rankClass;
+            // Reset inline styles that might be overwritten by class but keep layout
+            avEl.style.fontSize = '4.5rem';
+            avEl.style.margin = '15px auto';
+            avEl.style.width = '100px';
+            avEl.style.height = '100px';
+            avEl.style.display = 'flex';
+            avEl.style.alignItems = 'center';
+            avEl.style.justifyContent = 'center';
+            avEl.style.borderRadius = '50%';
+            avEl.style.borderWidth = '5px';
+            avEl.style.borderStyle = 'solid';
+
+            // Generate "Fake" Stats based on rank
+            let memTxt = "Normal"; let spdTxt = "Normal";
+            if (rankClass === 'rank-bronze') { memTxt = "Bàsica"; spdTxt = "Lenta"; }
+            if (rankClass === 'rank-silver') { memTxt = "Normal"; spdTxt = "Normal"; }
+            if (rankClass === 'rank-gold') { memTxt = "Avançada"; spdTxt = "Ràpida"; }
+            if (rankClass === 'rank-platinum') { memTxt = "Fotogràfica"; spdTxt = "Instantània"; }
+
+            document.getElementById('rival-stat-mem').innerText = memTxt;
+            document.getElementById('rival-stat-spd').innerText = spdTxt;
+            document.getElementById('rival-stat-div').innerText = leagueData[divRank] ? leagueData[divRank].name : 'Desconeguda';
+
+            document.getElementById('rival-modal').style.display = 'flex';
+        }
+        function playLeagueMatch() { document.getElementById('league-table-modal').style.display = 'none'; prepLeague(); }
+        function prepLeague() {
+            soundManager.play('ui');
+            const rKey = currentUser.leagueRank || 'div5'; const tier = leagueData[rKey]; let matchIdx = currentUser.matchesPlayed || 0;
+            if(matchIdx>=5){resolveSeason();return}if(!currentUser.leagueRivalsData){initLeagueSeason();matchIdx=0}
+            const rival = tier.rivals[matchIdx];
+            showBriefing({ type: 'league', mode: 'vs', subMode: 'classic', size: tier.size, title: `Partit ${matchIdx + 1}/5`, desc: `Vs ${rival.n}`, aiStats: { mem: tier.mem, forget: tier.forget, mistake: tier.mistake }, extraText: "Rival", extraVal: `${rival.a} ${rival.n}`, rivalData: { name: rival.n, avatar: rival.a, rank: rival.rank } });
+        }
+
+        function simulateLeagueDay() {
+            if (!currentUser.leagueRivalsData) return;
+            currentUser.leagueRivalsData.forEach((r, idx) => {
+                // If the rival wasn't playing against the user (matchIdx), simulate their match
+                // For simplicity in this game, we just add random points to all rivals each matchday.
+                // In a real 6-team league, 3 matches happen. One is user vs rival[matchIdx].
+                // The other 4 rivals play 2 matches between them.
+                // To keep it simple: we just add points based on random chance.
+                const userMatchIdx = (currentUser.matchesPlayed || 0) - 1; // Since it was just incremented
+                if (idx !== userMatchIdx) {
+                    const rnd = Math.random();
+                    // Strength factor: 0 (strongest) has high win %, 4 (weakest) has low.
+                    // Base Win Chance: 0.7 for idx 0, down to 0.3 for idx 4.
+                    let winChance = 0.7 - (idx * 0.1);
+                    // Add "Any Given Sunday" factor (random form fluctuation for this match)
+                    winChance += (Math.random() * 0.2 - 0.1);
+
+                    let drawChance = 0.2; // Fixed draw chance
+
+                    if (rnd < winChance) r.p += 3; // Win
+                    else if (rnd < winChance + drawChance) r.p += 1; // Draw
+                    // Else Loss (0)
+                }
+            });
+            saveUsers();
+        }
+        let quickSize='small';
+        function openQuickRules(size){quickSize=size;document.getElementById('quick-rules-modal').style.display='flex'}
+        function chooseQuickMode(m){document.getElementById('quick-rules-modal').style.display='none';const seconds={small:60,medium:100,large:150}[quickSize],lives={small:8,medium:12,large:18}[quickSize];showBriefing({type:'quick',mode:'solo',subMode:m,size:quickSize,title:'Partida ràpida · '+({classic:'Clàssica',time:'Contrarellotge',survival:'Supervivència'}[m]),desc:m==='classic'?'Sense pressió.':m==='time'?'Troba les parelles abans que s’acabi el temps.':'Cada error costa una vida.',extraText:m==='time'?'Temps':m==='survival'?'Vides':null,extraVal:m==='time'?seconds:m==='survival'?lives:0})}
+        function prepQuick(size) { showBriefing({ type: 'quick', mode: 'solo', subMode: 'classic', size: size, title: "Partida Ràpida", desc: "Mode Clàssic sense pressió." }); }
+
+        function prepLocalVs(size) {
+            showBriefing({
+                type: 'local',
+                mode: 'local', // Use 'local' to distinguish from 'vs' (CPU)
+                subMode: 'classic',
+                size: size,
+                title: "1 vs 1 Local",
+                desc: "Desafia a un amic!",
+                extraText: "Rival",
+                extraVal: "👤 Jugador 2"
+            });
+        }
+
+        function showBriefing(cfg) {
+            soundManager.play('ui'); pendingGameConfig = cfg;
+            document.getElementById('briefing-title').innerText = cfg.title;
+            document.getElementById('briefing-subtitle').innerText = cfg.desc;
+            const sizeMap = { small: 'Petit (3x4)', medium: 'Mitjà (4x5)', large: 'Gran (5x6)' };
+            document.getElementById('briefing-size').innerText = sizeMap[cfg.size];
+
+            let goal = "Trobar parelles";
+            if (cfg.mode === 'vs') goal = "Guanyar al rival";
+            else if (cfg.mode === 'local') goal = "Guanyar a l'amic";
+            else if (cfg.subMode === 'time') goal = "Acabar abans del temps";
+            else if (cfg.subMode === 'survival') goal = "No perdre totes les vides";
+            document.getElementById('briefing-goal').innerText = goal;
+
+            let diff = "Normal";
+            if (cfg.type === 'league') diff = "Lliga Pro";
+            else if (cfg.mode === 'local') diff = "PvP";
+            else if (cfg.size === 'small') diff = "Fàcil";
+            else if (cfg.size === 'large') diff = "Difícil";
+            document.getElementById('briefing-diff').innerText = diff;
+
+            if (cfg.extraText) { document.getElementById('briefing-extra-row').style.display = 'flex'; document.getElementById('briefing-extra').innerText = cfg.extraText; } else { document.getElementById('briefing-extra-row').style.display = 'none'; }
+
+            const startBtn = document.querySelector('#briefing-modal .btn-action');
+            if (cfg.locked) {
+                startBtn.innerText = "BLOQUEJAT";
+                startBtn.style.background = "#95a5a6";
+                startBtn.onclick = null;
+                startBtn.style.opacity = "0.7";
+                startBtn.style.cursor = "not-allowed";
+            } else {
+                startBtn.innerText = "COMENÇAR";
+                startBtn.style.background = "var(--secondary)";
+                startBtn.style.opacity = "1";
+                startBtn.style.cursor = "pointer";
+                startBtn.onclick = () => {
+                    // Update current adventure level ONLY if playing the current one
+                    // Though initGame doesn't advance the level, gameOver win does.
+                    // We need to ensure that if we play an OLD level, it doesn't advance the global level incorrectly.
+                    // Actually, gameOver just increments currentUser.advLevel.
+                    // We should modify gameOver to only increment if playing the CURRENT level.
+                    gameState.adventureLevelNum = cfg.levelNum;
+                    startGameFromBriefing();
+                };
+            }
+
+            document.getElementById('briefing-modal').style.display = 'flex';
+        }
+        function closeBriefing() { soundManager.play('ui'); document.getElementById('briefing-modal').style.display = 'none'; }
+        function startGameFromBriefing() { closeBriefing(); initGame(pendingGameConfig); }
+
+        function initGame(cfg) {
+            memEnd(false);memoryToken=memTelemetry('start','memory',cfg.mode==='local'?'local':'solo');
+            soundManager.play('start');
+            stopConfetti(); clearAllTimeouts();
+            // Hide all potential menus/modals
+            document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
+            gameState.active = true; gameState.paused = false;gameState.locked=false;gameState.adventureLevelNum=cfg.levelNum||null; gameState.type = cfg.type; gameState.mode = cfg.mode; gameState.subMode = cfg.subMode; gameState.boardSize = cfg.size;
+            gameState.matches = 0; gameState.flipped = []; gameState.locked = false; gameState.score = 0; gameState.cpuScore = 0; gameState.combo = 1; gameState.maxCombo = 1; gameState.livesLost = 0; gameState.turn = 'p1'; gameState.aiMemory = []; gameState.seconds = 0; gameState.lives = 0;
+            gameState.specialMode = cfg.special || null; gameState.activeItems = cfg.items || {}; gameState.bombExploded = {}; gameState.hourglassUsed = {}; gameState.shuffleTriggered = false;gameState.shuffleDone=false;
+            if (gameState.specialMode === 'flashlight') document.getElementById('flashlight-overlay').style.display = 'block'; else document.getElementById('flashlight-overlay').style.display = 'none';
+            if (cfg.mode === 'solo') { if (cfg.subMode === 'time') gameState.seconds = cfg.extraVal; if (cfg.subMode === 'survival') gameState.lives = cfg.extraVal; }
+            if (cfg.mode === 'vs') { gameState.rival = cfg.rivalData || { name: 'CPU', avatar: '🤖' }; gameState.aiStats = cfg.aiStats || { mem: 5, forget: 0.3, mistake: 0.1 }; }
+            if (cfg.mode === 'local') { gameState.rival = tempPlayer2 || { name: 'Jugador 2', avatar: '👤' }; }
+
+            // PHASE 4: PASSIVE POWERS
+            const activeDeckId = (currentUser && currentUser.inventory && currentUser.inventory.activeDeck) ? currentUser.inventory.activeDeck : 'animals';
+            gameState.activeDeck = activeDeckId;
+            gameState.shield = false; // Reset shield
+
+            if (gameState.mode === 'solo') {
+                // GOURMET: +1 Life in Survival
+                if (activeDeckId === 'univers' && gameState.subMode === 'survival') {
+                    gameState.lives += 1;
+                    showFloatingText(document.body, "🌌 Poder Univers: +1 Vida", true);
+                }
+                // RETRO: +15% Time in Time Attack
+                if (activeDeckId === 'retro' && gameState.subMode === 'time') {
+                    const bonus = Math.ceil(gameState.seconds * 0.15);
+                    gameState.seconds += bonus;
+                    showFloatingText(document.body, `🕹️ Poder Retro: +${bonus}s`, true);
+                }
+                // MONUMENTS: initial Shield (one free miss)
+                if (activeDeckId === 'monuments') {
+                    gameState.shield = true;
+                    showFloatingText(document.body, "🗿 Poder Monuments: Escut Activat", true);
+                }
+            }
+
+            const settings = config.sizes[cfg.size];
+            let specialSets = gameState.activeItems.specialSets || 0;
+            gameState.totalPairs = settings.pairs - specialSets;
+            document.getElementById('start-screen').style.display = 'none'; document.getElementById('main-header').style.display = 'none'; document.getElementById('bottom-nav').style.display = 'none'; document.getElementById('game-interface').style.display = 'flex';
+            generateBoard(settings); updateHUD();requestAnimationFrame(fitBoard);
+            updateSettingsUI(); // Sync HUD music button
+
+            // --- PEEK AT START MODIFIER ---
+            if (gameState.activeItems.peekAtStart) {
+                gameState.locked = true;
+                setGameTimeout(() => {
+                    gameState.cards.forEach(c => c.el.classList.add('flipped'));
+                    setGameTimeout(() => {
+                        gameState.cards.forEach(c => c.el.classList.remove('flipped'));
+                        gameState.locked = false;
+                        soundManager.play('ui');
+                    }, 1500);
+                }, 500);
+            }
+
+            // Timer només comença quan el jugador gira la primera carta (per modes de temps)
+            if (gameState.timer) clearInterval(gameState.timer);
+            gameState.timerStarted = false;
+            // Per modes que NO són de temps, el timer comença immediatament
+            if (!(gameState.mode === 'solo' && gameState.subMode === 'time')) {
+                gameState.timerStarted = true;
+                gameState.timer = setInterval(gameLoop, 1000);
+            }
+        }
+
+        function gameLoop() { if (!gameState.active || gameState.paused) return; if (gameState.mode === 'solo' && gameState.subMode === 'time') { gameState.seconds--; if (gameState.seconds <= 0 && gameState.matches < gameState.totalPairs) gameOver('time'); } else { gameState.seconds++; } updateHUD(); }
+
+        function updateHUD() {
+            const pair=document.getElementById('mem-pairs');if(pair)pair.textContent=gameState.matches+'/'+gameState.totalPairs;
+            const m = Math.floor(Math.abs(gameState.seconds) / 60).toString().padStart(2, '0'); const s = (Math.abs(gameState.seconds) % 60).toString().padStart(2, '0');
+            const timerEl = document.getElementById('hud-timer');
+            // Hide timer in survival mode and 1v1 local since time is not relevant
+            if ((gameState.mode === 'solo' && gameState.subMode === 'survival') || gameState.mode === 'local') {
+                timerEl.style.display = 'none';
+            } else {
+                timerEl.style.display = 'block';
+                timerEl.innerText = (gameState.subMode === 'time') ? `⏱️ ${m}:${s}` : `⏳ ${m}:${s}`;
+            }
+            const info = document.getElementById('stats-info'); const lives = document.getElementById('stats-lives'); const combo = document.getElementById('stats-combo'); const leagueBadge = document.getElementById('stats-league-badge');
+            const playerHud = document.getElementById('player-status-hud');
+            const scoreDisplay = document.getElementById('hud-score');
+            const statsBar = document.querySelector('.stats-bar');
+
+            // Hide Stats Bar in League (cleaner UI)
+            if (gameState.type === 'league') {
+                statsBar.style.display = 'none';
+            } else {
+                statsBar.style.display = 'flex';
+            }
+
+            info.style.display = 'none'; lives.style.display = 'none'; combo.style.display = 'none'; leagueBadge.style.display = 'none';
+            playerHud.style.display = 'none';
+            scoreDisplay.style.display = 'block';
+
+            if (gameState.mode === 'solo') {
+                scoreDisplay.innerText = `${gameState.score} pts`; combo.style.display = 'flex'; combo.innerText = `🔥 x${gameState.combo}`; info.style.display = 'flex'; info.innerText = (gameState.type === 'adventure') ? `Nivell ${currentUser.advLevel}` : 'Ràpida'; info.style.color = (gameState.type === 'adventure') ? '#7bed9f' : '#eee'; if (gameState.subMode === 'survival') { lives.style.display = 'flex'; lives.innerText = `❤️ ${gameState.lives}`; }
+            } else {
+                // VS or LOCAL
+                scoreDisplay.style.display = 'none';
+                playerHud.style.display = 'flex';
+
+                // Update Player 1
+                const p1Av = document.getElementById('p1-avatar-hud');
+                p1Av.innerText = currentUser.avatar;
+                p1Av.className = 'player-card-avatar ' + getUserRank(currentUser);
+                document.getElementById('p1-name-hud').innerText = currentUser.name;
+                document.getElementById('p1-score-hud').innerText = gameState.score;
+
+                // Update Player 2
+                const p2Av = document.getElementById('p2-avatar-hud');
+                p2Av.innerText = gameState.rival.avatar;
+
+                let p2Rank = 'rank-bronze';
+                if (gameState.mode === 'local') {
+                    p2Rank = getUserRank(tempPlayer2);
+                } else {
+                    if (gameState.type === 'league') p2Rank = gameState.rival.rank || getRivalRank(currentUser.leagueRank || 'div5');
+                    else if (gameState.type === 'adventure') {
+                        const lvl = currentUser.advLevel || 1;
+                        if (lvl >= 25) p2Rank = 'rank-platinum';
+                        else if (lvl >= 15) p2Rank = 'rank-gold';
+                        else if (lvl >= 5) p2Rank = 'rank-silver';
+                    }
+                }
+                p2Av.className = 'player-card-avatar ' + p2Rank;
+
+                document.getElementById('p2-name-hud').innerText = gameState.rival.name;
+                document.getElementById('p2-score-hud').innerText = gameState.cpuScore;
+
+                // Active Class & Close to Win
+                const card1 = document.getElementById('card-p1');
+                const card2 = document.getElementById('card-p2');
+
+                if (gameState.turn === 'p1') {
+                    card1.classList.add('active');
+                    card2.classList.remove('active');
+                } else {
+                    card1.classList.remove('active');
+                    card2.classList.add('active');
+                }
+
+                // Close to Win pulses (when 1 pair away from winning more than half)
+                const pairsToWin = Math.ceil(gameState.totalPairs / 2);
+                const p1Close = gameState.score >= pairsToWin - 1 && gameState.score < pairsToWin;
+                const p2Close = gameState.cpuScore >= pairsToWin - 1 && gameState.cpuScore < pairsToWin;
+
+                card1.classList.toggle('close-to-win', p1Close);
+                card2.classList.toggle('close-to-win', p2Close);
+
+                // Show Last Match badge
+                const lastMatchEl = document.getElementById('last-match-badge');
+                if (lastMatchEl) {
+                    lastMatchEl.style.display = (p1Close || p2Close) ? 'block' : 'none';
+                }
+
+                if (gameState.mode === 'local') {
+                    // Show tournament indicator if active
+                    if (tournamentState.active) {
+                        info.style.display = 'flex';
+                        const p1Dots = `<span class="win-dot ${tournamentState.winsP1 >= 1 ? 'won' : ''}"></span><span class="win-dot ${tournamentState.winsP1 >= 2 ? 'won' : ''}"></span>`;
+                        const p2Dots = `<span class="win-dot ${tournamentState.winsP2 >= 1 ? 'won p2' : ''}"></span><span class="win-dot ${tournamentState.winsP2 >= 2 ? 'won p2' : ''}"></span>`;
+                        info.innerHTML = `R${tournamentState.currentRound} [${p1Dots}] vs [${p2Dots}]`;
+                        info.style.color = '#fff';
+                    } else {
+                        info.style.display = 'none';
+                    }
+                } else {
+                    info.style.display = 'none';
+                    if (gameState.type === 'league') { const rKey = currentUser.leagueRank || 'div5'; leagueBadge.style.display = 'flex'; leagueBadge.innerHTML = leagueData[rKey].icon; }
+                }
+            }
+            document.getElementById('progress-bar').style.width = `${(gameState.matches / gameState.totalPairs) * 100}%`;
+        }
+
+        function generateBoard(settings) {
+            const board = document.getElementById('game-board'); board.innerHTML = ''; board.className = `game-board ${settings.cols === 5 ? 'large-board' : ''}`; board.style.gridTemplateColumns = `repeat(${settings.cols}, 1fr)`;
+
+            // PHASE 3: GET ASSETS BASED ON ACTIVE DECK
+            const activeDeckId = (currentUser && currentUser.inventory && currentUser.inventory.activeDeck) ? currentUser.inventory.activeDeck : 'animals';
+            // Fallback to 'animals' if the deck id doesn't exist in DECK_ASSETS yet
+            const deckData = (typeof DECK_ASSETS !== 'undefined' && DECK_ASSETS[activeDeckId]) ? DECK_ASSETS[activeDeckId] : {
+                imgs: imageList,
+                back: '#ff4757',
+                emojis: ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦', '🦆', '🦅', '🦉', '🦇']
+            };
+
+            // Set dynamic Card Back Color
+            document.documentElement.style.setProperty('--card-back', deckData.back);
+
+            const allImages = [...deckData.imgs]; // Copy
+            // Random shuffle entire pool first
+            shuffleArray(allImages);
+
+            const gameImages = [];
+            // Select N pairs
+            const totalNormalPairs = settings.pairs - (gameState.activeItems.specialSets || 0);
+            for (let i = 0; i < totalNormalPairs; i++) {
+                if (i < allImages.length) gameImages.push(allImages[i]);
+                else gameImages.push(allImages[i % allImages.length]); // Wrap if not enough images
+            }
+
+            // Create cards (2 of each)
+            let deck = [];
+            gameImages.forEach((img, index) => {
+                // Determine emoji for this image in case of error
+                const originalIndex = deckData.imgs.indexOf(img);
+                const emoji = (originalIndex >= 0 && originalIndex < deckData.emojis.length) ? deckData.emojis[originalIndex] : '❓';
+
+                deck.push({ id: index, img: img, type: 'normal', matchId: index, emoji: emoji });
+                deck.push({ id: index, img: img, type: 'normal', matchId: index, emoji: emoji });
+            });
+
+            // Add Special Cards
+            if (gameState.activeItems.specialSets) {
+                for (let i = 0; i < gameState.activeItems.specialSets; i++) {
+                    const spId = 100 + i;
+                    if (i % 2 === 0) { deck.push({ id: spId, type: 'bomb', img: 'mem-special-bomba.svg', uniqueId: `b${i}`, emoji: '💣' }); deck.push({ id: spId, type: 'bomb', img: 'mem-special-bomba.svg', uniqueId: `b${i}`, emoji: '💣' }); }
+                    else { deck.push({ id: spId, type: 'hourglass', img: 'mem-special-rellotge.svg', uniqueId: `h${i}`, emoji: '⏳' }); deck.push({ id: spId, type: 'hourglass', img: 'mem-special-rellotge.svg', uniqueId: `h${i}`, emoji: '⏳' }); }
+                }
+            }
+
+            // Tournament bombs (Crazy Cup Camp Minat)
+            if (gameState.activeItems.tournamentBombs) {
+                for (let i = 0; i < gameState.activeItems.tournamentBombs; i++) {
+                    const bId = 200 + i;
+                    deck.push({ id: bId, type: 'tournamentBomb', img: 'mem-special-bomba.svg', uniqueId: `tb${i}`, emoji: '💣' });
+                }
+            }
+
+            shuffleArray(deck, settings.cols);
+            gameState.cards = deck; gameState.totalPairs = totalNormalPairs;
+
+            deck.forEach((card, index) => {
+                card.boardIdx = index; // Store unique board position
+                const el = document.createElement('div'); el.className = 'card'; el.dataset.index = index; el.onclick = () => cardClick(index);el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','Carta '+(index+1));el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cardClick(index)}};
+
+                // Simple path logic (Phase 3 requirement: fallback to emoji if fail)
+                let src = cardArt(card.img);
+
+                el.innerHTML = `
+                        <div class="card-inner">
+                            <div class="card-face card-front">
+                                <img id="img_${card.id}_${index}" src="${src}" onerror="handleImageError(this, '${card.emoji}')" alt="card">
+                            </div>
+                            <div class="card-face card-back"></div>
+                        </div>`;
+                gameState.cards[index].el = el; board.appendChild(el);
+
+                // Add property to object just in case we need it
+                gameState.cards[index].content = card.img;
+            });
+            setGameTimeout(() => { document.querySelectorAll('.card').forEach(c => c.classList.add('visible')); }, 100);
+
+            // PHASE 4 HOOK: Terror Power (Reveal on start)
+            if (activeDeckId === 'terror' && !gameState.activeItems.peekAtStart) {
+                gameState.locked=true; // Reveal all for 1s
+                setGameTimeout(() => {
+                    document.querySelectorAll('.card').forEach(c => c.classList.add('flipped'));
+                    setGameTimeout(() => {
+                        if (gameState.active) {
+                            document.querySelectorAll('.card').forEach(c => c.classList.remove('flipped'));gameState.locked=false;
+                        }
+                    }, 1000);
+                }, 500);
+            }
+        }
+
+        function cardClick(idx) {
+            // Block clicks if locked, paused, matched, or flipped
+            if (!gameState.active || !gameState.cards[idx] || gameState.locked || gameState.paused || gameState.cards[idx].matched || gameState.cards[idx].el.classList.contains('flipped') || gameState.flipped.length >= 2) return;
+
+            // Block CPU input only (Local vs allows clicks for both turns)
+            if (gameState.mode === 'vs' && gameState.turn === 'cpu') return;
+
+            // Iniciar el timer quan es gira la primera carta (per modes de temps)
+            if (!gameState.timerStarted && gameState.mode === 'solo' && gameState.subMode === 'time') {
+                gameState.timerStarted = true;
+                gameState.timer = setInterval(gameLoop, 1000);
+            }
+
+            const c = gameState.cards[idx];
+            if (c.type === 'bomb' || c.type === 'hourglass') { handleSpecialCard(c); return; }
+            if (c.type === 'tournamentBomb') { handleTournamentBomb(c); return; }
+
+            soundManager.play('flip');
+            // Pass current turn (p1 or p2/cpu)
+            flipCard(idx, gameState.turn);
+        }
+
+        // Tournament bomb handling for Crazy Cup Camp Minat
+        function handleTournamentBomb(c) {
+            gameState.locked=true;gameState.flipped.forEach(x=>x.el.classList.remove('flipped'));gameState.flipped=[];
+            soundManager.play('bomb_boom');
+            triggerExplosion(true);
+
+            // Mark card as exploded
+            c.matched = true;
+            c.el.classList.add('matched');
+            c.el.style.opacity = '0.5';
+
+            // Deduct score from current player
+            if (gameState.turn === 'p1') {
+                gameState.score = Math.max(0, gameState.score - 1);
+                showFloatingText(document.body, `💣 ${currentUser.name} -1 punt!`, true);
+            } else {
+                gameState.cpuScore = Math.max(0, gameState.cpuScore - 1);
+                showFloatingText(document.body, `💣 ${gameState.rival.name} -1 punt!`, true);
+            }
+
+            // Switch turn
+            updateHUD();
+            setGameTimeout(() => {
+                gameState.turn = (gameState.turn === 'p1') ? 'p2' : 'p1';gameState.locked=false;
+                updateHUD();
+            }, 500);
+        }
+
+        function handleSpecialCard(c) {
+            gameState.locked=true;
+            const popup = document.getElementById('special-card-popup'); const popupContent = document.getElementById('popup-card-content'); const popupText = document.getElementById('popup-text');
+            popupText.className = 'popup-text'; let imgSrc = ""; let textMsg = ""; let emojiBackup = ""; let imgId = `img_${c.id}_${c.boardIdx}`; let playSound = "";
+            if (c.type === 'bomb') {
+                if (gameState.bombExploded[c.uniqueId]) { imgSrc = "mem-special-bombra_exp.svg"; emojiBackup = "💥"; textMsg = "JA HA EXPLOTAT"; popupText.classList.add('text-neutral'); playSound = "error"; }
+                else {
+                    if (!c.visited) { c.visited = true; imgSrc = "mem-special-bomba.svg"; emojiBackup = "💣"; textMsg = ""; playSound = "bomb_warn"; }
+                    else { gameState.bombExploded[c.uniqueId] = true; imgSrc = "mem-special-bombra_exp.svg"; emojiBackup = "💥"; textMsg = gameState.subMode === 'time' ? "BOOM! -10s" : "BOOM! -1 VIDA"; popupText.classList.add('text-danger'); playSound = "bomb_boom"; triggerExplosion(false); }
+                }
+            } else if (c.type === 'hourglass') {
+                if (gameState.hourglassUsed[c.uniqueId]) { imgSrc = "mem-special-rellotge_buit.svg"; emojiBackup = "⌛"; textMsg = ""; playSound = "error"; }
+                else { gameState.hourglassUsed[c.uniqueId] = true; imgSrc = "mem-special-rellotge.svg"; emojiBackup = "⏳"; textMsg = "+10s EXTRA!"; popupText.classList.add('text-success'); playSound = "time_bonus"; if (gameState.subMode === 'time') gameState.seconds += 10; else if (gameState.subMode === 'survival') { gameState.lives++; updateHUD(); } }
+            }
+            soundManager.play(playSound); if (!textMsg) popupText.innerText = ""; else popupText.innerText = textMsg;
+            popupContent.innerHTML = ''; const imgEl = document.createElement('img'); imgEl.src = imgSrc; imgEl.onerror = function () { this.style.display = 'none'; const div = document.createElement('div'); div.className = 'emoji'; div.textContent = emojiBackup; popupContent.appendChild(div); }; popupContent.appendChild(imgEl);
+            popup.style.display = 'flex';
+            setGameTimeout(() => {
+                popup.style.display = 'none';gameState.locked=false;
+                if (c.type === 'bomb' && gameState.bombExploded[c.uniqueId]) { const gridImg = document.getElementById(imgId); if (gridImg) { gridImg.src = "mem-special-bombra_exp.svg"; gridImg.onerror = () => handleImageError(gridImg, '💥'); } }
+                else if (c.type === 'hourglass' && gameState.hourglassUsed[c.uniqueId]) { const gridImg = document.getElementById(imgId); if (gridImg) { gridImg.src = "mem-special-rellotge_buit.svg"; gridImg.onerror = () => handleImageError(gridImg, '⌛'); } }
+            }, 1200);
+        }
+
+        function addToAIMemory(card) {
+            // AI stores the board index and matchId
+            const existing = gameState.aiMemory.find(m => m.boardIdx === card.boardIdx);
+            if (!existing) {
+                gameState.aiMemory.unshift({ boardIdx: card.boardIdx, matchId: card.matchId });
+            } else {
+                // Update recency
+                gameState.aiMemory = gameState.aiMemory.filter(m => m.boardIdx !== card.boardIdx);
+                gameState.aiMemory.unshift({ boardIdx: card.boardIdx, matchId: card.matchId });
+            }
+        }
+
+        function flipCard(idx, player) {
+            const c = gameState.cards[idx]; c.el.classList.add('flipped'); gameState.flipped.push(c);
+            if (gameState.mode === 'vs') addToAIMemory(c);
+            if (gameState.flipped.length === 2) { gameState.locked = true; if (gameState.flipped[0].matchId === gameState.flipped[1].matchId) handleSuccess(player); else handleFail(player); }
+        }
+
+        function triggerExplosion(showText = true) {
+            document.body.classList.add('shake-screen'); const overlay = document.getElementById('explosion-overlay'); overlay.style.display = 'block'; if (showText) showFloatingText(document.body, "BOOM!", true);
+            setTimeout(() => { document.body.classList.remove('shake-screen'); overlay.style.display = 'none'; }, 500);
+            if (gameState.subMode === 'time') { gameState.seconds -= 10; if (gameState.seconds < 0) gameState.seconds = 0; } else if (gameState.subMode === 'survival') { gameState.lives -= 1; updateHUD(); if (gameState.lives <= 0) setGameTimeout(() => gameOver('dead'), 600); }
+        }
+
+        function handleSuccess(player) {
+            soundManager.play('match'); gameState.matches++; const [c1, c2] = gameState.flipped;
+            setGameTimeout(() => { c1.el.classList.add('matched'); c2.el.classList.add('matched'); }, 200); c1.matched = true; c2.matched = true;
+            if (gameState.mode === 'vs') gameState.aiMemory = gameState.aiMemory.filter(m => m.boardIdx !== c1.boardIdx && m.boardIdx !== c2.boardIdx);
+
+            // Scoring
+            if (gameState.mode === 'solo') {
+                const bonus = 100 * gameState.combo; gameState.score += bonus; showFloatingText(c2.el, `+${bonus}`); gameState.combo++;
+                // Track max combo for achievements
+                if (gameState.combo > gameState.maxCombo) gameState.maxCombo = gameState.combo;
+                // Check combo achievement
+                checkAchievements({ type: 'combo', combo: gameState.combo });
+
+                // POWER: MOVIES (Healing)
+                if (gameState.activeDeck === 'movies' && gameState.subMode === 'survival') {
+                    // Heal 1 life every 4 combo streak
+                    if (gameState.combo > 1 && gameState.combo % 4 === 1) {
+                        gameState.lives++;
+                        updateHUD(); // refresh without advancing clock
+                        showFloatingText(document.body, "🎬 Poder Cinema: +1 Vida", true);
+                        soundManager.play('level_up');
+                    }
+                }
+            } else {
+                // VS or Local
+                if (player === 'p1') gameState.score++; else gameState.cpuScore++;
+            }
+
+            const r1 = c1.el.getBoundingClientRect(); const r2 = c2.el.getBoundingClientRect(); spawnSparkles(r1.left + r1.width / 2, r1.top + r1.height / 2); spawnSparkles(r2.left + r2.width / 2, r2.top + r2.height / 2);
+
+            // Tournament Earthquake Shuffle at 50% progress
+            if (gameState.activeItems.tournamentShuffle && !gameState.shuffleTriggered) {
+                const progress = gameState.matches / gameState.totalPairs;
+                if (progress >= 0.5) {
+                    gameState.shuffleTriggered = true;
+                    gameState.locked=true;setGameTimeout(() => shuffleBoardCards(), 500);
+                }
+            }
+
+            updateHUD();if (gameState.matches === gameState.totalPairs) {gameState.locked=true;setGameTimeout(() => gameOver('win'), 500);} else {resetTurn(true, player);if(gameState.activeItems.tournamentShuffle&&gameState.shuffleTriggered&&!gameState.shuffleDone)gameState.locked=true;if(player==='cpu'&&gameState.mode==='vs'){gameState.locked=true;setGameTimeout(aiMove1,700);} }
+        }
+
+        // Earthquake shuffle for Crazy Cup Round 3
+        function shuffleBoardCards() {
+            soundManager.play('bomb_boom');
+            document.body.classList.add('shake-screen');
+            showFloatingText(document.body, "🔄 TERRATRÈMOL! 🔄", true);
+
+            // Get unmatched card elements and their current positions
+            const unmatchedCards = gameState.cards.filter(c => !c.matched && c.type === 'normal');
+            const board = document.getElementById('game-board');
+
+            // Collect the current DOM elements
+            const cardElements = unmatchedCards.map(c => c.el);
+
+            // Shuffle the positions
+            gameState.locked=true; const shuffledCards = unmatchedCards.map(c=>({img:c.img,matchId:c.matchId,emoji:c.emoji}));
+            for (let i = shuffledCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffledCards[i], shuffledCards[j]] = [shuffledCards[j], shuffledCards[i]];
+            }
+
+            // Animate and swap card contents
+            setGameTimeout(() => {
+                cardElements.forEach((el, i) => {
+                    el.style.transition = 'transform 0.5s ease-in-out';
+                    el.style.transform = 'scale(0.5) rotate(180deg)';
+                });
+
+                setGameTimeout(() => {
+                    // Swap the internal references
+                    unmatchedCards.forEach((original, i) => {
+                        const newCard = shuffledCards[i];
+                        const originalEl = original.el;
+                        const newCardImg = originalEl.querySelector('img');
+                        if (newCardImg) {
+                            newCardImg.src = cardArt(newCard.img);
+                        }
+                        original.matchId = newCard.matchId;
+                        original.img = newCard.img;original.emoji=newCard.emoji;original.content=newCard.img;
+                    });
+
+                    // Restore appearance
+                    cardElements.forEach(el => {
+                        el.style.transform = 'scale(1) rotate(0deg)';
+                        el.classList.remove('flipped');
+                    });
+
+                    document.body.classList.remove('shake-screen');gameState.locked=false;gameState.shuffleDone=true;
+                }, 500);
+            }, 300);
+        }
+
+        function handleFail(player) {
+            soundManager.play('error'); const [c1, c2] = gameState.flipped; setGameTimeout(() => { c1.el.classList.add('shake'); c2.el.classList.add('shake'); }, 200);
+
+            if (gameState.mode === 'solo') {
+                // POWER: MONUMENTS (Shield)
+                if (gameState.shield) {
+                    gameState.shield = false; // Consume shield
+                    showFloatingText(document.body, "🗿 ESCUT USAT!", true);
+                    soundManager.play('match'); // Positive sound for save
+                    // Do NOT reset combo, do NOT lose life
+                } else {
+                    gameState.combo = 1;
+                    if (gameState.subMode === 'survival') {
+                        gameState.lives--;
+                        gameState.livesLost++; // Track for immortal achievement
+                        updateHUD();
+                        if (gameState.lives <= 0) { setGameTimeout(() => gameOver('dead'), 800); return; }
+                    }
+                }
+            }
+            setGameTimeout(() => { c1.el.classList.remove('flipped', 'shake'); c2.el.classList.remove('flipped', 'shake'); resetTurn(false, player); }, 1000);
+        }
+
+        function resetTurn(matched, player) {
+            gameState.flipped = [];
+
+            // Only unlock immediately if NOT switching turns (due to announcer/AI delay)
+            if (matched) {
+                gameState.locked = false;
+            }
+
+            if (gameState.mode === 'vs') {
+                if (!matched) {
+                    gameState.turn = (player === 'p1') ? 'cpu' : 'p1';
+                    showTurnNotification(gameState.turn);
+                    // Announcer will handle unlocking if turn is p1
+                    // If turn is cpu, aiMove1 will follow
+                    if (gameState.turn === 'cpu') {
+                        gameState.locked = true;
+                        processAIMemoryDecay();
+                        setGameTimeout(aiMove1, 1500); // Wait for announcer
+                    }
+                } else {
+                    gameState.locked = false;
+                }
+                updateHUD();
+            } else if (gameState.mode === 'local') {
+                if (!matched) {
+                    gameState.turn = (player === 'p1') ? 'p2' : 'p1';
+                    gameState.locked = false;
+                } else {
+                    gameState.locked = false;
+                }
+                updateHUD();
+            } else {
+                // Solo mode: always unlock after turn reset
+                gameState.locked = false;
+            }
+        }
+
+        function showTurnNotification(turn) {
+            const announcer = document.getElementById('turn-announcer');
+            const nameEl = document.getElementById('announcer-p-name');
+            const isP1 = turn === 'p1';
+
+            const player = isP1 ? currentUser : gameState.rival;
+            nameEl.innerText = player.name.toUpperCase();
+
+            // Apply appropriate class for colors
+            announcer.className = isP1 ? 'announcer-p1' : 'announcer-p2';
+            announcer.style.display = 'flex';
+
+            // Lock game
+            gameState.locked = true;
+
+            // Small delay to ensure display:flex is applied before adding 'show' for transition
+            setGameTimeout(() => {
+                announcer.classList.add('show');
+                soundManager.play('ui');
+            }, 50);
+
+            // Auto-hide after some time
+            setGameTimeout(() => {
+                announcer.classList.remove('show');
+                setGameTimeout(() => {
+                    announcer.style.display = 'none';
+                    // Unlock game after announcer fades
+                    gameState.locked = false;
+                }, 500);
+            }, 1200);
+        }
+
+        function processAIMemoryDecay() { const maxMem = gameState.aiStats.mem; if (gameState.aiMemory.length > maxMem) gameState.aiMemory = gameState.aiMemory.slice(0, maxMem); gameState.aiMemory = gameState.aiMemory.filter(m => Math.random() > gameState.aiStats.forget); }
+        function aiMove1() {
+            if (!gameState.active||gameState.turn!=='cpu') return;
+            if (gameState.paused) { setGameTimeout(aiMove1, 200); return; }
+
+            const memoryMap = {};
+            let pairIndices = null;
+
+            // Identify if we know two different board indices for the same matchId
+            // IMPORTANT: Only consider cards that are NOT already matched
+            for (const m of gameState.aiMemory) {
+                const card = gameState.cards[m.boardIdx];
+                if (card && card.matched) continue; // Skip already matched cards
+                if (memoryMap[m.matchId] !== undefined) {
+                    // Verify both cards are not matched
+                    const otherCard = gameState.cards[memoryMap[m.matchId]];
+                    if (otherCard && !otherCard.matched) {
+                        pairIndices = [memoryMap[m.matchId], m.boardIdx];
+                        break;
+                    }
+                }
+                memoryMap[m.matchId] = m.boardIdx;
+            }
+
+            if (pairIndices && Math.random() > gameState.aiStats.mistake) {
+                flipCard(pairIndices[0], 'cpu');
+                gameState.aiTargetId = pairIndices[1];
+            } else {
+                const unknownCards = gameState.cards.filter(c => !c.matched && !gameState.aiMemory.some(m => m.boardIdx === c.boardIdx));
+                const candidates = unknownCards.length > 0 ? unknownCards : gameState.cards.filter(c => !c.matched && !c.el.classList.contains('flipped'));
+                if (candidates.length === 0) return;
+                const pick = candidates[Math.floor(Math.random() * candidates.length)];
+                soundManager.play('flip');
+                flipCard(pick.boardIdx, 'cpu');
+                gameState.aiTargetId = null;
+            }
+            setGameTimeout(aiMove2, 1000);
+        }
+        function aiMove2() {
+            if(!gameState.active||gameState.turn!=='cpu'||!gameState.flipped.length)return;
+            if (gameState.paused) { setGameTimeout(aiMove2, 200); return; }
+            if (gameState.aiTargetId !== null) {
+                soundManager.play('flip');
+                flipCard(gameState.aiTargetId, 'cpu');
+                gameState.aiTargetId = null;
+                return;
+            }
+            const firstCard = gameState.flipped[0];
+            const matchInMemory = gameState.aiMemory.find(m => m.matchId === firstCard.matchId && m.boardIdx !== firstCard.boardIdx && !gameState.cards[m.boardIdx].matched);
+            soundManager.play('flip');
+            if (matchInMemory && Math.random() > gameState.aiStats.mistake) {
+                flipCard(matchInMemory.boardIdx, 'cpu');
+            } else {
+                const available = gameState.cards.filter(c => !c.matched && !c.el.classList.contains('flipped') && c.boardIdx !== firstCard.boardIdx);
+                if (available.length === 0) return;
+                const pick = available[Math.floor(Math.random() * available.length)];
+                flipCard(pick.boardIdx, 'cpu');
+            }
+        }
+
+        function gameOver(reason) {
+            if(!gameState.active)return;gameState.active = false; clearInterval(gameState.timer);clearAllTimeouts();memEnd(reason!=='forfeit');const title = document.getElementById('modal-title'); const msg = document.getElementById('modal-msg'); const btnNext = document.getElementById('btn-next-level'); const btnLeague = document.getElementById('btn-league-return'); document.getElementById('modal-overlay').style.display = 'flex'; btnNext.style.display = 'none'; btnLeague.style.display = 'none'; let confetti = false;
+
+            let coinReward = 0;
+            if(reason==='win'&&gameState.type==='adventure'&&gameState.mode==='vs'&&gameState.score<=gameState.cpuScore)reason='loss';
+            if (reason === 'win') {
+                soundManager.play('win');
+
+                // Calculate Reward
+                if (gameState.type === 'league') coinReward = 50;
+                else if (gameState.type === 'adventure') coinReward = 20;
+                else coinReward = 10; // Quick / Local / Default
+
+                addCoins(coinReward);
+
+                if (gameState.type === 'adventure') {
+                    title.innerText = "🎉 NIVELL SUPERAT!"; msg.innerHTML = `Has completat el repte.<br><br><span style="color:gold; font-weight:bold; font-size:1.2rem;">+${coinReward} MONEDES 💰</span>`;
+                    // Increment level only if we were playing the current one
+                    const curr = currentUser.advLevel || 1;
+                    if (gameState.adventureLevelNum === curr) {
+                        currentUser.advLevel = curr + 1;
+                        saveUsers();
+                    }
+                    btnNext.style.display = 'inline-block'; confetti = true;
+                } else if (gameState.type === 'league') {
+                    let pts = 0; if (gameState.score > gameState.cpuScore) pts = 3; else if (gameState.score === gameState.cpuScore) pts = 1;
+                    currentUser.matchesPlayed = (currentUser.matchesPlayed || 0) + 1;
+                    currentUser.leaguePoints = (currentUser.leaguePoints || 0) + pts;
+                    simulateLeagueDay();
+                    let outcome = pts === 3 ? "VICTÒRIA! (+3)" : (pts === 1 ? "EMPAT (+1)" : "DERROTA (+0)");
+                    title.innerText = outcome;
+                    if (currentUser.matchesPlayed >= 5) msg.innerHTML = "Final de temporada! Comprova els resultats.";
+                    else msg.innerHTML = `Punts: ${currentUser.leaguePoints} / Jornada ${currentUser.matchesPlayed} de 5`;
+                    saveUsers(); if (pts > 0) confetti = true; btnLeague.style.display = 'inline-block';
+                } else if (gameState.mode === 'local') {
+                    // LOCAL PVP RESULT
+                    const p1Won = gameState.score > gameState.cpuScore;
+                    const tie = gameState.score === gameState.cpuScore;
+
+                    // Handle tournament mode
+                    if (tournamentState.active) {
+                        // Hide the standard modal, tournament will show its own
+                        document.getElementById('modal-overlay').style.display = 'none';
+
+                        // In tie, give win to the one with fewer errors or randomly choose
+                        const winner = tie ? (gameState.turn==='p1') : p1Won;
+                        endTournamentRound(winner);
+                        return;
+                    }
+
+                    // Standard local PVP (non-tournament)
+                    let outcome = "";
+                    if (p1Won) outcome = `Guanya ${currentUser.name}!`;
+                    else if (gameState.cpuScore > gameState.score) outcome = `Guanya ${gameState.rival.name}!`;
+                    else outcome = "Empat!";
+                    title.innerText = outcome;
+                    msg.innerHTML = `${esc(currentUser.name)}: ${gameState.score} - ${esc(gameState.rival.name)}: ${gameState.cpuScore}`;
+                    confetti = true;
+                } else {
+                    title.innerText = "PARTIDA COMPLETADA"; msg.innerHTML = `Puntuació Final: <strong>${gameState.score}</strong>`; saveRanking(gameState.score); confetti = true;
+                }
+            }
+            else {
+                soundManager.play('lose'); title.innerText = "GAME OVER"; msg.innerText = reason === 'time' ? "Temps esgotat." : "Has perdut."; if (gameState.type === 'league' || reason === 'forfeit') { currentUser.matchesPlayed = (currentUser.matchesPlayed || 0) + 1; saveUsers(); btnLeague.style.display = 'inline-block'; if (reason === 'forfeit') { title.innerText = "ABANDONAMENT"; msg.innerText = "Has perdut el partit (0 punts)."; } }
+            }
+            if (confetti) { startConfetti(); startFireworks(); showVictoryBanner(reason); setTimeout(() => fadeOutConfetti(), 4000); }
+
+            // Check achievements on win
+            if (reason === 'win') {
+                checkAchievements({ type: 'game_win' });
+                // Check Flash (timer win with >20s remaining)
+                if (gameState.subMode === 'time' && gameState.seconds > 20) {
+                    checkAchievements({ type: 'timer_win', remainingTime: gameState.seconds });
+                }
+                // Check Immortal (survival win without losing lives)
+                if (gameState.subMode === 'survival' && gameState.livesLost === 0) {
+                    checkAchievements({ type: 'survival_win', livesLost: 0 });
+                }
+                // Check Elephant (win on large/hard board)
+                if (gameState.boardSize === 'large') {
+                    checkAchievements({ type: 'hard_win' });
+                }
+            }
+        }
+
+        function showVictoryBanner(reason) {
+            const banner = document.getElementById('victory-banner');
+            const subtext = document.getElementById('victory-player-name');
+
+            if (gameState.mode === 'local') {
+                if (gameState.score > gameState.cpuScore) subtext.innerText = currentUser.name.toUpperCase();
+                else if (gameState.cpuScore > gameState.score) subtext.innerText = gameState.rival.name.toUpperCase();
+                else subtext.innerText = "EMPAT TÈCNIC";
+            } else if (gameState.type === 'league') {
+                subtext.innerText = (gameState.score > gameState.cpuScore) ? "3 PUNTS MÉS!" : "MOLT BÉ!";
+            } else if (gameState.type === 'adventure') {
+                subtext.innerText = `NIVELL ${gameState.adventureLevelNum} SUPERAT`;
+            } else {
+                subtext.innerText = currentUser.name.toUpperCase();
+            }
+
+            banner.classList.add('show');
+            setTimeout(() => {
+                banner.classList.remove('show');
+            }, 1500);
+        }
+
+        function returnToLeagueTable() { document.getElementById('modal-overlay').style.display = 'none'; resetToMenu(); cameFromGame = true; if (currentUser.matchesPlayed >= 5) resolveSeason(); else openLeagueTable(); }
+        function resolveSeason() {
+            const currentRank = currentUser.leagueRank || 'div5';
+            let standings = [];
+            standings.push({ n: currentUser.name, a: currentUser.avatar, p: currentUser.leaguePoints, isUser: true });
+            if (currentUser.leagueRivalsData) {
+                currentUser.leagueRivalsData.forEach(r => {
+                    standings.push({ n: r.name, a: r.avatar, p: r.p, isUser: false });
+                });
+            }
+            standings.sort((a, b) => b.p - a.p);
+            const userPos = standings.findIndex(s => s.isUser);
+            let action = 'stay';
+            const divisions = ['div5', 'div4', 'div3', 'div2', 'div1'];
+            const currentIdx = divisions.indexOf(currentRank);
+            if (userPos <= 1 && currentRank !== 'div1') action = 'promote';
+            if (userPos >= 4 && currentRank !== 'div5') action = 'relegate';
+            let newRank = currentRank;
+            let icon = '😐';
+            let title = 'PERMANÈNCIA';
+            let badgeText = "Et mantens";
+            let badgeClass = "status-stay";
+            let isGood = false;
+            if (action === 'promote') {
+                newRank = divisions[currentIdx + 1];
+                currentUser.leagueRank = newRank;
+                icon = '🚀'; title = 'ASCENS!';
+                badgeText = `Puja a ${leagueData[newRank].name}`;
+                badgeClass = "status-up";
+                isGood = true;
+                soundManager.play('win');
+                // Check champion achievement
+                checkAchievements({ type: 'league_promote', newRank: newRank });
+            } else if (action === 'relegate') {
+                newRank = divisions[currentIdx - 1];
+                currentUser.leagueRank = newRank;
+                icon = '📉'; title = 'DESCENS';
+                badgeText = `Baixa a ${leagueData[newRank].name}`;
+                badgeClass = "status-down";
+                soundManager.play('lose');
+            }
+            initLeagueSeason(); // Reset points and rivals for NEW season
+            saveUsers();
+            const sModal = document.getElementById('season-end-modal');
+            document.getElementById('season-icon').innerText = icon;
+            document.getElementById('season-title').innerText = title;
+            document.getElementById('season-title').style.color = isGood ? '#2ED573' : (action === 'relegate' ? '#FF4757' : '#2F3542');
+            const badge = document.getElementById('season-badge');
+            badge.innerText = badgeText; badge.className = `status-badge ${badgeClass}`;
+            const tbody = document.getElementById('season-standings-body');
+            tbody.innerHTML = '';
+            standings.forEach((s, i) => {
+                const tr = document.createElement('tr');
+                if (s.isUser) tr.className = 'season-row-user';
+                tr.innerHTML = `<td class="season-pos">${i + 1}</td><td class="season-team">${esc(s.a)} ${esc(s.n)}</td><td class="season-pts">${s.p}</td>`;
+                tbody.appendChild(tr);
+            });
+            sModal.style.display = 'flex';
+            if (isGood) { startConfetti(); startFireworks(); }
+        }
+        function closeSeasonModal() { document.getElementById('season-end-modal').style.display = 'none'; stopConfetti(); openLeagueTable(); }
+
+        function openRankingModal() { switchTab('records'); }
+        function switchHofCat(cat) {
+            const q=document.getElementById('record-quick-modes');if(q)q.style.display=cat==='quick'?'flex':'none';
+            soundManager.play('ui');
+            hofState.cat = cat;
+            // Update buttons in both modal and tab if necessary
+            document.querySelectorAll('.rank-tabs .rank-tab').forEach(btn => {
+                const txt = btn.innerText.toLowerCase();
+                const map = { 'ràpida': 'quick', 'rècords': 'quick', 'aventura': 'adventure', 'lliga': 'league', '🏅 reptes': 'achievements' };
+                if (map[txt] === cat) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+
+            // Handle quick subtabs visibility
+            const subtabs = document.getElementById('tab-records-subtabs');
+            const overlaySubtabs = document.getElementById('hof-subtabs');
+            if (cat === 'quick') {
+                if (subtabs) subtabs.style.display = 'flex';
+                if (overlaySubtabs) overlaySubtabs.style.display = 'flex';
+            } else {
+                if (subtabs) subtabs.style.display = 'none';
+                if (overlaySubtabs) overlaySubtabs.style.display = 'none';
+            }
+
+            // Handle achievements tab separately
+            if (cat === 'achievements') {
+                renderAchievementsTab();
+            } else {
+                updateRankingList();
+            }
+        }
+
+        function switchHofSub(sub) {
+            soundManager.play('ui');
+            hofState.sub = sub;
+            // Update active subtab buttons
+            document.querySelectorAll('.rank-tabs .rank-tab').forEach(btn => {
+                const txt = btn.innerText.toLowerCase();
+                const map = { 'petit': 'small', 'mitjà': 'medium', 'gran': 'large' };
+                if (map[txt] === sub) btn.classList.add('active');
+                else if (map[txt]) btn.classList.remove('active');
+            });
+            updateRankingList();
+        }
+        function updateRankingList() {
+            const cont = document.getElementById('ranking-list-tab') || document.getElementById('ranking-list-container');
+            if (!cont) return;
+            cont.innerHTML = '';
+            let data = [];
+
+            if (hofState.cat === 'adventure') {
+                data = savedUsers.map(u => ({ name: u.name, avatar: u.avatar, val: u.advLevel || 1 }));
+                data.sort((a, b) => b.val - a.val);
+            } else if (hofState.cat === 'league') {
+                const rankVal = { 'div1': 5, 'div2': 4, 'div3': 3, 'div4': 2, 'div5': 1 };
+                data = savedUsers.map(u => ({ name: u.name, avatar: u.avatar, val: rankVal[u.leagueRank] || 1, meta: leagueData[u.leagueRank || 'div5'].name }));
+                data.sort((a, b) => b.val - a.val);
+            } else if (hofState.cat === 'quick') {
+                const key = `mem_rank_${hofState.quickMode||'classic'}_${hofState.sub}`;
+                const list = rankRead(key);
+                data = list.map(r => ({ name: r.name, avatar: r.avatar, val: r.pts }));
+            } else if (hofState.cat === 'achievements') {
+                renderAchievementsTab();
+                return;
+            }
+
+            if (data.length === 0) cont.innerHTML = "<p style='padding:20px; color:#999; text-align:center;'>Buit</p>";
+            else {
+                data.slice(0, 10).forEach((r, i) => {
+                    let valDisplay = "";
+                    if (hofState.cat === 'adventure') valDisplay = `Nivell ${r.val}`;
+                    else if (hofState.cat === 'quick') valDisplay = `${r.val} pts`;
+                    else valDisplay = r.meta;
+                    const medal = i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : `#${i + 1}`));
+                    cont.innerHTML += `<div class="rank-row"><div class="rank-pos">${medal}</div><div class="rank-name">${esc(r.avatar)} ${esc(r.name)}</div><div class="rank-score">${esc(valDisplay)}</div></div>`;
+                });
+            }
+        }
+        function saveRanking(pts) { if (gameState.type !== 'quick') return; const key = `mem_rank_${gameState.subMode}_${gameState.boardSize}`; let list = rankRead(key); list.push({ name: currentUser.name, avatar: currentUser.avatar, pts: pts, date: new Date().toISOString() }); list.sort((a, b) => b.pts - a.pts); localStorage.setItem(key, JSON.stringify(list.slice(0, 10))); }
+        function showFloatingText(el, text, centered = false) { const r = el.getBoundingClientRect(); const d = document.createElement('div'); d.className = 'floating-text'; d.innerText = text; if (centered) { d.style.left = '50%'; d.style.top = '50%'; d.style.transform = 'translate(-50%, -50%)'; d.style.fontSize = '3rem'; d.style.zIndex = '300'; } else { d.style.left = (r.left + r.width / 2 - 20) + 'px'; d.style.top = (r.top) + 'px'; } document.body.appendChild(d); setGameTimeout(() => d.remove(), 1000); }
+        function setGameTimeout(cb, ms) { const id = setTimeout(() => { activeTimeouts=activeTimeouts.filter(t=>t!==id); if(gameState.paused&&gameState.active){setGameTimeout(cb,100);return;} cb(); }, ms); activeTimeouts.push(id); }
+        function clearAllTimeouts() { activeTimeouts.forEach(clearTimeout); activeTimeouts = []; }
+        function requestExit() { soundManager.play('ui'); gameState.paused = true; document.getElementById('exit-modal').style.display = 'flex'; if (gameState.type === 'league') document.getElementById('exit-msg').innerHTML = "<strong style='color:#ff4757'>ALERTA:</strong> Perdràs el partit (0 punts)."; else document.getElementById('exit-msg').innerText = "Si surts ara, perdràs el progrés."; }
+        function cancelExit() { soundManager.play('ui'); gameState.paused = false; document.getElementById('exit-modal').style.display = 'none'; }
+        function confirmExit() { soundManager.play('ui'); document.getElementById('exit-modal').style.display = 'none'; if (gameState.type === 'league') gameOver('forfeit'); else resetToMenu(); }
+        function resetToMenu() { memEnd(false);resetTournament();document.querySelectorAll('.floating-text').forEach(e=>e.remove());document.getElementById('turn-announcer').style.display='none';soundManager.play('ui'); stopConfetti(); clearAllTimeouts(); clearInterval(gameState.timer); gameState.active = false; document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none'); document.getElementById('victory-banner').classList.remove('show'); document.getElementById('game-interface').style.display = 'none'; document.getElementById('main-header').style.display = 'flex'; document.getElementById('bottom-nav').style.display = 'flex'; document.getElementById('start-screen').style.display = 'flex'; document.getElementById('game-board').innerHTML = ''; updateProfileUI(); document.getElementById('explosion-overlay').style.display = 'none'; document.getElementById('flashlight-overlay').style.display = 'none'; document.getElementById('special-card-popup').style.display = 'none'; }
+
+        // --- PROFILE MODAL FUNCTIONS ---
+        function openProfileModal() {
+            soundManager.play('ui');
+
+            // Update avatar and name
+            document.getElementById('profile-avatar-display').innerText = currentUser.avatar;
+            document.getElementById('profile-name-display').innerText = currentUser.name;
+
+            // Update rank badge
+            const rankClass = getUserRank(currentUser);
+            const rankBadge = document.getElementById('profile-rank-badge');
+            rankBadge.innerText = getRankName(rankClass);
+            rankBadge.className = 'rank-badge-display ' + getRankBadgeClass(rankClass);
+
+            // Update stats
+            document.getElementById('profile-adv-level').innerText = currentUser.advLevel || 1;
+
+            const divMap = { 'div5': '5a', 'div4': '4a', 'div3': '3a', 'div2': '2a', 'div1': '1a' };
+            document.getElementById('profile-league-div').innerText = divMap[currentUser.leagueRank] || '5a';
+
+            document.getElementById('profile-matches').innerText = currentUser.matchesPlayed || 0;
+            document.getElementById('profile-coins').innerText = currentUser.coins || 0;
+
+            // Render trophies
+            renderProfileTrophies();
+
+            document.getElementById('profile-modal').style.display = 'flex';
+        }
+
+        function closeProfileModal() {
+            soundManager.play('ui');
+            document.getElementById('profile-modal').style.display = 'none';
+        }
+
+        function openUserModalFromProfile() {
+            closeProfileModal();
+            openUserModal();
+        }
+
+        function renderProfileTrophies() {
+            const container = document.getElementById('profile-trophies');
+            const advLevel = currentUser.advLevel || 1;
+            const leagueRank = currentUser.leagueRank || 'div5';
+            const coins = currentUser.coins || 0;
+            const decks = (currentUser.inventory && currentUser.inventory.decks) ? currentUser.inventory.decks.length : 1;
+
+            // Trophy definitions
+            const trophies = [
+                {
+                    icon: '🗺️',
+                    name: 'Explorador',
+                    thresholds: [5, 10, 15, 20, 25],
+                    current: advLevel,
+                    labels: ['Novell', 'Aventurer', 'Expert', 'Mestre', 'Llegenda']
+                },
+                {
+                    icon: '⚽',
+                    name: 'Campió',
+                    thresholds: [4, 3, 2, 1, 1],
+                    current: 6 - ({ 'div5': 1, 'div4': 2, 'div3': 3, 'div2': 4, 'div1': 5 }[leagueRank] || 1),
+                    isLeague: true,
+                    labels: ['Amateur', 'Semi-Pro', 'Professional', 'Élite', 'Campió']
+                },
+                {
+                    icon: '💰',
+                    name: 'Tresor',
+                    thresholds: [500, 2000, 5000, 10000, 20000],
+                    current: coins,
+                    labels: ['Estalviador', 'Inversor', 'Ric', 'Milionari', 'Magnate']
+                },
+                {
+                    icon: '🎴',
+                    name: 'Col·leccionista',
+                    thresholds: [2, 3, 4, 5, 6],
+                    current: decks,
+                    labels: ['Iniciat', 'Aficionat', 'Expert', 'Mestre', 'Complet']
+                }
+            ];
+
+            container.innerHTML = trophies.map(trophy => {
+                let stars = 0;
+                let nextThreshold = trophy.thresholds[0];
+
+                if (trophy.isLeague) {
+                    // For league, lower threshold is better
+                    for (let i = 0; i < trophy.thresholds.length; i++) {
+                        if (trophy.current <= trophy.thresholds[i]) {
+                            stars = i + 1;
+                        }
+                    }
+                } else {
+                    for (let i = 0; i < trophy.thresholds.length; i++) {
+                        if (trophy.current >= trophy.thresholds[i]) {
+                            stars = i + 1;
+                        } else {
+                            nextThreshold = trophy.thresholds[i];
+                            break;
+                        }
+                    }
+                }
+
+                const isUnlocked = stars > 0;
+                const labelIdx = Math.max(0, stars - 1);
+                const starStr = '⭐'.repeat(stars) + '☆'.repeat(5 - stars);
+
+                let progressText = '';
+                if (trophy.isLeague) {
+                    const divNames = { 1: '1a Div', 2: '2a Div', 3: '3a Div', 4: '4a Div', 5: '5a Div' };
+                    progressText = divNames[6 - trophy.current] || '5a Div';
+                } else if (stars < 5) {
+                    progressText = `${trophy.current}/${nextThreshold}`;
+                } else {
+                    progressText = 'Màxim!';
+                }
+
+                return `
+                    <div class="trophy-card ${isUnlocked ? 'unlocked' : 'locked'}">
+                        <div class="trophy-icon">${trophy.icon}</div>
+                        <div class="trophy-name">${trophy.name}</div>
+                        <div class="trophy-progress">${isUnlocked ? trophy.labels[labelIdx] : progressText}</div>
+                        <div class="trophy-stars">${starStr}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openUserModal() { renderSavedUsersList(); renderNewUserAvatars(); document.getElementById('user-modal').style.display = 'flex'; }
+
+        function closeUserModal() {
+            soundManager.play('ui');
+            document.getElementById('user-modal').style.display = 'none';
+
+            // If we came from P2 setup, go back there
+            if (returnToP2Setup) {
+                returnToP2Setup = false;
+                renderP2SavedUsers();
+                document.getElementById('p2-setup-modal').style.display = 'flex';
+            }
+        }
+        function renderSavedUsersList() {
+            const cont = document.getElementById('saved-users-list');
+            cont.innerHTML = '';
+            savedUsers.forEach((u, i) => {
+                const div = document.createElement('div');
+                div.className = `user-item ${u === currentUser ? 'active' : ''}`;
+                const rankClass = getUserRank(u);
+                div.innerHTML = `<div onclick="selectUser(${i})" style="flex:1; display:flex; gap:10px; align-items:center;">
+                    <span style="font-size:1.5rem; width:40px; height:40px; display:flex; align-items:center; justify-content:center; border-radius:50%; border:2px solid transparent;" class="${rankClass}">${esc(u.avatar)}</span>
+                    <b>${esc(u.name)}</b>
+                </div><span class="delete-user" onclick="deleteUser(${i})">🗑️</span>`;
+                cont.appendChild(div);
+            });
+        }
+        function selectUser(i){
+            soundManager.play('ui');if(!savedUsers[i])return;
+            if(returnToP2Setup){if(savedUsers[i]!==currentUser)tempPlayer2=savedUsers[i];returnToP2Setup=false;document.getElementById('user-modal').style.display='none';renderP2SavedUsers();document.getElementById('p2-setup-modal').style.display='flex';return}
+            currentUser=savedUsers[i];if(!currentUser.leagueRivalsData)initLeagueSeason();localStorage.setItem('mem_last_idx',i);updateProfileUI();document.getElementById('user-modal').style.display='none';
+        }
+        function createNewUser() { const raw=document.getElementById('new-user-input').value.trim(); const n=cleanName(raw); if(raw && savedUsers.length<40 && !savedUsers.some(u=>u.name===n)) { savedUsers.push(normalizeUser({name:n,avatar:tempAvatarSelection})); saveUsers(); selectUser(savedUsers.length - 1); } }
+
+        // Delete user with styled confirmation modal
+        let pendingDeleteIndex = null;
+
+        function deleteUser(i) {
+            soundManager.play('ui');
+            pendingDeleteIndex = i;
+            const user = savedUsers[i];
+            document.getElementById('delete-user-name').innerText = `${user.avatar} ${user.name}`;
+            document.getElementById('delete-user-modal').style.display = 'flex';
+        }
+
+        function cancelDeleteUser() {
+            soundManager.play('ui');
+            pendingDeleteIndex = null;
+            document.getElementById('delete-user-modal').style.display = 'none';
+        }
+
+        function confirmDeleteUser() {
+            soundManager.play('ui');
+            if (pendingDeleteIndex !== null) {
+                const deleted=savedUsers[pendingDeleteIndex];savedUsers.splice(pendingDeleteIndex,1);if(tempPlayer2===deleted)tempPlayer2=null;
+                if (!savedUsers.length) savedUsers.push(normalizeUser({name:'Jugador 1',avatar:'🐶'}));
+                saveUsers();
+                if(deleted===currentUser)currentUser=savedUsers[0];if(!currentUser.leagueRivalsData)initLeagueSeason();localStorage.setItem('mem_last_idx',savedUsers.indexOf(currentUser));updateProfileUI();renderSavedUsersList();
+            }
+            pendingDeleteIndex = null;
+            document.getElementById('delete-user-modal').style.display = 'none';
+        }
+
+        function renderNewUserAvatars() { const container = document.getElementById('new-avatar-list'); if (container) { container.innerHTML = avatars.map(av => `<div class="avatar-option ${av === tempAvatarSelection ? 'selected' : ''}" onclick="tempAvatarSelection='${av}'; renderNewUserAvatars()">${av}</div>`).join(''); } }
+
+        const canvas = document.getElementById('confetti-canvas'); const ctx = canvas.getContext('2d');
+        window.addEventListener('resize', () => { canvas.width = innerWidth; canvas.height = innerHeight; }); canvas.width = innerWidth; canvas.height = innerHeight;
+
+        function createConfettiPiece(isExplosion = false, x, y) {
+            const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4caf50', '#8bc34a', '#cddc39', '#ffeb3b', '#ffc107', '#ff9800', '#ff5722', '#795548'];
+            const emojis = ['🎈', '🎉', '🎊', '✨', '⭐', '🔥', '💎', '🍭'];
+            const useEmoji = Math.random() > 0.9;
+
+            return {
+                x: x !== undefined ? x : Math.random() * canvas.width,
+                y: y !== undefined ? y : (Math.random() * canvas.height - canvas.height),
+                color: colors[Math.floor(Math.random() * colors.length)],
+                size: useEmoji ? 25 : (Math.random() * 8 + 4),
+                vx: isExplosion ? (Math.random() * 10 - 5) : (Math.random() * 2 - 1),
+                vy: isExplosion ? (Math.random() * -10 - 5) : (Math.random() * 3 + 2),
+                type: 'confetti',
+                isEmoji: useEmoji,
+                emoji: emojis[Math.floor(Math.random() * emojis.length)],
+                rotation: Math.random() * 360,
+                rSpeed: Math.random() * 10 - 5,
+                gravity: 0.2
+            };
+        }
+
+        function startConfetti() {
+            // burst initial
+            for (let i = 0; i < 100; i++) { particles.push(createConfettiPiece(true, canvas.width / 2, canvas.height / 2)); }
+            // rain continuous
+            for (let i = 0; i < 50; i++) { particles.push(createConfettiPiece()); }
+            if (!animationId) animateParticles();
+        }
+
+        function startFireworks() {
+            if (victoryInterval) clearInterval(victoryInterval);
+            launchFirework();
+            victoryInterval = setInterval(() => {
+                launchFirework();
+                // Add regular confetti bursts too
+                if (Math.random() > 0.5) {
+                    const rx = Math.random() * canvas.width;
+                    const ry = Math.random() * canvas.height;
+                    for (let i = 0; i < 30; i++) particles.push(createConfettiPiece(true, rx, ry));
+                }
+            }, 600);
+        }
+
+        function launchFirework() { const x = Math.random() * canvas.width; const y = Math.random() * (canvas.height * 0.6); spawnSparkles(x, y); }
+
+        function spawnSparkles(x, y) {
+            const colors = ['#FFD700', '#FFA500', '#FFFFFF', '#00FFFF', '#FF00FF', '#00FF00', '#FF4757', '#2ED573'];
+            for (let i = 0; i < 60; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 8 + 3;
+                particles.push({
+                    x: x, y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    size: Math.random() * 5 + 2,
+                    life: 1.0,
+                    decay: Math.random() * 0.02 + 0.015,
+                    type: 'sparkle',
+                    gravity: 0.2
+                });
+            }
+            if (!animationId) animateParticles();
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                if (p.type === 'confetti') {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.gravity;
+                    p.rotation += p.rSpeed;
+
+                    if (p.y > canvas.height && !gameState.active) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+                    if (p.y > canvas.height) p.y = -20;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation * Math.PI / 180);
+
+                    if (p.isEmoji) {
+                        ctx.font = `${p.size}px Arial`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(p.emoji, 0, 0);
+                    } else {
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    }
+                    ctx.restore();
+                } else if (p.type === 'sparkle') {
+                    p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.life -= p.decay;
+                    if (p.life <= 0) { particles.splice(i, 1); continue; }
+                    ctx.globalAlpha = p.life;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = 1.0;
+                }
+            }
+            if (particles.length > 0) { animationId = requestAnimationFrame(animateParticles); } else { animationId = null; }
+        }
+        function stopConfetti() { particles = []; if (animationId) cancelAnimationFrame(animationId); animationId = null; ctx.clearRect(0, 0, canvas.width, canvas.height); if (victoryInterval) { clearInterval(victoryInterval); victoryInterval = null; } canvas.style.opacity = '1'; }
+        function fadeOutConfetti() {
+            if (victoryInterval) { clearInterval(victoryInterval); victoryInterval = null; }
+            let opacity = 1;
+            const fadeInterval = setInterval(() => {
+                opacity -= 0.05;
+                canvas.style.opacity = opacity;
+                if (opacity <= 0) {
+                    clearInterval(fadeInterval);
+                    stopConfetti();
+                }
+            }, 50);
+        }
+
+    
+function fitBoard(){if(!gameState.active)return;const container=document.getElementById('game-board-container'),board=document.getElementById('game-board');const cols=window.innerWidth>window.innerHeight?Math.min(gameState.cards.length>20?8:6,gameState.cards.length):config.sizes[gameState.boardSize].cols,rows=Math.ceil(gameState.cards.length/cols);const gap=6, maxW=container.clientWidth-24,maxH=container.clientHeight-24,sz=Math.max(22,Math.min(116,(maxH-gap*(rows-1))/rows,(maxW-gap*(cols-1))/cols));board.style.gridTemplateColumns='repeat('+cols+', '+sz+'px)';board.style.width=(cols*sz+gap*(cols-1))+'px';board.style.maxWidth='100%'}
+window.addEventListener('resize',()=>requestAnimationFrame(fitBoard));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&gameState.active&&!gameState.paused)requestExit()});
+
+function switchQuickRecordMode(m,e){hofState.quickMode=m;document.querySelectorAll('#record-quick-modes button').forEach(b=>b.classList.toggle('active',b===e));updateRankingList()}
+function showGameHelp(){if(!gameState.active)return;gameState.paused=true;document.getElementById('game-help-modal').style.display='flex'}
+function closeGameHelp(){document.getElementById('game-help-modal').style.display='none';gameState.paused=false}
