@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ca">
 
-<head><script src="taula-entry.js?v=36"></script>
+<head><script src="taula-entry.js?v=37"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Memory Colibrí - Lliga Pro & 1vs1</title>
     
-    <link rel="stylesheet" href="taula-ui.css"><link rel="stylesheet" href="memory.css?v=36">
+    <link rel="stylesheet" href="taula-ui.css"><link rel="stylesheet" href="memory.css?v=37">
 
 <style>.portal-return,.veu-portal,#portalHome,#returnPortal,a#return,header>a.circle[href="./"],#exitBtn,#leaveLan,#leaveResult{display:none!important}</style></head>
 
@@ -72,7 +72,7 @@
             <div id="shop-container-tab" class="shop-grid"
                 style="width: 90%; max-height: 70vh; overflow-y: auto; padding: 10px;">
                 <!-- Dinàmic -->
-            </div><div id="mc-shop-preview" class="mc-paper-box"></div>
+            </div><div id="mc-shop-goal" class="mc-paper-box mc-shop-goal"></div><div id="mc-shop-preview" class="mc-paper-box"></div>
         </div>
 
         <!-- PESTANYA: RÈCORDS -->
@@ -86,9 +86,9 @@
             </div>
             <!-- Subtabs for Quick mode -->
             <div id="record-quick-modes" class="rank-tabs" style="display:none;width:90%;margin-bottom:5px"><button class="rank-tab active" onclick="switchQuickRecordMode('classic',this)">Clàssica</button><button class="rank-tab" onclick="switchQuickRecordMode('time',this)">Temps</button><button class="rank-tab" onclick="switchQuickRecordMode('survival',this)">Vides</button></div><div id="tab-records-subtabs" class="rank-tabs" style="display:none; width: 90%; margin-bottom: 10px;">
-                <button class="rank-tab active" onclick="switchHofSub('small')">Petit</button>
-                <button class="rank-tab" onclick="switchHofSub('medium')">Mitjà</button>
-                <button class="rank-tab" onclick="switchHofSub('large')">Gran</button>
+                <button class="rank-tab active" data-record-size="small" onclick="switchHofSub('small')">12 cartes</button>
+                <button class="rank-tab" data-record-size="medium" onclick="switchHofSub('medium')">20 cartes</button>
+                <button class="rank-tab" data-record-size="large" onclick="switchHofSub('large')">30 cartes</button>
             </div>
             <div id="ranking-list-tab"
                 style="width: 90%; background: rgba(255,255,255,0.1); border-radius: 20px; padding: 15px; max-height: 60vh; overflow-y: auto; margin-top: 5px;">
@@ -283,7 +283,7 @@
     <div id="modal-overlay" class="modal-overlay">
         <div class="modal-box">
             <h2 id="modal-title" style="font-size: 2rem; margin-bottom: 5px;">FINAL</h2>
-            <div id="modal-msg" style="margin-bottom: 8px; font-size: 1rem; color: #555;">Text</div><div id="mem-result-stats" class="mem-result-stats"></div>
+            <div id="modal-msg" style="margin-bottom: 8px; font-size: 1rem; color: #555;">Text</div><div id="mem-result-stats" class="mem-result-stats"></div><div id="mem-result-progress" class="mc-result-progress" hidden></div>
             <button id="btn-next-level" class="btn-game btn-action" style="display:none;"
                 onclick="nextAdventureLevel()">⏩ SEGÜENT NIVELL</button>
             <button id="btn-league-return" class="btn-game btn-action" style="display:none;"
@@ -303,50 +303,44 @@
         </div>
     </div>
 
-    <!-- PROFILE MODAL -->
+    <!-- PROFILE MODAL · illustrated player passport -->
     <div id="profile-modal" class="modal-overlay">
         <div class="modal-box">
-            <div class="profile-header">
+            <h2 class="mc-wood-heading mc-profile-title">El meu perfil</h2>
+            <div class="profile-header mc-player-passport">
                 <div id="profile-avatar-display" class="profile-avatar-large">🐶</div>
-                <div id="profile-name-display" class="profile-name">Jugador</div>
-                <div id="profile-rank-badge" class="rank-badge-display badge-bronze">BRONZE</div>
-            </div>
-
-            <div class="profile-stats-grid">
-                <div class="profile-stat-card">
-                    <div class="profile-stat-icon">🗺️</div>
-                    <div id="profile-adv-level" class="profile-stat-value">1</div>
-                    <div class="profile-stat-label">Nivell Aventura</div>
-                </div>
-                <div class="profile-stat-card">
-                    <div class="profile-stat-icon">⚽</div>
-                    <div id="profile-league-div" class="profile-stat-value">5a</div>
-                    <div class="profile-stat-label">Divisió Lliga</div>
-                </div>
-                <div class="profile-stat-card">
-                    <div class="profile-stat-icon">🎮</div>
-                    <div id="profile-matches" class="profile-stat-value">0</div>
-                    <div class="profile-stat-label">Partits Lliga</div>
-                </div>
-                <div class="profile-stat-card">
-                    <div class="profile-stat-icon">💰</div>
-                    <div id="profile-coins" class="profile-stat-value">0</div>
-                    <div class="profile-stat-label">Monedes</div>
+                <div class="mc-passport-name">
+                    <div class="mc-passport-kicker">EL TEU JUGADOR</div>
+                    <div id="profile-name-display" class="profile-name">Jugador</div>
+                    <div id="profile-rank-badge" class="rank-badge-display badge-bronze">BRONZE</div>
                 </div>
             </div>
-
-            <div class="profile-section-title">🏆 Trofeus i Reptes</div>
-            <div id="profile-trophies" class="trophy-grid">
-                <!-- Dynamically populated -->
+            <div class="profile-stats-grid mc-passport-stats" aria-label="El teu progrés">
+                <div class="profile-stat-card">
+                    <img class="mc-profile-stat-art" src="mc-home-adventure.webp" alt="">
+                    <div class="mc-stat-copy"><div id="profile-adv-level" class="profile-stat-value">1</div><div class="profile-stat-label">Nivell Aventura</div></div>
+                </div>
+                <div class="profile-stat-card">
+                    <img class="mc-profile-stat-art" src="mc-home-league.webp" alt="">
+                    <div class="mc-stat-copy"><div id="profile-league-div" class="profile-stat-value">5a</div><div class="profile-stat-label">Divisió Lliga</div></div>
+                </div>
+                <div class="profile-stat-card">
+                    <img class="mc-profile-stat-art" src="mc-nav-play.webp" alt="">
+                    <div class="mc-stat-copy"><div id="profile-matches" class="profile-stat-value">0</div><div class="profile-stat-label">Partits Lliga</div></div>
+                </div>
+                <div class="profile-stat-card">
+                    <img class="mc-profile-stat-art" src="mc-nav-shop.webp" alt="">
+                    <div class="mc-stat-copy"><div id="profile-coins" class="profile-stat-value">0</div><div class="profile-stat-label">Monedes</div></div>
+                </div>
             </div>
 
-            <div class="profile-actions">
-                <button class="btn-profile-action btn-switch-user" onclick="openUserModalFromProfile()">
-                    👤 Canviar Usuari
-                </button>
-                <button class="btn-profile-action btn-close-profile" onclick="closeProfileModal()">
-                    Tancar
-                </button>
+            <details class="mc-trophy-details" id="mc-profile-details">
+                <summary><img src="mc-record-trophy.webp" alt=""><span><b>Trofeus i reptes</b><small id="mc-profile-trophy-count">0/20 estrelles</small></span><i aria-hidden="true">⌄</i></summary>
+                <div id="profile-trophies" class="trophy-grid"></div>
+            </details>
+            <div class="profile-actions mc-profile-footer">
+                <button class="btn-profile-action btn-switch-user" onclick="openUserModalFromProfile()">Canvia jugador</button>
+                <button class="btn-profile-action btn-close-profile" onclick="closeProfileModal()">‹ Torna al joc</button>
             </div>
         </div>
     </div>
@@ -396,9 +390,9 @@
                 <button class="rank-tab" id="hof-league" onclick="switchHofCat('league')">Lliga</button>
             </div>
             <div id="hof-subtabs" class="rank-tabs" style="display:none; margin-top:5px;">
-                <button class="rank-tab" id="hof-small" onclick="switchHofSub('small')">Petit</button>
-                <button class="rank-tab" id="hof-medium" onclick="switchHofSub('medium')">Mitjà</button>
-                <button class="rank-tab" id="hof-large" onclick="switchHofSub('large')">Gran</button>
+                <button class="rank-tab" id="hof-small" data-record-size="small" onclick="switchHofSub('small')">12 cartes</button>
+                <button class="rank-tab" id="hof-medium" data-record-size="medium" onclick="switchHofSub('medium')">20 cartes</button>
+                <button class="rank-tab" id="hof-large" data-record-size="large" onclick="switchHofSub('large')">30 cartes</button>
             </div>
             <div id="ranking-list-container" style="max-height:300px; overflow-y:auto; margin-top:10px;"></div>
         </div>
@@ -513,4 +507,4 @@
         <div class="announcer-sub">EL TEU TORN</div>
     </div>
 
-    <script src="taula-ui.js?v=31"></script><script src="memory-assets.js"></script><script src="memory.js?v=36"></script></body></html>
+    <script src="taula-ui.js?v=31"></script><script src="memory-assets.js"></script><script src="memory.js?v=37"></script></body></html>

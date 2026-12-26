@@ -107,7 +107,7 @@ animals:[
   ["Pardal","petit","ciutat","molles","ocell","niu"],
   ["Oreneta","primavera","niu","volar","cua","insectes"],
   ["Falciot","estiu","volar","cua","ciutat","insectes"],
-  ["Pit-roig","pit","vermell","jardí","ocell","hivern"],
+  ["Pit-roig","plomes","vermell","jardí","ocell","hivern"],
   ["Rossinyol","cant","nit","ocell","bosc","melodia"],
   ["Cucut","cant","nius","altres","ocell","primavera"],
   ["Picot","tronc","bec","fusta","picotada","bosc"],
@@ -146,10 +146,10 @@ animals:[
   ["Sípia","tinta","tentacles","mar","mol·lusc","pla"],
   ["Calamar","tentacles","tinta","mar","mol·lusc","anells"],
   ["Medusa","gelatina","tentacles","picada","mar","transparent"],
-  ["Estrella de mar","cinc","braços","fons","roca","mar"],
-  ["Eriçó de mar","punxes","roca","fons","rodó","mar"],
-  ["Cogombre de mar","allargat","fons","sorra","animal","mar"],
-  ["Cavallet de mar","cua","mar","petit","mascle","peix"],
+  ["Estrella de mar","cinc","braços","fons","roca","platja"],
+  ["Eriçó de mar","punxes","roca","fons","rodó","platja"],
+  ["Cogombre de mar","allargat","fons","sorra","animal","oceà"],
+  ["Cavallet de mar","cua","alga","petit","mascle","peix"],
   ["Rajada","plana","aletes","cua","mar","peix"],
   ["Anguila","allargada","serp","riu","mar","peix"],
   ["Morena","roca","mar","dents","allargada","peix"],
@@ -197,11 +197,11 @@ animals:[
   ["Escorpí","pinces","agulló","verí","desert","cua"],
   ["Paparra","sang","paràsit","pell","bosc","gos"],
   ["Centpeus","potes","llarg","segments","pedra","humitat"],
-  ["Cuc de terra","terra","humitat","llarg","jardí","compost"],
+  ["Cuc de terra","fang","humitat","llarg","jardí","compost"],
   ["Cuc de seda","eruga","capoll","morera","fil","papallona"],
   ["Llimac","baba","jardí","lent","humitat","sense closca"],
   ["Corall","escull","mar","colors","colònia","aigua"],
-  ["Esponja de mar","porus","fons","mar","filtrar","animal"]
+  ["Esponja de mar","porus","fons","oceà","filtrar","animal"]
 ],
 casa:[
   ["Paraigua","pluja","mullar","aigua","obrir","mànec"],
@@ -275,7 +275,7 @@ casa:[
   ["Vàter","bany","cisterna","seure","aigua","paper"],
   ["Aixeta","aigua","obrir","tancar","rentamans","metall"],
   ["Rentamans","mans","aixeta","bany","aigua","pica"],
-  ["Paper higiènic","vàter","rotlle","bany","netejar","paper"],
+  ["Paper higiènic","vàter","rotlle","bany","netejar","banyera"],
   ["Rentadora","roba","tambor","detergent","centrifugar","aigua"],
   ["Assecadora","roba","calor","assecar","tambor","electricitat"],
   ["Estenedor","roba","pinces","assecar","barres","terrassa"],
@@ -322,7 +322,7 @@ casa:[
   ["Copa","vi","vidre","peu","brindar","beure"],
   ["Gerra","aigua","bec","beure","ansa","recipient"],
   ["Cantimplora","aigua","beure","excursió","ampolla","tap"],
-  ["Carretó de comprar","rodes","mercat","bossa","comprar","transportar"],
+  ["Carretó de comprar","rodes","mercat","bossa","supermercat","transportar"],
   ["Tàper","menjar","tapa","plàstic","guardar","recipient"],
   ["Bossa de roba","compra","tela","ansa","portar","reutilitzar"],
   ["Ampolla","líquid","tap","vidre","beure","aigua"],
@@ -393,7 +393,7 @@ casa:[
   ["Llibreta","fulls","escriure","paper","notes","espiral"],
   ["Bolígraf","tinta","escriure","paper","punta","tap"],
   ["Llapis","grafit","escriure","goma","punta","fusta"],
-  ["Goma d’esborrar","esborrar","llapis","paper","error","cautxú"],
+  ["Goma d’esborrar","errors","llapis","paper","error","cautxú"],
   ["Maquineta","llapis","punta","fusta","afilar","ferro"],
   ["Estoig","llapis","bolígrafs","cremallera","escola","guardar"],
   ["Grapadora","grapes","paper","unir","metall","oficina"],
@@ -505,7 +505,7 @@ menjar:[
   ["Pastís","aniversari","espelmes","dolç","postres","tall"],
   ["Tiramisú","cafè","cacau","mascarpone","Itàlia","postres"],
   ["Flam","ou","caramel","motlle","postres","llet"],
-  ["Crema catalana","crema","sucre","cremat","ou","postres"],
+  ["Crema catalana","canyella","sucre","cremat","ou","postres"],
   ["Natilles","postres","llet","canyella","crema","ou"],
   ["Iogurt","llet","fermentat","postres","cullera","fred"],
   ["Mató","llet","mel","formatge","fresc","postres"],
@@ -600,7 +600,7 @@ menjar:[
   ["Romesco","ametlla","nyora","salsa","calçot","tomàquet"],
   ["Pesto","alfàbrega","oli","pinyons","Itàlia","salsa"],
   ["Vinagre","àcid","amanida","vi","condiment","líquid"],
-  ["Oli d’oliva","oliva","greix","amanida","fregir","ampolla"],
+  ["Oli d’oliva","premsa","greix","amanida","fregir","ampolla"],
   ["Suc","fruita","esprémer","beure","got","líquid"],
   ["Llimonada","llimona","aigua","sucre","refresc","freda"],
   ["Orxata","xufa","València","beguda","estiu","blanca"],
@@ -657,7 +657,7 @@ oci:[
   ["Karate","cinturó","puntada","cop","tatami","japonès"],
   ["Taekwondo","puntada","coreà","cinturó","combat","peu"],
   ["Esgrima","espasa","màscara","toc","pista","combat"],
-  ["Tir amb arc","fletxa","diana","arc","punteria","corda"],
+  ["Tir amb arc","fletxa","diana","esport","punteria","corda"],
   ["Hípica","cavall","sella","saltar","brida","muntar"],
   ["Polo","cavall","pal","pilota","camp","equip"],
   ["Rem","barca","pala","aigua","riu","remer"],
@@ -680,7 +680,7 @@ oci:[
   ["Karting","kart","circuit","casc","volant","cursa"],
   ["Parapent","aire","vela","volar","muntanya","arnès"],
   ["Paracaigudisme","avió","salt","paracaigudes","aire","caiguda"],
-  ["Globus aerostàtic","aire","cistella","calor","volar","globus"],
+  ["Globus aerostàtic","aire","cistella","calor","volar","cremador"],
   ["Pesca esportiva","canya","peix","ham","aigua","esquer"],
   ["Orientació","mapa","brúixola","bosc","controls","cursa"],
   ["Acampada","tenda","natura","dormir","càmping","sac"],
@@ -692,7 +692,7 @@ oci:[
   ["Filmar","càmera","vídeo","escena","imatge","gravar"],
   ["Podcast","àudio","micro","escoltar","episodi","programa"],
   ["Ràdio","emissora","so","freqüència","escoltar","antena"],
-  ["Programa de televisió","pantalla","canal","programa","mirar","emissió"],
+  ["Programa de televisió","pantalla","canal","presentador","mirar","emissió"],
   ["Concert","música","escenari","públic","directe","grup"],
   ["Festival","música","estiu","escenaris","gent","entrades"],
   ["Òpera","cant","teatre","orquestra","escenari","clàssica"],
@@ -731,7 +731,7 @@ oci:[
   ["Gong","metall","circular","colpejar","so","instrument"],
   ["Partitura","notes","pentagrama","música","llegir","paper"],
   ["Metrònom","ritme","temps","clic","música","velocitat"],
-  ["Director d’orquestra","batuta","músics","orquestra","tempo","gestos"],
+  ["Director d’orquestra","batuta","músics","música","tempo","gestos"],
   ["Disc de vinil","tocadiscos","música","solcs","rodó","agulla"],
   ["Disc compacte","música","lector","rodó","digital","plàstic"],
   ["Lectura","llibres","pàgines","llegir","històries","lletres"],
@@ -743,7 +743,7 @@ oci:[
   ["Diari","notícies","paper","periodista","llegir","actualitat"],
   ["Mots encreuats","paraules","caselles","definicions","horitzontal","vertical"],
   ["Sudoku","nombres","quadrícula","nou","lògica","caselles"],
-  ["Sopa de lletres","paraules","lletres","trobar","quadrícula","cercar"],
+  ["Sopa de lletres","paraules","passatemps","trobar","quadrícula","cercar"],
   ["Dòmino","fitxes","punts","parelles","taula","jugar"],
   ["Dames","tauler","fitxes","diagonal","capturar","blanc"],
   ["Parxís","dau","fitxes","colors","tauler","casella"],
@@ -752,7 +752,7 @@ oci:[
   ["Dau","sis","cares","punts","llançar","atzar"],
   ["Joc de memòria","parelles","cartes","girar","recordar","tauler"],
   ["Endevinalla","pregunta","resposta","pista","pensar","endevinar"],
-  ["Cub de colors","girar","cares","colors","quadrats","resoldre"],
+  ["Cub de colors","girar","cares","trencaclosques","quadrats","resoldre"],
   ["Jo-jo","fil","pujar","baixar","joguina","girar"],
   ["Baldufa","girar","cordill","punta","joguina","terra"],
   ["Estel","vent","fil","volar","cel","joguina"],
@@ -797,7 +797,7 @@ oci:[
   ["Mímica","gestos","sense parlar","endevinar","mans","actuar"],
   ["Improvisació","espontani","escena","crear","sense guió","teatre"],
   ["Cursa de sacs","saltar","sac","festa","meta","cames"],
-  ["Salt de corda","corda","saltar","ritme","peus","exercici"],
+  ["Salt de corda","pati","saltar","ritme","peus","exercici"],
   ["Frisbee","disc","llançar","volar","parc","atrapar"],
   ["Paintball","pintura","equip","boles","màscara","joc"],
   ["Salt de llargada","córrer","saltar","sorra","metres","pista"],
@@ -887,7 +887,7 @@ mon:[
   ["Molsa","verd","humitat","pedra","bosc","planta"],
   ["Rosa","flor","espines","vermella","Sant Jordi","pètals"],
   ["Tulipa","flor","bulb","primavera","Holanda","pètals"],
-  ["Gira-sol","flor","groc","sol","llavors","girar"],
+  ["Gira-sol","flor","groc","oli","llavors","girar"],
   ["Margarida","flor","blanca","pètals","groc","camp"],
   ["Orquídia","flor","planta","tropical","pètals","test"],
   ["Rosella","flor","vermella","camp","pètals","blat"],
@@ -905,7 +905,7 @@ mon:[
   ["Nebulosa","núvol","gas","espai","estrelles","colors"],
   ["Constel·lació","estrelles","figura","cel","nit","mapa"],
   ["Eclipsi","Sol","Lluna","ombra","cel","tapar"],
-  ["Arc de Sant Martí","colors","pluja","sol","arc","cel"],
+  ["Arc de Sant Martí","colors","pluja","sol","llum","cel"],
   ["Núvol","cel","aigua","blanc","pluja","flotar"],
   ["Pluja","aigua","núvols","mullar","gotes","cel"],
   ["Neu","fred","blanca","hivern","flocs","gel"],
@@ -959,7 +959,7 @@ mon:[
   ["Farmàcia","medicaments","creu","recepta","farmacèutic","salut"],
   ["Dentista","dents","consulta","boca","càries","revisió"],
   ["Comissaria","policia","denúncia","agents","oficina","seguretat"],
-  ["Parc de bombers","foc","camions","bombers","mànega","alarma"],
+  ["Parc de bombers","foc","camions","emergència","mànega","alarma"],
   ["Jutjat","jutge","judici","llei","advocats","edifici"],
   ["Presó","cel·la","reclusos","barrots","tancats","condemna"],
   ["Església","campanar","missa","altar","creu","temple"],
@@ -1013,17 +1013,20 @@ mon:[
 ]
 };
 const decks=Object.entries(raw).flatMap(([cat,rows])=>rows.map(([word,...bad])=>({cat,word,bad})));
+// Selecció editorial: noms quotidians, sense edats inventades, en totes cinc categories.
+const familyWords=Object.fromEntries(Object.entries({"animals": "Pingüí|Girafa|Pop|Esquirol|Granota|Papallona|Dofí|Gat|Elefant|Tortuga|Abella|Cavall|Llop|Cargol|Lleó|Tigre|Zebra|Rinoceront|Hipopòtam|Ós|Panda|Coala|Cangur|Guineu|Gos|Conill|Hàmster|Ratolí|Porc|Vaca|Ovella|Cabra|Ruc|Camell|Cérvol|Senglar|Eriçó|Ratpenat|Lloro|Canari|Gallina|Gall|Ànec|Cigne|Flamenc|Estruç|Mussol|Tauró|Balena|Foca|Sardina|Calamar|Medusa|Cranc|Cocodril|Camaleó|Serp|Formiga|Vespa|Marieta|Mosca|Mosquit|Aranya", "casa": "Paraigua|Rellotge|Coixí|Nevera|Raspall de dents|Mirall|Clau|Motxilla|Espelma|Tisores|Mitjó|Llanterna|Aspiradora|Sofà|Cadira|Taula|Llit|Matalàs|Manta|Armari|Calaix|Catifa|Cortina|Finestra|Porta|Timbre|Escala|Ventilador|Bombeta|Quadre|Gerro|Despertador|Calendari|Termòmetre|Sabó|Xampú|Tovallola|Dutxa|Banyera|Vàter|Aixeta|Rentadora|Escombra|Forn|Microones|Olla|Cullera|Forquilla|Ganivet|Plat|Got|Tassa|Ampolla|Maleta|Barret|Bufanda|Sabata|Pantalons|Samarreta|Pijama|Jaqueta|Ulleres|Anell|Botó|Martell|Corda|Pila|Telèfon|Televisor|Ordinador|Teclat|Llibreta|Bolígraf|Llapis|Goma d’esborrar|Estoig|Lupa", "menjar": "Truita|Mandarina|Crispetes|Xocolata|Sopa|Entrepà|Meló|Patata|Formatge|Gelat|Croqueta|Llimona|Macarrons|Síndria|Poma|Pera|Plàtan|Taronja|Préssec|Pruna|Cirera|Maduixa|Raïm|Pinya|Mango|Coco|Pastanaga|Tomàquet|Cogombre|Enciam|Bròquil|Carbassa|Pebrot|Ceba|Pèsol|Llenties|Arròs|Pa|Galeta|Magdalena|Croissant|Bunyol|Pastís|Flam|Iogurt|Mantega|Llet|Ou|Pernil|Botifarra|Fuet|Pollastre|Hamburguesa|Mandonguilla|Espaguetis|Canelons|Pizza|Escudella|Crep|Gofre|Donut|Torró|Castanya|Ametlla|Nou|Oliva|Mel|Melmelada|Sucre|Sal|Canyella|Maionesa|Quètxup|Suc|Llimonada|Cafè|Te", "oci": "Bicicleta|Futbol|Pirata|Cinema|Escacs|Guitarra|Puzle|Natació|Circ|Màgia|Voleibol|Teatre|Esquí|Dibuix|Excursió|Bàsquet|Handbol|Tennis|Ping-pong|Golf|Petanca|Bitlles|Dards|Escalada|Gimnàstica|Boxa|Karate|Surf|Patinatge|Monopatí|Trineu|Acampada|Picnic|Barbacoa|Fotografia|Ràdio|Concert|Dansa|Karaoke|Piano|Violí|Flauta|Trompeta|Tambor|Lectura|Còmic|Conte|Sudoku|Sopa de lletres|Dòmino|Dames|Parxís|Joc de l’oca|Cartes|Dau|Joc de memòria|Endevinalla|Cub de colors|Jo-jo|Baldufa|Estel|Marioneta|Disfressa|Màscara|Pintura|Patinet|Gronxador|Tobogan|Llits elàstics|Pessebre|Carnaval|Gegants|Festa major|Bingo|Mímica|Cursa de sacs|Salt de corda|Malabars", "mon": "Far|Volcà|Desert|Biblioteca|Tren|Pont|Museu|Cascada|Mercat|Muntanya|Fira|Castell|Autobús|Bosc|Platja|Illa|Riu|Llac|Font|Cova|Selva|Camp|Hort|Pi|Roure|Olivera|Palmera|Cactus|Rosa|Tulipa|Gira-sol|Margarida|Estrella|Lluna|Sol|Planeta|Arc de Sant Martí|Núvol|Pluja|Neu|Boira|Vent|Tempesta|Llamp|Tro|Poble|Ciutat|Barri|Plaça|Carrer|Semàfor|Carretera|Autopista|Túnel|Aeroport|Estació|Metro|Taxi|Avió|Helicòpter|Vaixell|Submarí|Ascensor|Escola|Hospital|Farmàcia|Dentista|Parc de bombers|Església|Torre|Piràmide|Estàtua|Parc|Jardí|Zoo|Aquari|Piscina|Gimnàs|Hotel|Càmping|Restaurant|Fleca|Supermercat|Perruqueria|Banc|Granja|Molí"}).map(([cat,words])=>[cat,new Set(words.split("|"))]));
+const familyDeck=decks.filter(c=>familyWords[c.cat].has(c.word));
 const $=id=>document.getElementById(id);let state=null,tick=null,deadline=0,remaining=0,paused=false,deck=[],seen=new Set();
 const portal=()=>{try{return window!==window.parent&&window.parent.LaTaula?.isShell?window.parent.LaTaula:null}catch{return null}};
 const telemetry=()=>{try{return window!==window.parent?window.parent.RemenaTelemetry:null}catch{return null}};
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function show(id){for(const x of ['setup','turn','playing','summary','final'])$(x).hidden=x!==id;$('play').hidden=id==='setup'}
 function sign(n){return n>0?'+'+n:String(n)}
-function config(){return{names:[$('nameA').value.trim()||'Equip blau',$('nameB').value.trim()||'Equip taronja'],duration:+$('seconds').value,rounds:+$('rounds').value,cat:$('category').value,limit:$('difficulty').value==='family'?3:5}}
-function refreshDeck(){let pool=decks.filter(c=>state.cfg.cat==='all'||c.cat===state.cfg.cat);let all=pool.filter(c=>!seen.has(c.word));if(!all.length){seen.clear();all=pool}deck=shuffle(all.slice())}
+function config(){return{names:[$('nameA').value.trim()||'Blau',$('nameB').value.trim()||'Taronja'],duration:+$('seconds').value,rounds:+$('rounds').value,cat:$('category').value,limit:$('difficulty').value==='family'?3:5}}
+function refreshDeck(){let pool=(state.cfg.limit===3?familyDeck:decks).filter(c=>state.cfg.cat==='all'||c.cat===state.cfg.cat);let all=pool.filter(c=>!seen.has(c.word));if(!all.length){seen.clear();all=pool}deck=shuffle(all.slice())}
 function take(){if(!deck.length)refreshDeck();let c=deck.pop();seen.add(c.word);return c}
 function displayCard(){const c=state.card;$('cardCategory').textContent=labels[c.cat];$('word').textContent=c.word;$('forbidden').replaceChildren(...c.bad.slice(0,state.cfg.limit).map(s=>{const el=document.createElement('span');el.textContent=s;return el}));$('passes').textContent=state.passes;$('skip').disabled=paused||state.passes===0;$('undo').disabled=paused||!state.events.length;$('correct').disabled=paused;$('wrong').disabled=paused}
-function updateScores(){$('labelA').textContent=state.cfg.names[0];$('labelB').textContent=state.cfg.names[1];$('pointsA').textContent=state.scores[0];$('pointsB').textContent=state.scores[1];$('scoreA').classList.toggle('active',state.team===0);$('scoreB').classList.toggle('active',state.team===1)}
+function updateScores(){$('labelA').textContent=state.cfg.names[0];$('labelB').textContent=state.cfg.names[1];for(const [id,i] of [['labelA',0],['labelB',1]]){$(id).title=state.cfg.names[i];$(id).setAttribute('aria-label',state.cfg.names[i]);}$('pointsA').textContent=state.scores[0];$('pointsB').textContent=state.scores[1];$('scoreA').classList.toggle('active',state.team===0);$('scoreB').classList.toggle('active',state.team===1)}
 function timeText(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function updateTimer(){let ms=paused?remaining:Math.max(0,deadline-Date.now());$('timer').textContent=timeText(ms);$('timer').classList.toggle('danger',ms<=10000);$('timebar').style.width=(ms/(state.cfg.duration*1000)*100)+'%';if(!paused&&ms<=0)finishTurn()}
 function stopTimer(){clearInterval(tick);tick=null;paused=false}
@@ -1034,7 +1037,8 @@ function begin(){if($('turn').hidden)return;if(state.turn===0)state.tracking=tel
 function move(type){if($('playing').hidden||paused||!state.card)return;if(Date.now()>=deadline){finishTurn();return}if(type==='skip'&&state.passes===0)return;const delta=type==='correct'?1:type==='wrong'?-1:0;state.events.push({type,delta,card:state.card});state.scores[state.team]+=delta;if(type==='skip')state.passes--;state.card=take();displayCard();updateScores();$('announce').textContent=type==='correct'?'Encert! Un punt.':type==='wrong'?'Paraula prohibida. Menys un punt.':'Carta passada.'}
 function undo(){if(paused||$('playing').hidden||!state.events.length)return;const e=state.events.pop();state.scores[state.team]-=e.delta;if(e.type==='skip')state.passes++;if(state.card){deck.push(state.card);seen.delete(state.card.word)}state.card=e.card;updateScores();displayCard();$('announce').textContent='Última acció desfeta.'}
 function togglePause(){if($('playing').hidden)return;if(paused){deadline=Date.now()+remaining;paused=false;$('pause').textContent='Pausa';$('word').hidden=false;$('forbidden').hidden=false}else{remaining=Math.max(0,deadline-Date.now());paused=true;$('pause').textContent='Continua';$('word').hidden=true;$('forbidden').hidden=true}displayCard();updateTimer()}
-function finishTurn(){if($('playing').hidden)return;stopTimer();$('word').hidden=false;$('forbidden').hidden=false;let r={team:state.team,round:round(),correct:0,wrong:0,skip:0,points:0};for(const e of state.events){r[e.type]++;r.points+=e.delta}state.history.push(r);$('summaryRound').textContent='Ronda '+r.round;$('summaryTeam').textContent=state.cfg.names[r.team];$('sumCorrect').textContent=r.correct;$('sumWrong').textContent=r.wrong;$('sumSkip').textContent=r.skip;$('sumPoints').textContent=sign(r.points)+' punts';$('next').textContent=state.turn+1===state.cfg.rounds*2?'Veure el resultat':'Següent torn';show('summary')}
-function next(){if($('summary').hidden)return;state.turn++;if(state.turn<state.cfg.rounds*2){prepareTurn();return}const [a,b]=state.scores;state.team=-1;if(state.tracking){telemetry()?.finish(state.tracking);state.tracking=null}updateScores();$('winner').textContent=a===b?'Empat!':'Guanya '+state.cfg.names[a>b?0:1]+'!';$('finalText').textContent=state.cfg.names[0]+' '+a+' · '+b+' '+state.cfg.names[1];$('history').replaceChildren(...state.history.map(h=>{let tr=document.createElement('tr');for(const v of [h.round,state.cfg.names[h.team],h.correct,sign(h.points)]){let td=document.createElement('td');td.textContent=v;tr.append(td)}return tr}));show('final')}
-function reset(force=false){if(!$('playing').hidden&&!force&&!confirm('Vols sortir de la partida en curs?'))return;if(state?.tracking)telemetry()?.abandon(state.tracking);stopTimer();$('word').hidden=false;$('forbidden').hidden=false;show('setup');state=null}
-$('start').onclick=()=>newGame(config());$('ready').onclick=begin;$('correct').onclick=()=>move('correct');$('wrong').onclick=()=>move('wrong');$('skip').onclick=()=>move('skip');$('undo').onclick=undo;$('pause').onclick=togglePause;$('end').onclick=finishTurn;$('next').onclick=next;$('rematch').onclick=()=>newGame(state.cfg);$('reconfigure').onclick=()=>reset(true);$('reset').onclick=()=>reset();window.RemenaExitHooks={pause(){const changed=state&&!$('playing').hidden&&!paused;if(changed)togglePause();return changed},resume(changed){if(changed&&state&&!$('playing').hidden&&paused)togglePause()},cleanup(){if(state?.tracking)telemetry()?.abandon(state.tracking);if(state)state.tracking=null;stopTimer()}};$('returnPortal').onclick=()=>window.LaTaula?.goHome();$('fullscreen').onclick=async()=>{if(window.LaTaula){await window.LaTaula.toggleFullscreen();return}try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('fullscreen').setAttribute('title','Pantalla completa no disponible en aquest navegador')}};document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'⊡':'⛶'});document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('playing').hidden&&!paused)togglePause()});
+function finishTurn(){if($('playing').hidden)return;if($('endConfirm').open)$('endConfirm').close();stopTimer();$('word').hidden=false;$('forbidden').hidden=false;let r={team:state.team,round:round(),correct:0,wrong:0,skip:0,points:0};for(const e of state.events){r[e.type]++;r.points+=e.delta}state.history.push(r);$('summaryRound').textContent='Ronda '+r.round;$('summaryTeam').textContent=state.cfg.names[r.team];$('sumCorrect').textContent=r.correct;$('sumWrong').textContent=r.wrong;$('sumSkip').textContent=r.skip;$('sumPoints').textContent=sign(r.points)+' punts';$('next').textContent=state.turn+1===state.cfg.rounds*2?'Veure el resultat':'Següent torn';show('summary')}
+function next(){if($('summary').hidden)return;state.turn++;if(state.turn<state.cfg.rounds*2){prepareTurn();return}const [a,b]=state.scores;state.team=-1;if(state.tracking){telemetry()?.finish(state.tracking);state.tracking=null}updateScores();$('winner').textContent=a===b?'Empat!':'Guanya '+state.cfg.names[a>b?0:1]+'!';$('finalText').textContent=state.cfg.names[0]+' '+a+' · '+b+' '+state.cfg.names[1];$('history').replaceChildren(...state.history.map(h=>{let tr=document.createElement('tr');for(const v of [h.round,state.cfg.names[h.team],h.correct,h.wrong,h.skip,sign(h.points)]){let td=document.createElement('td');td.textContent=v;tr.append(td)}return tr}));show('final')}
+function activeGame(){return !!state&&$('setup').hidden&&$('final').hidden}
+function reset(force=false){if(activeGame()&&!force){const hooks=window.RemenaExitHooks,was=hooks.pause();if(!confirm('Vols abandonar la partida en curs? Perdràs els punts acumulats.')){hooks.resume(was);return}}if(state?.tracking)telemetry()?.abandon(state.tracking);stopTimer();$('word').hidden=false;$('forbidden').hidden=false;show('setup');state=null}
+$('start').onclick=()=>newGame(config());$('ready').onclick=begin;$('correct').onclick=()=>move('correct');$('wrong').onclick=()=>move('wrong');$('skip').onclick=()=>move('skip');$('undo').onclick=undo;$('pause').onclick=togglePause;$('end').onclick=()=>{if($('playing').hidden)return;if((paused?remaining:deadline-Date.now())<=0){finishTurn();return}if(!$('endConfirm').open)$('endConfirm').showModal()};$('endNo').onclick=()=>$('endConfirm').close();$('endYes').onclick=finishTurn;$('next').onclick=next;$('rematch').onclick=()=>newGame(state.cfg);$('reconfigure').onclick=()=>reset(true);$('reset').onclick=()=>reset();window.RemenaExitHooks={pause(){const changed=state&&!$('playing').hidden&&!paused;if(changed)togglePause();return changed},resume(changed){if(changed&&state&&!$('playing').hidden&&paused)togglePause()},cleanup(){if(state?.tracking)telemetry()?.abandon(state.tracking);if(state)state.tracking=null;stopTimer()}};$('returnPortal').onclick=()=>{if(portal()){return window.LaTaula.goHome()}const hooks=window.RemenaExitHooks,was=hooks.pause();if(activeGame()&&!confirm('Vols abandonar la partida en curs? Perdràs els punts acumulats.')){hooks.resume(was);return}hooks.cleanup();location.href='./?v=37'};$('fullscreen').onclick=async()=>{if(window.LaTaula){await window.LaTaula.toggleFullscreen();return}try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('fullscreen').setAttribute('title','Pantalla completa no disponible en aquest navegador')}};document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'⊡':'⛶'});document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('playing').hidden&&!paused)togglePause()});
