@@ -95,3 +95,51 @@ dialog{max-width:min(92vw,460px);max-height:90dvh;overflow:auto;border:4px ridge
 #ownPane.under-attack h2{color:#fff3a7;text-shadow:0 0 7px #ffe454}
 @keyframes mark-rival{from{box-shadow:inset 0 0 2px #fff4a8,0 0 4px #ffe75a}to{box-shadow:inset 0 0 13px #fff7c0,0 0 11px #ffe75a}}
 @media(prefers-reduced-motion:reduce){#ownBoard .cell.rival-impact{animation:none}}
+
+/* Invite QR stays on-device; the same private URL is encoded locally. */
+.invite-qr{display:grid;justify-items:center;gap:3px;color:#422a17;text-align:center;padding:3px 4px 5px}
+.invite-qr[hidden],#qrStatus[hidden]{display:none!important}
+.invite-qr-graphic{display:grid;place-items:center;background:#fff;border:4px ridge #d1a462;border-radius:12px;padding:4px;box-shadow:0 3px 5px #5a392d55}
+.invite-qr canvas{display:block;width:clamp(142px,25vh,220px);height:auto;max-width:100%;image-rendering:pixelated}
+.invite-qr>b{font:800 clamp(13px,3.8vw,17px)/1.1 MenaText,system-ui}
+.invite-qr>small{font-size:11px;color:#725139}
+.invite-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}
+.invite-actions button{min-width:0;padding:7px 5px;min-height:44px;font-size:clamp(13px,3.8vw,16px)}
+#inviteLink{font-size:12px;line-height:1.2}
+#qrStatus{font-size:12px;color:#8f2b1d}
+@media(min-width:650px) and (max-height:620px){
+ .lobby-card{width:min(100%,700px);padding:10px;gap:5px}
+ .lobby-card #inviteBox:not([hidden]){grid-template-columns:185px 1fr;grid-template-rows:auto auto;gap:6px 12px;align-items:center}
+ .invite-qr{grid-column:1;grid-row:1/3}
+ .invite-qr canvas{width:142px}
+ #inviteLink{grid-column:2;grid-row:1}
+ .invite-actions{grid-column:2;grid-row:2}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .lobby-card{padding:9px;gap:5px}
+ .lobby-card #inviteBox{gap:4px}
+ .invite-qr{gap:2px}
+ .invite-qr canvas{width:142px}
+ .lobby-card textarea{padding:5px}
+ .invite-actions button{min-height:38px}
+}
+@media(max-height:650px){
+ #lobby .menu-intro{padding:7px 8px}
+ #lobby .menu-intro h1{font-size:clamp(20px,5vw,25px)}
+ #lobby .menu-intro p{margin:3px 0;font-size:12px}
+ #lobbyHint{font-size:12px;line-height:1.2}
+ #lobbyBack,#retry{min-height:36px;padding:5px 10px}
+}
+@media(min-width:650px) and (max-height:620px){
+ #lobby{gap:4px}
+ #lobby .menu-intro{flex-shrink:0}
+ .lobby-card{padding:6px;gap:4px}
+ .invite-qr{padding:0;gap:2px}
+ .invite-qr canvas{width:142px}
+ .invite-qr-graphic{padding:1px}
+ .invite-qr>small{display:none}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .invite-qr canvas{width:160px}
+ .invite-qr-graphic{padding:2px}
+}

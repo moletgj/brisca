@@ -89,14 +89,35 @@ function schedule(){clearTimeout(timer);if(mode!=='solo'||over||paused||screen!=
 function clean(){clearAttackView();generation++;clearTimeout(timer);clearTimeout(retryTimer);stopped=true;paused=false;relay?.close();relay=null;connected=false;commitment=null;remoteHashes=[];remoteReveal=[];round=null;transcript=[];results.clear();pending=null;seq=0;role=null;room=null;key=null;secret=null;over=false;readyPending=false;stat('abandon')}
 const hash=new URLSearchParams(location.hash.slice(1));const invited=hash.get('game')==='flota'&&P.key(hash.get('room'))&&P.key(hash.get('key'));
 const peerRole=()=>role==='host'?'guest':'host';
-function invitation(){const u=new URL('./',location.href);u.searchParams.set('v','36');u.searchParams.set('joc','flota-online');u.hash=new URLSearchParams({game:'flota',room,key}).toString();return u.href}
+function invitation(){const u=new URL('./',location.href);u.searchParams.set('v','38');u.searchParams.set('joc','flota-online');u.hash=new URLSearchParams({game:'flota',room,key}).toString();return u.href}
 function send(m){return !!(connected&&relay?.send({gameCode:'flota',version:1,round,...m}))}
 function emit(m){transcript.push(m);send(m)}
 function sync(){if(!connected||!round)return;if(role==='host')send({type:'start'});for(const m of transcript)send(m)}
 function loadRound(id){generation++;round=id;commitment=null;remoteHashes=[];remoteReveal=[];transcript=[];results.clear();readyPending=false;resetBattle();setup()}
 function hostRound(){loadRound(P.salt());send({type:'start'})}
-function lobby(){show('lobby');$('inviteBox').hidden=role!=='host';$('inviteLink').value=role==='host'?invitation():'';$('lobbyStatus').textContent=connected?'Rival connectat!':'Esperant el rival…';$('copy').disabled=!relay?.open}
-function status(msg){if(screen==='lobby'){$('lobbyStatus').textContent=msg;$('retry').hidden=connected;$('copy').disabled=!relay?.open}else if(screen==='setup'){renderSetup();if(!connected)$('setupTip').textContent=msg}else if(screen==='play')renderPlay();else if(screen==='end'){$('rematch').disabled=!connected||!finalVerified||rematchMe||invalidRound;if(!invalidRound)$('verification').textContent=finalVerified?(connected?'Flotes verificades ✓':'Flotes verificades ✓ · Connexió en pausa'):msg}}
+let qrInviteLink='';
+function renderInviteQR(link){
+ const target=$('inviteQR'),graphic=$('inviteQRGraphic'),status=$('qrStatus');
+ if(!link||!relay?.open){target.hidden=true;return}
+ if(qrInviteLink===link&&graphic.firstElementChild){target.hidden=false;return}
+ qrInviteLink='';graphic.replaceChildren();
+ try{
+  if(typeof window.qrcode!=='function')throw Error('QR unavailable');
+  const qr=window.qrcode(0,'M');qr.addData(link,'Byte');qr.make();
+  const n=qr.getModuleCount(),pad=4,scale=5,canvas=document.createElement('canvas');
+  canvas.width=canvas.height=(n+2*pad)*scale;canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Codi QR de la invitació privada');
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#000';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect((c+pad)*scale,(r+pad)*scale,scale,scale);
+  graphic.append(canvas);qrInviteLink=link;target.hidden=false;status.hidden=true;
+ }catch{target.hidden=true;status.textContent='No s’ha pogut generar el QR. Pots copiar l’enllaç igualment.';status.hidden=false}
+}
+function inviteControls(){const host=role==='host',ready=host&&!!relay?.open;
+ $('inviteBox').hidden=!host;$('copy').disabled=!ready;$('shareInvite').disabled=!ready;
+ $('inviteLink').value=host?invitation():'';
+ renderInviteQR(ready?invitation():'');
+}
+function lobby(){show('lobby');$('retry').hidden=true;$('lobbyStatus').textContent=connected?'Rival connectat!':'Esperant el rival…';inviteControls();if(role!=='host')$('lobbyHint').textContent='Estem connectant amb l’amfitrió. Mantén aquesta pantalla oberta.';else $('lobbyHint').textContent='Envia l’enllaç privat o escaneja el QR amb l’altre mòbil. Mantén aquesta pantalla oberta.'}
+function status(msg){if(screen==='lobby'){$('lobbyStatus').textContent=msg;$('retry').hidden=!!relay?.open;inviteControls()}else if(screen==='setup'){renderSetup();if(!connected)$('setupTip').textContent=msg}else if(screen==='play')renderPlay();else if(screen==='end'){$('rematch').disabled=!connected||!finalVerified||rematchMe||invalidRound;if(!invalidRound)$('verification').textContent=finalVerified?(connected?'Flotes verificades ✓':'Flotes verificades ✓ · Connexió en pausa'):msg}}
 function onlineStart(as){clean();mode='online';role=as;stopped=false;retries=0;if(as==='host'){room=P.salt();key=P.salt();secret=P.salt()}else{room=hash.get('room');key=hash.get('key')}lobby();connect()}
 function connect(){if(stopped)return;relay?.close();let instance;const failure=msg=>{if(relay!==instance||stopped)return;connected=false;status(msg);if((msg.includes('interrompuda')||msg.includes('perduda'))&&retries<5){clearTimeout(retryTimer);retryTimer=setTimeout(connect,Math.min(8000,900*2**retries++))}};
  const onPeer=p=>{if(relay!==instance||stopped)return;connected=p;retries=0;if(!p){status('Esperant el rival. Mantén la pàgina oberta.');return}if(role==='host'&&!round)hostRound();else if(round)sync();status('Rival connectat!')};
@@ -133,7 +154,7 @@ function openRules(){if(rulesOpen)return;rulesOpen=true;rulesPause=window.Remena
 function resumeRules(){if(!rulesOpen)return;rulesOpen=false;window.RemenaExitHooks.resume(rulesPause)}
 $('rules').addEventListener('close',resumeRules);$('ruleBtn').onclick=$('menuRules').onclick=openRules;$('ruleClose').onclick=()=>{$('rules').close();resumeRules()};
 $('solo').onclick=()=>show('difficulty');$('online').onclick=()=>onlineStart('host');document.querySelectorAll('[data-level]').forEach(x=>x.onclick=()=>startSolo(Number(x.dataset.level)));$('backMenu').onclick=back;$('lobbyBack').onclick=back;
-$('retry').onclick=$('playRetry').onclick=$('setupRetry').onclick=()=>connect();$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(invitation());notify('Enllaç copiat!')}catch{$('inviteLink').focus();$('inviteLink').select();notify('Selecciona i copia l’enllaç.')}};
+$('retry').onclick=$('playRetry').onclick=$('setupRetry').onclick=()=>connect();$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(invitation());notify('Enllaç copiat!')}catch{$('inviteLink').focus();$('inviteLink').select();notify('Selecciona i copia l’enllaç.')}};$('shareInvite').onclick=async()=>{if(!relay?.open||role!=='host')return;const link=invitation();if(navigator.share){try{await navigator.share({title:'Enfonsa la flota! · Remena',url:link})}catch(e){if(e.name!=='AbortError')notify('No s’ha pogut compartir. Copia l’enllaç.')}}else $('copy').click()};
 $('rotate').onclick=rotate;$('random').onclick=()=>{rememberPlacement();setFleet(E.random())};$('undoSetup').onclick=undoPlacement;$('setupBoard').addEventListener('pointerleave',()=>{if(!gesture?.dragging)clearPreview()});$('ready').onclick=setReady;$('enemyTab').onclick=()=>{if(attackView)return;tab='enemy';renderPlay()};$('ownTab').onclick=()=>{tab='own';aim=null;renderPlay()};$('shoot').onclick=localFire;
 $('rematch').onclick=()=>{if(mode==='solo'){setup();return}if(connected&&over&&finalVerified&&!invalidRound&&!rematchMe){rematchMe=true;emit({type:'rematch'});$('rematch').disabled=true;$('verification').textContent='Esperant el rival…';nextRound()}};
 $('endMenu').onclick=back;
