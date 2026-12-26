@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ca">
 
-<head><script src="taula-entry.js?v=32"></script>
+<head><script src="taula-entry.js?v=35"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Memory Colibrí - Lliga Pro & 1vs1</title>
     
-    <link rel="stylesheet" href="taula-ui.css"><link rel="stylesheet" href="memory.css?v=32">
+    <link rel="stylesheet" href="taula-ui.css"><link rel="stylesheet" href="memory.css?v=35">
 
 <style>.portal-return,.veu-portal,#portalHome,#returnPortal,a#return,header>a.circle[href="./"],#exitBtn,#leaveLan,#leaveResult{display:none!important}</style></head>
 
@@ -133,7 +133,7 @@
         <button type="button" class="mc-quick-option" data-quick="time" aria-pressed="false" onclick="setQuickChoice('time')"><img src="mc-quick-time.webp" alt="Contrarellotge"></button>
         <button type="button" class="mc-quick-option" data-quick="survival" aria-pressed="false" onclick="setQuickChoice('survival')"><img src="mc-quick-survival.webp" alt="Supervivència"></button></div>
         <section class="mc-paper-box mc-size-panel"><h3>Mida del tauler</h3><div class="mc-size-options" role="group" aria-label="Mida del tauler"><button type="button" data-size="small" onclick="setQuickSize('small')" aria-pressed="false"><b>12</b> cartes</button><button type="button" class="selected" data-size="medium" onclick="setQuickSize('medium')" aria-pressed="true"><b>20</b> cartes</button><button type="button" data-size="large" onclick="setQuickSize('large')" aria-pressed="false"><b>30</b> cartes</button></div><p id="mc-quick-detail">Sense pressió · Troba totes les parelles</p><button class="mc-cta green" id="mc-quick-start" onclick="startQuickSelection()">Juga ara ▶</button></section></div></div><div id="quick-rules-modal" class="modal-overlay" hidden></div><div id="game-interface">
-        <div class="mem-game-brand"><img src="memory-icon.webp" alt=""><div><i>Remena!</i><strong>MEMORY COLIBRÍ</strong></div></div><div class="hud-top">
+        <div class="mem-game-brand"><img src="memory-icon.webp" alt=""><div><strong>MEMORY COLIBRÍ</strong></div></div><div class="hud-top">
             <button class="mem-return mc-play-return" data-remena-exit onclick="mcExit()" type="button" aria-label="Torna a Remena">‹ Remena!</button>
             <div style="display: flex; gap: 10px; align-items: center;">
                 <div class="score-display" id="hud-score">0</div>
@@ -227,7 +227,7 @@
 
     <div id="briefing-modal" class="modal-overlay">
         <div class="modal-box">
-            <h2 id="briefing-title" style="color:var(--accent); margin-bottom:5px;">TITOL</h2>
+            <img id="mc-briefing-art" class="mc-submenu-hero" src="mc-home-adventure.webp" alt=""><h2 id="briefing-title" style="color:var(--accent); margin-bottom:5px;">TITOL</h2>
             <p id="briefing-subtitle" style="color:#666; margin-bottom:20px; font-weight:bold;">Subtítol</p>
             <div
                 style="background:#f8f9fa; border-radius:15px; padding:20px; margin-bottom:20px; text-align:left; color:#333; box-shadow: inset 0 0 10px rgba(0,0,0,0.05);">
@@ -283,7 +283,7 @@
     <div id="modal-overlay" class="modal-overlay">
         <div class="modal-box">
             <h2 id="modal-title" style="font-size: 2rem; margin-bottom: 5px;">FINAL</h2>
-            <div id="modal-msg" style="margin-bottom: 20px; font-size: 1rem; color: #555;">Text</div>
+            <div id="modal-msg" style="margin-bottom: 8px; font-size: 1rem; color: #555;">Text</div><div id="mem-result-stats" class="mem-result-stats"></div>
             <button id="btn-next-level" class="btn-game btn-action" style="display:none;"
                 onclick="nextAdventureLevel()">⏩ SEGÜENT NIVELL</button>
             <button id="btn-league-return" class="btn-game btn-action" style="display:none;"
@@ -294,11 +294,11 @@
 
     <div id="exit-modal" class="modal-overlay">
         <div class="modal-box">
-            <h2 style="color: var(--primary); margin-bottom: 15px;">Vols sortir?</h2>
+            <h2 id="pause-heading" style="color: var(--primary); margin-bottom: 15px;">Partida en pausa</h2>
             <p id="exit-msg" style="margin-bottom: 25px; color:#666">Si surts ara, perdràs el progrés.</p>
             <div style="display: flex; gap: 15px; justify-content: center;">
-                <button class="btn-game btn-action" onclick="cancelExit()" style="width:100px;">NO</button>
-                <button class="btn-game btn-cancel" onclick="confirmExit()" style="width:100px;">SÍ</button>
+                <button id="pause-continue" class="btn-game btn-action" onclick="cancelExit()">Continua jugant</button>
+                <button id="pause-quit" class="btn-game btn-cancel" onclick="askQuitGame()">Acaba la partida</button>
             </div>
         </div>
     </div>
@@ -407,25 +407,21 @@
     <!-- NOU MODAL CONFIG JUGADOR 2 - SIMPLIFICAT -->
     <div id="p2-setup-modal" class="modal-overlay">
         <div class="modal-box" style="max-width: 400px;">
-            <div class="modal-mode-banner banner-1v1">
-                <div class="banner-icon">
-                    <img src="mem-icon-dosjugadors.svg" alt="1 vs 1">
-                </div>
-            </div>
-            <h2 style="color: #8E2DE2; margin-bottom: 5px;">🎮 JUGADOR 2</h2>
-            <p style="color: #666; margin-bottom: 20px; font-size: 0.9rem;">Selecciona qui serà el teu rival:</p>
+            <img class="mc-submenu-hero mc-duel-submenu" src="mc-duel-hero.webp" alt="1 vs 1">
+            <h2 class="mc-wood-heading">Tria el jugador 2</h2>
+            <p class="mc-modal-intro">Selecciona un perfil o juga amb un convidat.</p>
 
             <div id="p2-saved-users" class="p2-users-grid"></div>
 
-            <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee;">
+            <div class="mc-profile-manage">
                 <button class="btn-game"
                     style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); margin-bottom: 8px;"
                     onclick="openUserModalFromP2Setup()">
-                    👤 Gestionar Usuaris
+                    👤 Gestiona perfils
                 </button>
             </div>
 
-            <button class="btn-game" style="background: #8E2DE2; margin-top: 10px;" onclick="confirmP2Setup()">✓
+            <button class="btn-game" style="background: #8E2DE2; margin-top: 10px;" id="p2-confirm" onclick="confirmP2Setup()">✓
                 COMENÇAR!</button>
             <button class="btn-game btn-cancel" style="background:#ccc; color:#555; margin-top:8px;"
                 onclick="soundManager.play('ui'); document.getElementById('p2-setup-modal').style.display='none'; resetTournament(); document.getElementById('bottom-nav').style.display='flex'; tournamentState.active=false;">Tornar</button>
@@ -441,7 +437,7 @@
     <!-- ROUND INTERMISSION MODAL -->
     <div id="round-intermission-modal" class="modal-overlay">
         <div class="modal-box">
-            <div class="intermission-header">
+            <img class="mc-submenu-hero mc-intermission-art" src="mc-duel-hero.webp" alt="Torneig"><div class="intermission-header">
                 <div class="intermission-round">Final de la Ronda <span id="intermission-round-num">1</span></div>
                 <div class="intermission-winner" id="intermission-winner-text">Guanyador: Jugador 1 🎉</div>
             </div>
@@ -466,7 +462,7 @@
     <div id="tournament-champion-modal" class="modal-overlay">
         <div class="modal-box">
             <div class="tournament-type-badge" id="champion-cup-badge">COPA CLÀSSICA</div>
-            <div class="champion-trophy">🏆</div>
+            <div class="champion-trophy"><img class="mc-champion-art" src="mc-record-trophy.webp" alt="Trofeu"></div>
             <div class="champion-title" id="champion-modal-title">CAMPIÓ!</div>
             <div class="champion-avatar" id="champion-avatar">🐶</div>
             <div class="champion-name" id="champion-name">Jugador 1</div>
@@ -518,4 +514,4 @@
         <div class="announcer-sub">EL TEU TORN</div>
     </div>
 
-    <script src="taula-ui.js?v=31"></script><script src="memory-assets.js"></script><script src="memory.js?v=32"></script></body></html>
+    <script src="taula-ui.js?v=31"></script><script src="memory-assets.js"></script><script src="memory.js?v=35"></script></body></html>

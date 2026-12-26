@@ -66,3 +66,19 @@ dialog{max-width:min(92vw,460px);max-height:90dvh;overflow:auto;border:4px ridge
  #play .battle-dock{grid-column:2;grid-row:4;align-self:end;width:100%;display:grid;gap:3px}
  #play .battle-dock #shoot{min-height:44px;font-size:17px}
 }
+/* Pointer-driven fleet placement. The grid remains fixed while a ship is under the finger. */
+#setupBoard,#setupBoard .cell,#shipChoices,#shipChoices .ship-choice{touch-action:none;user-select:none;-webkit-user-select:none}
+#setupBoard .cell[data-ship],#shipChoices .ship-choice{cursor:grab}
+#setup.ship-dragging,#setup.ship-dragging *{cursor:grabbing!important}
+#setupBoard .cell.selected-cell{outline:2px solid #ffe55f;outline-offset:-2px;background:#1a93ad}
+#setupBoard .boat.selected-boat img{filter:drop-shadow(0 1px 2px #142b30) drop-shadow(0 0 3px #ffe566)}
+#setupBoard .boat.drag-origin{opacity:.28}
+#setupBoard .cell.preview{z-index:3;opacity:.8}
+#setupBoard .cell.invalid{z-index:3;opacity:.85}
+.ship-ghost{position:fixed;z-index:9999;pointer-events:none;display:grid;place-items:center;filter:drop-shadow(0 3px 4px #062733) drop-shadow(0 0 5px #ffe997);opacity:.88}
+.ship-ghost img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.ship-ghost.vertical-ghost img{width:calc(var(--len)*100%);height:calc(100%/var(--len));position:absolute;transform:rotate(90deg)}
+.ship-ghost.bad-ghost{filter:drop-shadow(0 0 5px #f4482c) saturate(.5);opacity:.68}
+#shipChoices .ship-choice img{pointer-events:none;user-select:none;-webkit-user-drag:none}
+#setupNotice,#setupTip{line-height:1.15}
+#setup .fleet-tray>b{font-size:13px}

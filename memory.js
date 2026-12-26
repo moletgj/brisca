@@ -979,43 +979,14 @@
             }
         }
 
-        function renderP2SavedUsers() {
-            const cont = document.getElementById('p2-saved-users');
-            cont.innerHTML = '';
-
-            // Filter out current user (P1) from selection
-            const availableUsers = savedUsers.filter(u => u.name !== currentUser.name);
-
-            if (availableUsers.length === 0) {
-                cont.innerHTML = `
-                    <div style="text-align:center; padding:30px; color:#666;">
-                        <div style="font-size:2.5rem; margin-bottom:10px;">👤</div>
-                        <p style="margin-bottom:5px;">No hi ha altres usuaris.</p>
-                        <p style="font-size:0.85rem;">Crea'n un nou des de "Gestionar Usuaris"</p>
-                    </div>
-                `;
-                return;
-            }
-
-            // Auto-select first available user if none selected or current selection is P1
-            if (!tempPlayer2 || tempPlayer2.name === currentUser.name) {
-                tempPlayer2 = availableUsers[0];
-            }
-
-            availableUsers.forEach((u, i) => {
-                const div = document.createElement('div');
-                div.className = `p2-user-card ${u.name === tempPlayer2.name ? 'selected' : ''}`;
-                div.onclick = () => selectP2User(savedUsers.indexOf(u));
-
-                const rankInfo = getUserRankInfo(u);
-
-                div.innerHTML = `
-                    <div class="p2-user-avatar">${esc(u.avatar)}</div>
-                    <div class="p2-user-name">${esc(u.name)}</div>
-                    <div class="p2-user-rank" style="background:${rankInfo.bg}; color:white;">${rankInfo.name}</div>
-                `;
-                cont.appendChild(div);
-            });
+        function guestProfile(){return {...normalizeUser({name:currentUser.name==='Convidat'?'Jugador 2':'Convidat',avatar:'👤'}),isGuest:true}}
+        function renderP2SavedUsers(){
+            const cont=document.getElementById('p2-saved-users');cont.replaceChildren();
+            const availableUsers=savedUsers.filter(u=>u!==currentUser&&u.name!==currentUser.name);
+            if(!tempPlayer2||tempPlayer2===currentUser||(!tempPlayer2.isGuest&&!availableUsers.includes(tempPlayer2)))tempPlayer2=availableUsers[0]||guestProfile();
+            function card(u,isGuest){const btn=document.createElement('button');btn.type='button';btn.className='p2-user-card'+((isGuest?tempPlayer2.isGuest:u===tempPlayer2)?' selected':'');btn.setAttribute('aria-pressed',String(isGuest?!!tempPlayer2.isGuest:u===tempPlayer2));btn.onclick=()=>{tempPlayer2=isGuest?guestProfile():u;renderP2SavedUsers()};const rankInfo=getUserRankInfo(u);btn.innerHTML='<div class="p2-user-avatar">'+esc(u.avatar)+'</div><div class="p2-user-name">'+esc(u.name)+'</div><div class="p2-user-rank" style="background:'+rankInfo.bg+';color:white">'+(isGuest?'SENSE PERFIL':rankInfo.name)+'</div>';return btn}
+            cont.append(card(guestProfile(),true));for(const u of availableUsers)cont.append(card(u,false));
+            document.getElementById('p2-confirm').disabled=false;
         }
 
         function getUserRankInfo(user) {
@@ -1038,11 +1009,7 @@
             soundManager.play('ui');
 
             // Check if a valid P2 is selected
-            if (!tempPlayer2 || tempPlayer2.name === currentUser.name) {
-                // No valid P2 selected, show message
-                alert('Si us plau, selecciona un jugador o crea\'n un de nou des de "Gestionar Usuaris"');
-                return;
-            }
+            if (!tempPlayer2 || tempPlayer2.name === currentUser.name) tempPlayer2=guestProfile();
 
             document.getElementById('p2-setup-modal').style.display = 'none';
 
@@ -1209,7 +1176,7 @@
                 div.onclick = () => consultLevel(i);
                 segment.appendChild(div);
             }
-            document.getElementById('adventure-roadmap-modal').style.display = 'flex';document.getElementById('mc-adventure-level').textContent='Aventura · Nivell '+Math.min(curr,25)+'/25';requestAnimationFrame(()=>{const active=grid.querySelector('.current')||grid.querySelector('.final');if(active){const segment=active.parentElement;grid.scrollTop=segment.offsetTop+segment.offsetHeight-grid.clientHeight;}});
+            document.getElementById('adventure-roadmap-modal').style.display = 'flex';document.getElementById('mc-adventure-level').textContent=curr>25?'Aventura completada! ★':'Aventura · Nivell '+Math.min(curr,25)+'/25';requestAnimationFrame(()=>{const active=grid.querySelector('.current')||grid.querySelector('.final');if(active){const segment=active.parentElement;grid.scrollTop=segment.offsetTop+segment.offsetHeight-grid.clientHeight;}});
             // Show the continue button if there are more levels to play
             const continueBtn = document.getElementById('adventure-continue-btn');
             if (curr <= adventurePath.length) {
@@ -1257,7 +1224,7 @@
         function prepAdventure() {
             soundManager.play('ui');
             const lvl = currentUser.advLevel || 1;
-            if (lvl > adventurePath.length) { alert("Has completat tota l'aventura!"); return; }
+            if (lvl > adventurePath.length) { resetToMenu();openAdventureRoadmap();return; }
             const data = adventurePath[lvl - 1];
             let extraTxt = ""; if (data.mode === 'time') extraTxt = `${data.val} Seg`; if (data.mode === 'survival') extraTxt = `${data.val} Vides`;
             // Determinar mode correcte: 'vs' per duels d'aventura, 'solo' per la resta
@@ -1413,7 +1380,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
             });
         }
 
-        function showBriefing(cfg) {
+        function showBriefing(cfg) {const hero=document.getElementById("mc-briefing-art");if(hero)hero.src=cfg.type==="league"?"mc-league-arena.webp":cfg.type==="adventure"?"mc-home-adventure.webp":cfg.mode==="local"?"mc-duel-hero.webp":"mc-home-quick.webp";
             soundManager.play('ui'); pendingGameConfig = cfg;
             document.getElementById('briefing-title').innerText = cfg.title;
             document.getElementById('briefing-subtitle').innerText = cfg.desc;
@@ -1471,7 +1438,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
             // Hide all potential menus/modals
             document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
             gameState.active = true; gameState.paused = false;gameState.locked=false;gameState.adventureLevelNum=cfg.levelNum||null; gameState.type = cfg.type; gameState.mode = cfg.mode; gameState.subMode = cfg.subMode; gameState.boardSize = cfg.size;
-            gameState.matches = 0; gameState.flipped = []; gameState.locked = false; gameState.score = 0; gameState.cpuScore = 0; gameState.combo = 1; gameState.maxCombo = 1; gameState.livesLost = 0; gameState.turn = 'p1'; gameState.aiMemory = []; gameState.seconds = 0; gameState.lives = 0;
+            gameState.matches = 0; gameState.attempts=0;gameState.errors={p1:0,p2:0,cpu:0};gameState.playSeconds=0;gameState.flipped = []; gameState.locked = false; gameState.score = 0; gameState.cpuScore = 0; gameState.combo = 1; gameState.maxCombo = 1; gameState.livesLost = 0; gameState.turn = 'p1'; gameState.aiMemory = []; gameState.seconds = 0; gameState.lives = 0;
             gameState.specialMode = cfg.special || null; gameState.activeItems = cfg.items || {}; gameState.bombExploded = {}; gameState.hourglassUsed = {}; gameState.shuffleTriggered = false;gameState.shuffleDone=false;
             if (gameState.specialMode === 'flashlight') document.getElementById('flashlight-overlay').style.display = 'block'; else document.getElementById('flashlight-overlay').style.display = 'none';
             if (cfg.mode === 'solo') { if (cfg.subMode === 'time') gameState.seconds = cfg.extraVal; if (cfg.subMode === 'survival') gameState.lives = cfg.extraVal; }
@@ -1532,7 +1499,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
             }
         }
 
-        function gameLoop() { if (!gameState.active || gameState.paused) return; if (gameState.mode === 'solo' && gameState.subMode === 'time') { gameState.seconds--; if (gameState.seconds <= 0 && gameState.matches < gameState.totalPairs) gameOver('time'); } else { gameState.seconds++; } updateHUD(); }
+        function gameLoop() { if (!gameState.active || gameState.paused) return; gameState.playSeconds=(gameState.playSeconds||0)+1; if (gameState.mode === 'solo' && gameState.subMode === 'time') { gameState.seconds=Math.max(0,gameState.seconds-1); if (gameState.seconds <= 0 && gameState.matches < gameState.totalPairs) gameOver('time'); } else { gameState.seconds++; } updateHUD(); }
 
         function updateHUD() {
             const pair=document.getElementById('mem-pairs');if(pair)pair.textContent=gameState.matches+'/'+gameState.totalPairs;
@@ -1609,17 +1576,18 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
                 }
 
                 // Close to Win pulses (when 1 pair away from winning more than half)
-                const pairsToWin = Math.ceil(gameState.totalPairs / 2);
+                const pairsToWin = Math.floor(gameState.totalPairs / 2)+1;
                 const p1Close = gameState.score >= pairsToWin - 1 && gameState.score < pairsToWin;
                 const p2Close = gameState.cpuScore >= pairsToWin - 1 && gameState.cpuScore < pairsToWin;
 
                 card1.classList.toggle('close-to-win', p1Close);
                 card2.classList.toggle('close-to-win', p2Close);
+                for(const [card,active] of [[card1,gameState.turn==='p1'],[card2,gameState.turn!=='p1']]){card.querySelector('.turn-badge').textContent=active?'TORN':'';card.setAttribute('aria-current',active?'true':'false')}
 
                 // Show Last Match badge
                 const lastMatchEl = document.getElementById('last-match-badge');
                 if (lastMatchEl) {
-                    lastMatchEl.style.display = (p1Close || p2Close) ? 'block' : 'none';
+                    lastMatchEl.style.display = 'none';
                 }
 
                 if (gameState.mode === 'local') {
@@ -1701,7 +1669,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
 
             deck.forEach((card, index) => {
                 card.boardIdx = index; // Store unique board position
-                const el = document.createElement('div'); el.className = 'card'; el.dataset.index = index; el.onclick = () => cardClick(index);el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','Carta '+(index+1));el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cardClick(index)}};
+                const el = document.createElement('div'); el.className = 'card'; el.dataset.index = index; el.onclick = () => cardClick(index);el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','Carta '+(index+1));el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cardClick(index);return}const cols=Number(board.dataset.columns)||settings.cols,d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-cols,ArrowDown:cols}[e.key];if(d===undefined)return;for(let j=index+d;j>=0&&j<gameState.cards.length;j+=d){if(Math.abs(d)===1&&Math.floor(j/cols)!==Math.floor(index/cols))break;if(!gameState.cards[j].matched){e.preventDefault();gameState.cards[j].el.focus({preventScroll:true});break}}};
 
                 // Simple path logic (Phase 3 requirement: fallback to emoji if fail)
                 let src = cardArt(card.img);
@@ -1709,7 +1677,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
                 el.innerHTML = `
                         <div class="card-inner">
                             <div class="card-face card-front">
-                                <img id="img_${card.id}_${index}" src="${src}" onerror="handleImageError(this, '${card.emoji}')" alt="card">
+                                <img id="img_${card.id}_${index}" src="${src}" onerror="handleImageError(this, '${card.emoji}')" alt="">
                             </div>
                             <div class="card-face card-back"></div>
                         </div>`;
@@ -1758,13 +1726,13 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
 
         // Tournament bomb handling for Crazy Cup Camp Minat
         function handleTournamentBomb(c) {
-            gameState.locked=true;gameState.flipped.forEach(x=>x.el.classList.remove('flipped'));gameState.flipped=[];
+            gameState.locked=true;gameState.flipped.forEach(x=>{x.el.classList.remove('flipped');x.el.setAttribute('aria-label','Carta '+(x.boardIdx+1))});gameState.flipped=[];
             soundManager.play('bomb_boom');
             triggerExplosion(true);
 
             // Mark card as exploded
             c.matched = true;
-            c.el.classList.add('matched');
+            c.el.classList.add('matched');c.el.setAttribute('aria-disabled','true');c.el.setAttribute('aria-label','Bomba resolta');c.el.tabIndex=-1;
             c.el.style.opacity = '0.5';
 
             // Deduct score from current player
@@ -1821,20 +1789,21 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
         }
 
         function flipCard(idx, player) {
-            const c = gameState.cards[idx]; c.el.classList.add('flipped'); gameState.flipped.push(c);
+            const c = gameState.cards[idx]; c.el.classList.add('flipped'); c.el.setAttribute('aria-label','Carta '+(idx+1)+' · Figura '+(c.matchId+1));gameState.flipped.push(c);
             if (gameState.mode === 'vs') addToAIMemory(c);
-            if (gameState.flipped.length === 2) { gameState.locked = true; if (gameState.flipped[0].matchId === gameState.flipped[1].matchId) handleSuccess(player); else handleFail(player); }
+            if (gameState.flipped.length === 2) { gameState.attempts=(gameState.attempts||0)+1;gameState.locked = true; if (gameState.flipped[0].matchId === gameState.flipped[1].matchId) handleSuccess(player); else handleFail(player); }
         }
 
         function triggerExplosion(showText = true) {
             document.body.classList.add('shake-screen'); const overlay = document.getElementById('explosion-overlay'); overlay.style.display = 'block'; if (showText) showFloatingText(document.body, "BOOM!", true);
             setTimeout(() => { document.body.classList.remove('shake-screen'); overlay.style.display = 'none'; }, 500);
-            if (gameState.subMode === 'time') { gameState.seconds -= 10; if (gameState.seconds < 0) gameState.seconds = 0; } else if (gameState.subMode === 'survival') { gameState.lives -= 1; updateHUD(); if (gameState.lives <= 0) setGameTimeout(() => gameOver('dead'), 600); }
+            if (gameState.subMode === 'time') { gameState.seconds -= 10; if (gameState.seconds < 0) gameState.seconds = 0; } else if (gameState.subMode === 'survival') { gameState.lives -= 1;gameState.livesLost++; updateHUD(); if (gameState.lives <= 0) setGameTimeout(() => gameOver('dead'), 600); }
         }
 
         function handleSuccess(player) {
             soundManager.play('match'); gameState.matches++; const [c1, c2] = gameState.flipped;
             setGameTimeout(() => { c1.el.classList.add('matched'); c2.el.classList.add('matched'); }, 200); c1.matched = true; c2.matched = true;
+            for(const pairCard of [c1,c2]){pairCard.el.setAttribute('aria-label','Parella trobada · Carta '+(pairCard.boardIdx+1));pairCard.el.setAttribute('aria-disabled','true');pairCard.el.tabIndex=-1}
             if (gameState.mode === 'vs') gameState.aiMemory = gameState.aiMemory.filter(m => m.boardIdx !== c1.boardIdx && m.boardIdx !== c2.boardIdx);
 
             // Scoring
@@ -1926,7 +1895,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
         }
 
         function handleFail(player) {
-            soundManager.play('error'); const [c1, c2] = gameState.flipped; setGameTimeout(() => { c1.el.classList.add('shake'); c2.el.classList.add('shake'); }, 200);
+            gameState.errors=gameState.errors||{p1:0,p2:0,cpu:0};gameState.errors[player]=(gameState.errors[player]||0)+1;soundManager.play('error'); const [c1, c2] = gameState.flipped; setGameTimeout(() => { c1.el.classList.add('shake'); c2.el.classList.add('shake'); }, 200);
 
             if (gameState.mode === 'solo') {
                 // POWER: MONUMENTS (Shield)
@@ -1945,7 +1914,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
                     }
                 }
             }
-            setGameTimeout(() => { c1.el.classList.remove('flipped', 'shake'); c2.el.classList.remove('flipped', 'shake'); resetTurn(false, player); }, 1000);
+            setGameTimeout(() => { c1.el.classList.remove('flipped', 'shake'); c2.el.classList.remove('flipped', 'shake');for(const c of [c1,c2])c.el.setAttribute('aria-label','Carta '+(c.boardIdx+1)); resetTurn(false, player); }, 1000);
         }
 
         function resetTurn(matched, player) {
@@ -2078,12 +2047,15 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
         }
 
         function gameOver(reason) {
-            if(!gameState.active)return;if(reason!=='forfeit'){currentUser.completedGames=(currentUser.completedGames||0)+1;if(reason==='win'&&gameState.type==='quick'&&gameState.subMode==='classic'&&gameState.seconds>0)currentUser.bestQuickTime=Math.min(currentUser.bestQuickTime||Infinity,gameState.seconds);saveUsers()}gameState.active = false; clearInterval(gameState.timer);clearAllTimeouts();memEnd(reason!=='forfeit');const title = document.getElementById('modal-title'); const msg = document.getElementById('modal-msg'); const btnNext = document.getElementById('btn-next-level'); const btnLeague = document.getElementById('btn-league-return'); document.getElementById('modal-overlay').style.display = 'flex'; btnNext.style.display = 'none'; btnLeague.style.display = 'none'; let confetti = false;
+            if(!gameState.active)return;for(const id of ['special-card-popup','explosion-overlay','turn-announcer'])document.getElementById(id).style.display='none';document.body.classList.remove('shake-screen');if(reason!=='forfeit'){currentUser.completedGames=(currentUser.completedGames||0)+1;if(reason==='win'&&gameState.type==='quick'&&gameState.subMode==='classic'&&gameState.seconds>0)currentUser.bestQuickTime=Math.min(currentUser.bestQuickTime||Infinity,gameState.seconds);saveUsers()}gameState.active = false; clearInterval(gameState.timer);clearAllTimeouts();memEnd(reason!=='forfeit');const title = document.getElementById('modal-title'); const msg = document.getElementById('modal-msg'); const btnNext = document.getElementById('btn-next-level'); const btnLeague = document.getElementById('btn-league-return'); document.getElementById('modal-overlay').style.display = 'flex'; btnNext.style.display = 'none'; btnLeague.style.display = 'none'; let confetti = false;
 
             let coinReward = 0;
             if(reason==='win'&&gameState.type==='adventure'&&gameState.mode==='vs'&&gameState.score<=gameState.cpuScore)reason='loss';
+            const playerVictory=reason==='win'&&(gameState.mode==='solo'||gameState.score>gameState.cpuScore);
+            const summary=document.getElementById('mem-result-stats');summary.replaceChildren();
+            if(reason!=='forfeit'){const elapsed=gameState.playSeconds||0,attempts=gameState.attempts||0;const fields=[['Parelles',gameState.matches+'/'+gameState.totalPairs],['Encerts',attempts?Math.round(gameState.matches/attempts*100)+'%':'—'],['Temps',String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0')]];if(gameState.mode!=='solo')fields[1]=['Marcador',gameState.score+' : '+gameState.cpuScore];for(const [label,value] of fields){const item=document.createElement('div'),lab=document.createElement('span'),val=document.createElement('b');lab.textContent=label;val.textContent=value;item.append(lab,val);summary.append(item)}}
             if (reason === 'win') {
-                soundManager.play('win');
+                soundManager.play(playerVictory?'win':gameState.score<gameState.cpuScore?'lose':'match');
 
                 // Calculate Reward
                 if (gameState.type === 'league') coinReward = 50;
@@ -2100,7 +2072,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
                         currentUser.advLevel = curr + 1;
                         saveUsers();
                     }
-                    btnNext.style.display = 'inline-block'; confetti = true;
+                    btnNext.textContent=currentUser.advLevel>adventurePath.length?'🗺 Torna al mapa':'⏩ SEGÜENT NIVELL';btnNext.style.display = 'inline-block'; confetti = true;
                 } else if (gameState.type === 'league') {
                     let pts = 0; if (gameState.score > gameState.cpuScore) pts = 3; else if (gameState.score === gameState.cpuScore) pts = 1;
                     currentUser.matchesPlayed = (currentUser.matchesPlayed || 0) + 1;
@@ -2122,8 +2094,8 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
                         document.getElementById('modal-overlay').style.display = 'none';
 
                         // In tie, give win to the one with fewer errors or randomly choose
-                        const winner = tie ? (gameState.turn==='p1') : p1Won;
-                        endTournamentRound(winner);
+                        const e1=gameState.errors?.p1||0,e2=gameState.errors?.p2||0;const winner=tie?(e1===e2?gameState.turn==='p1':e1<e2):p1Won;
+                        if(winner){checkAchievements({type:'game_win'});if(gameState.boardSize==='large')checkAchievements({type:'hard_win'})}endTournamentRound(winner);
                         return;
                     }
 
@@ -2140,12 +2112,12 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
                 }
             }
             else {
-                soundManager.play('lose'); title.innerText = "GAME OVER"; msg.innerText = reason === 'time' ? "Temps esgotat." : "Has perdut."; if (gameState.type === 'league' || reason === 'forfeit') { currentUser.matchesPlayed = (currentUser.matchesPlayed || 0) + 1; saveUsers(); btnLeague.style.display = 'inline-block'; if (reason === 'forfeit') { title.innerText = "ABANDONAMENT"; msg.innerText = "Has perdut el partit (0 punts)."; } }
+                soundManager.play('lose'); title.innerText = "GAME OVER"; msg.innerText = reason === 'time' ? "Temps esgotat." : "Has perdut."; if (gameState.type === 'league' || reason === 'forfeit') { currentUser.matchesPlayed = (currentUser.matchesPlayed || 0) + 1; if(gameState.type==='league')simulateLeagueDay();saveUsers(); btnLeague.style.display = 'inline-block'; if (reason === 'forfeit') { title.innerText = "ABANDONAMENT"; msg.innerText = "Has perdut el partit (0 punts)."; } }
             }
             if (confetti) { startConfetti(); startFireworks(); showVictoryBanner(reason); setTimeout(() => fadeOutConfetti(), 4000); }
 
             // Check achievements on win
-            if (reason === 'win') {
+            if (playerVictory) {
                 checkAchievements({ type: 'game_win' });
                 // Check Flash (timer win with >20s remaining)
                 if (gameState.subMode === 'time' && gameState.seconds > 20) {
@@ -2329,7 +2301,8 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
         function showFloatingText(el, text, centered = false) { const r = el.getBoundingClientRect(); const d = document.createElement('div'); d.className = 'floating-text'; d.innerText = text; if (centered) { d.style.left = '50%'; d.style.top = '50%'; d.style.transform = 'translate(-50%, -50%)'; d.style.fontSize = '3rem'; d.style.zIndex = '300'; } else { d.style.left = (r.left + r.width / 2 - 20) + 'px'; d.style.top = (r.top) + 'px'; } document.body.appendChild(d); setGameTimeout(() => d.remove(), 1000); }
         function setGameTimeout(cb, ms) { const id = setTimeout(() => { activeTimeouts=activeTimeouts.filter(t=>t!==id); if(gameState.paused&&gameState.active){setGameTimeout(cb,100);return;} cb(); }, ms); activeTimeouts.push(id); }
         function clearAllTimeouts() { activeTimeouts.forEach(clearTimeout); activeTimeouts = []; }
-        function requestExit() { soundManager.play('ui'); gameState.paused = true; document.getElementById('exit-modal').style.display = 'flex'; if (gameState.type === 'league') document.getElementById('exit-msg').innerHTML = "<strong style='color:#ff4757'>ALERTA:</strong> Perdràs el partit (0 punts)."; else document.getElementById('exit-msg').innerText = "Si surts ara, perdràs el progrés."; }
+        function requestExit() {if(!gameState.active)return;soundManager.play('ui');gameState.paused=true;document.getElementById('pause-heading').textContent='Partida en pausa';document.getElementById('exit-msg').textContent='El temps i les jugades estan aturats.';document.getElementById('pause-continue').textContent='Continua jugant';document.getElementById('pause-quit').textContent='Acaba la partida';document.getElementById('pause-quit').onclick=askQuitGame;document.getElementById('exit-modal').style.display='flex'}
+        function askQuitGame(){document.getElementById('pause-heading').textContent='Vols acabar la partida?';document.getElementById('exit-msg').textContent=gameState.type==='league'?'Si l’acabes ara, perdràs el partit (0 punts).':'Si l’acabes ara, perdràs el progrés.';document.getElementById('pause-continue').textContent='No, continua';document.getElementById('pause-quit').textContent='Sí, acaba';document.getElementById('pause-quit').onclick=confirmExit}
         function cancelExit() { soundManager.play('ui'); gameState.paused = false; document.getElementById('exit-modal').style.display = 'none'; }
         function confirmExit() { soundManager.play('ui'); document.getElementById('exit-modal').style.display = 'none'; if (gameState.type === 'league') gameOver('forfeit'); else resetToMenu(); }
         function resetToMenu() { memEnd(false);resetTournament();document.querySelectorAll('.floating-text').forEach(e=>e.remove());document.getElementById('turn-announcer').style.display='none';soundManager.play('ui'); stopConfetti(); clearAllTimeouts(); clearInterval(gameState.timer); gameState.active = false; document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none'); document.getElementById('victory-banner').classList.remove('show'); document.getElementById('game-interface').style.display = 'none'; document.getElementById('main-header').style.display = 'flex'; document.getElementById('bottom-nav').style.display = 'flex'; document.getElementById('start-screen').style.display = 'flex'; document.getElementById('game-board').innerHTML = ''; updateProfileUI(); document.getElementById('explosion-overlay').style.display = 'none'; document.getElementById('flashlight-overlay').style.display = 'none'; document.getElementById('special-card-popup').style.display = 'none'; }
@@ -2549,7 +2522,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
             };
         }
 
-        function startConfetti() {
+        function startConfetti() {if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
             // burst initial
             for (let i = 0; i < 100; i++) { particles.push(createConfettiPiece(true, canvas.width / 2, canvas.height / 2)); }
             // rain continuous
@@ -2557,7 +2530,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
             if (!animationId) animateParticles();
         }
 
-        function startFireworks() {
+        function startFireworks() {if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
             if (victoryInterval) clearInterval(victoryInterval);
             launchFirework();
             victoryInterval = setInterval(() => {
@@ -2651,13 +2624,23 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
         }
 
     
-function fitBoard(){if(!gameState.active)return;const container=document.getElementById('game-board-container'),board=document.getElementById('game-board');const cols=window.innerWidth>window.innerHeight?Math.min(gameState.cards.length>20?8:6,gameState.cards.length):config.sizes[gameState.boardSize].cols,rows=Math.ceil(gameState.cards.length/cols);const gap=6, maxW=container.clientWidth-24,maxH=container.clientHeight-24,sz=Math.max(22,Math.min(116,(maxH-gap*(rows-1))/rows,(maxW-gap*(cols-1))/cols));board.style.gridTemplateColumns='repeat('+cols+', '+sz+'px)';board.style.width=(cols*sz+gap*(cols-1))+'px';board.style.maxWidth='100%'}
-window.addEventListener('resize',()=>requestAnimationFrame(fitBoard));
+function fitBoard(){
+ if(!gameState.active||!gameState.cards.length)return;
+ const container=document.getElementById('game-board-container'),board=document.getElementById('game-board'),count=gameState.cards.length;
+ const maxW=Math.max(1,container.clientWidth-16),maxH=Math.max(1,container.clientHeight-16),landscape=window.innerWidth>window.innerHeight,gap=maxW<370?4:6;
+ let best=null;for(let cols=2;cols<=Math.min(count,landscape?12:6);cols++){const rows=Math.ceil(count/cols),size=Math.min(116,(maxH-gap*(rows-1))/rows,(maxW-gap*(cols-1))/cols);if(size<1)continue;const empty=cols*rows-count;
+ const score=size-(empty?Math.min(7,empty*1.6):0)-(landscape?0:Math.abs(cols-config.sizes[gameState.boardSize].cols)*1.25);
+ if(!best||score>best.score)best={cols,rows,size,score}}
+ if(!best)return;const sz=Math.floor(best.size*10)/10;
+ board.style.gap=gap+'px';board.style.gridTemplateColumns='repeat('+best.cols+','+sz+'px)';board.style.width=(best.cols*sz+gap*(best.cols-1))+'px';board.style.maxWidth='100%';
+ board.dataset.columns=best.cols;board.dataset.rows=best.rows;
+}
+window.addEventListener('resize',()=>requestAnimationFrame(fitBoard));if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(fitBoard)).observe(document.getElementById('game-board-container'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&gameState.active&&!gameState.paused)requestExit()});
 
 function switchQuickRecordMode(m,e){hofState.quickMode=m;document.querySelectorAll('#record-quick-modes button').forEach(b=>b.classList.toggle('active',b===e));updateRankingList()}
-function showGameHelp(){if(!gameState.active)return;gameState.paused=true;document.getElementById('game-help-modal').style.display='flex'}
-function closeGameHelp(){document.getElementById('game-help-modal').style.display='none';gameState.paused=false}
+let helpWasPaused=false;function showGameHelp(){if(!gameState.active)return;helpWasPaused=gameState.paused;gameState.paused=true;document.getElementById('game-help-modal').style.display='flex'}
+function closeGameHelp(){document.getElementById('game-help-modal').style.display='none';gameState.paused=helpWasPaused}
 
 window.RemenaExitHooks={pause(){const was=gameState.paused;if(gameState.active)gameState.paused=true;return was},resume(was){gameState.paused=was},cleanup(){memEnd(false);clearAllTimeouts();clearInterval(gameState.timer);gameState.active=false}};
 
