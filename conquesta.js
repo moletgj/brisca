@@ -1,14 +1,15 @@
 'use strict';
 
-const E = window.Conquesta, W = window.ConquestaWorld;
+const E = window.Conquesta, maps = window.ConquestaWorld;
+let W=maps.terra;
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
-const COLORS = ['#52a0cf', '#dc964b', '#93b366', '#ad82c2'];
-const LIGHT = ['#aee2ff', '#ffd49a', '#d2e7a5', '#f0d0ff'];
-const SHADE = ['#2a5b82', '#946035', '#4b7049', '#694683'];
+const COLORS = ['#399de4', '#e7a139', '#77b747', '#b86bd0'];
+const LIGHT = ['#b2dfff', '#ffe4a0', '#e1ffa8', '#f3ccff'];
+const SHADE = ['#195384', '#825115', '#3b651d', '#633780'];
 const NAMES = ['Blau', 'Taronja', 'Verd', 'Lila'];
 const ART = ['cq-blue.webp', 'cq-orange.webp', 'cq-green.webp', 'cq-purple.webp'];
-const KEY = 'remena.conquesta.v1';
+const OLD='remena.conquesta.v1', KEY='remena.conquesta.v3';
 const icons = { reinforce: 'Reparteix reforços', attack: 'Conquesta una frontera', move: 'Reagrupa les tropes', end: 'Torn complet' };
 const dots = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const portrait = matchMedia('(orientation:portrait)');
@@ -145,15 +146,18 @@ function wireRegion(group,i){
   group.addEventListener('keydown',ev=>routeKeyboard(ev,i,group));
 }
 function syncBoard(){
-  if(legacyBoard===(s?.version===1))return;
+  if(legacyBoard===(s?.version===1)&&W===E.mapFor(s))return;
+  W=E.mapFor(s);clearGestures();
   buildMap();
 }
 function buildMap(){
   legacyBoard=s?.version===1;
   map.classList.toggle('world-map',!legacyBoard);
+  document.querySelector('.atlas-inlay strong').textContent=W.title.toUpperCase();
+  document.querySelector('.atlas-inlay small').textContent=W.id==='estels'?'ALBADA · BRUMA · CORAL · DUNA · ESCUMA · FOC':'AMÈRICA · EUROPA · ÀFRICA · ÀSIA · OCEANIA';
   $('mapwrap').classList.toggle('legacy',legacyBoard);
-  $('mapTitle').textContent=legacyBoard?'Mapa clàssic':'Mapamundi';
-  $('mapSub').textContent=legacyBoard?'PARTIDA DESADA · 24 REGIONS':'24 REGIONS · 6 CONTINENTS';
+  $('mapTitle').textContent=legacyBoard?'Mapa clàssic':W.title;
+  $('mapSub').textContent=legacyBoard?'PARTIDA DESADA · 24 REGIONS':W.regions.length+' REGIONS · 6 CONTINENTS';
   clearGestures();
   for(const id of ['water','land','seaRoutes','territories','geography','outlines','route'])$(id).replaceChildren();
   if(legacyBoard){
@@ -177,30 +181,30 @@ function buildMap(){
     const surface=svg('path',{d:path,class:'surface',fill:'url(#landColor'+(i%4)+')'});
     const shade=svg('path',{d:path,class:'province-shade'});
     const pawns=svg('g',{class:'map-pin',transform:'translate('+px+' '+py+')'});
-    const hit=svg('rect',{class:'pin-hit',x:-27,y:-20,width:54,height:42,rx:13});
-    const plaque=svg('path',{class:'pin-base',d:'M-21-17H21Q27-17 27-10V8Q27 16 21 16H8L0 23L-8 16H-21Q-27 16-27 8V-10Q-27-17-21-17Z'});
-    const pawn=svg('image',{class:'pawn',href:ART[i%4],x:-26,y:-19,width:29,height:36});
-    const units=svg('text',{class:'units',x:13,y:0},'3');
-    const [labelX,labelY,anchor]=({9:[0,-24,'middle'],10:[-32,3,'end'],11:[32,-17,'start'],13:[-32,3,'end']}[i]||[0,38,'middle']);
+    const hit=svg('circle',{class:'pin-hit',r:16});
+    const plaque=svg('circle',{class:'pin-base',r:12});
+    const pawn=svg('image',{class:'pawn'});
+    const units=svg('text',{class:'units',x:0,y:1},'3');
+    const [labelX,labelY,anchor]=[0,28,'middle'];
     const label=svg('text',{class:'name',x:labelX,y:labelY,'text-anchor':anchor},name);
     const mini=svg('text',{class:'abbr',x:labelX,y:labelY,'text-anchor':anchor},abr);
-    pawns.append(hit,plaque,pawn,units,label,mini);
+    pawns.append(hit,plaque,units,label,mini);
     group.append(surface,shade);
     // Pins stay above all land, but are still part of the same accessible selection.
     wireRegion(group,i);
     $('territories').append(group);
     const pinGroup=svg('g',{class:'region-pin','aria-hidden':'true','data-i':i});
     pinGroup.append(pawns);$('geography').append(pinGroup);
-    return {i,px,py,path,group,surface,pawn,units,pinGroup};
+    return {i,px,py,path,group,surface,pawn,units,pinGroup,pawns,mini,label};
   });
   const lakes=svg('path',{d:W.lakes,class:'atlas-lakes'});
   $('geography').prepend(lakes);
   applyZoom();
 }
 
-function load() {
+function load(key=KEY) {
   try {
-    const x = JSON.parse(localStorage.getItem(KEY));
+    const x = JSON.parse(localStorage.getItem(key));
     if (!E.valid(x)) return null;
     if (x.winner!==null && (!Number.isInteger(x.winner)||x.winner<0||x.winner>=x.n)) return null;
     if (x.last && (!Number.isInteger(x.last.a)||!Number.isInteger(x.last.b)||!E.namesFor(x)[x.last.a]||!E.namesFor(x)[x.last.b]||!Array.isArray(x.last.ad)||!Array.isArray(x.last.dd))) x.last=null;
@@ -210,7 +214,7 @@ function load() {
 }
 function save(){
   if(!s)return;
-  try {localStorage.setItem(KEY,JSON.stringify(s));$('saveWarning').hidden=true;}
+  try {localStorage.setItem(s.version===3?KEY:OLD,JSON.stringify(s));$('saveWarning').hidden=true;}
   catch {$('saveWarning').hidden=false;}
 }
 function telemetry(event) {
@@ -265,6 +269,7 @@ function paintMap() {
       r.pinGroup.classList.toggle('pin-target',isTarget&&!isDest);
     }
     r.units.textContent=t.units;
+    if(r.pinGroup)r.units.style.fontSize=(t.units>=100?9:t.units>=10?13:16)+'px';
     r.group.classList.toggle('quiet',human&&!eligible);
     r.group.classList.toggle('empty',t.units===1);
     r.group.setAttribute('aria-disabled',String(!eligible));
@@ -282,7 +287,7 @@ function paintMap() {
     $('outlines').append(svg('path',{d:regions[b].path,class:'outline-shadow'}),svg('path',{d:regions[b].path,class:'destination-outline'}));
     if(!legacyBoard&&W.lanes.some(l=>l.a===a&&l.b===b||l.a===b&&l.b===a))return;
     const start=regions[a], end=regions[b], dx=end.px-start.px, dy=end.py-start.py, l=Math.hypot(dx,dy)||1;
-    const inset=Math.min(.29*l, legacyBoard?51:31), x1=start.px+dx/l*inset, y1=start.py+dy/l*inset, x2=end.px-dx/l*inset, y2=end.py-dy/l*inset;
+    const inset=Math.min(.29*l, legacyBoard?51:16), x1=start.px+dx/l*inset, y1=start.py+dy/l*inset, x2=end.px-dx/l*inset, y2=end.py-dy/l*inset;
     const d='M'+x1+' '+y1+'Q'+((x1+x2)/2-dy/l*19)+' '+((y1+y2)/2+dx/l*19)+' '+x2+' '+y2;
     $('route').append(svg('path',{d,class:'route-under'}),svg('path',{d,class:'route-line'}));
   }
@@ -295,16 +300,18 @@ function paintPlayers() {
   $('round').textContent='· R'+s.round;
   $('round').setAttribute('aria-label','Ronda '+s.round);
   const controlled=E.count(s,leader);
-  $('missionCount').textContent=controlled+'/18';
-  $('missionFill').style.width=Math.min(100,controlled/18*100)+'%';
+  document.querySelectorAll('.goal').forEach(el=>el.textContent=E.goal(s));
+  $('bonus').hidden=s.version!==3;
+  $('missionCount').textContent=controlled+'/'+E.goal(s);
+  $('missionFill').style.width=Math.min(100,controlled/E.goal(s)*100)+'%';
   $('players').replaceChildren(...Array.from({length:s.n},(_,i)=>{
     const count=E.count(s,i), troopCount=E.troops(s,i);
     const card=el('div','player'+(i===leader?' current':'')+(count===0?' eliminated':''));
     card.style.setProperty('--team',LIGHT[i]);
-    card.setAttribute('aria-label',NAMES[i]+': '+count+' de 18 regions, '+troopCount+' tropes'+(i>=s.humans?', màquina':''));
+    card.setAttribute('aria-label',NAMES[i]+': '+count+' de '+E.goal(s)+' regions, '+troopCount+' tropes'+(i>=s.humans?', màquina':''));
     const img=el('img','player-pawn');img.src=ART[i];img.alt='';
     const name=el('strong',null,NAMES[i]);if(i>=s.humans) name.append(el('i',null,'IA'));
-    const stats=el('small');stats.append(el('b',null,count+'/18'),document.createTextNode(' · ♟ '+troopCount));
+    const stats=el('small');stats.append(el('b',null,count+'/'+E.goal(s)),document.createTextNode(' · ♟ '+troopCount));
     card.append(img,name,stats);return card;
   }));
 }
@@ -446,17 +453,18 @@ function auto() {
   setTimeout(step,390);
 }
 function setup() {
-  const old=load();
+  const old=load()||load(OLD);
+  $('archive').hidden=!(load()&&load(OLD));
   if(busy) token++;
   $('resume').hidden=!old;
-  $('resumeDetails').textContent=old?NAMES[old.turn]+' · Ronda '+old.round+' · '+(old.humans===1?'Contra la màquina':'Mateix dispositiu')+' · '+(old.version===1?'Mapa clàssic':'Mapamundi'):'';
+  $('resumeDetails').textContent=old?NAMES[old.turn]+' · Ronda '+old.round+' · '+(old.humans===1?'Contra la màquina':'Mateix dispositiu')+' · '+(old.version===1?'Mapa clàssic':E.mapFor(old).title):'';
   $('cancel').hidden=!s;
   if(!$('setup').open) $('setup').showModal();
 }
 function newGame(){
   const n=Number(document.querySelector('input[name=num]:checked').value);
   const local=document.querySelector('input[name=mode]:checked').value==='local';
-  token++;s=E.create(n,local?n:1);a=b=null;busy=false;announcedWin=false;
+  token++;s=E.create(n,local?n:1,Math.random,$('atlas').value);a=b=null;busy=false;announcedWin=false;
   if($('replaceDialog').open) $('replaceDialog').close();
   $('setup').close();
   telemetry('start');
@@ -465,8 +473,9 @@ function newGame(){
 $('new').onclick=()=>{if(load())$('replaceDialog').showModal();else newGame();};
 $('replaceNo').onclick=()=>$('replaceDialog').close();
 $('replaceYes').onclick=newGame;
-$('resume').onclick=()=>{
-  const existing=load(); if(!existing)return;
+$('resume').onclick=()=>resume(load()||load(OLD));
+$('archive').onclick=()=>resume(load(OLD));
+function resume(existing){ if(!existing)return;
   s=existing;a=b=null;announcedWin=false;$('setup').close();auto();
 };
 $('cancel').onclick=()=>$('setup').close();
@@ -490,13 +499,28 @@ function applyZoom(){
   cy=h>=MH?MH/2:limit(cy,h/2,MH-h/2);
   map.setAttribute('viewBox',[cx-w/2,cy-h/2,w,h].join(' '));
   map.classList.toggle('zoomed',zoom>1.003);
-  map.classList.toggle('show-full-labels',scale>=.53);
-  map.classList.toggle('show-short-labels',scale>=.245);
-  map.classList.toggle('compact-pins',scale<.49);
+  if(!legacyBoard){
+    const k=Math.min(1.78,Math.max(.36,Math.min(22,Math.max(13,scale*23))/(24*scale)));
+    const occupied=regions.map(r=>[r.px-14*k,r.py-14*k,r.px+14*k,r.py+14*k]);
+    for(const r of regions){
+      r.pawns.setAttribute('transform','translate('+r.px+' '+r.py+') scale('+k+')');
+      r.label.style.display=r.mini.style.display='none';
+      if(scale<.52)continue;
+      for(const text of (scale>=.85?[r.label,r.mini]:[r.mini])){
+        text.style.display='block';
+        const w=text.getComputedTextLength()*k/2+3*k;
+        const rect=[r.px-w,r.py+16*k,r.px+w,r.py+34*k];
+        if(rect[0]>0&&rect[2]<MW&&rect[3]<MH&&!occupied.some(q=>q[0]<rect[2]&&q[2]>rect[0]&&q[1]<rect[3]&&q[3]>rect[1])){
+          occupied.push(rect);break;
+        }
+        text.style.display='none';
+      }
+    }
+  }
   $('mapwrap').classList.toggle('is-zoomed',zoom>1.003);
   const guidance=zoom>1.003?'Arrossega per navegar':'Pessiga per ampliar';
   if($('gestureText').textContent!==guidance)$('gestureText').textContent=guidance;
-  map.classList.toggle('show-oceans',scale>=.32);
+  map.classList.toggle('show-oceans',scale>=.32&&scale<.52);
   $('zoomReadout').textContent=Math.round(zoom*100)+'%';
   $('zoomout').disabled=$('zoomreset').disabled=zoom<=MIN_ZOOM+.003;
   $('zoomin').disabled=zoom>=MAX_ZOOM-.003;
@@ -552,7 +576,16 @@ map.addEventListener('pointerdown',e=>{
   if(e.button!==0||points.size>=2)return;
   if(!points.size)didGesture=false;
   const region=e.target.closest?.('[data-i]');
-  points.set(e.pointerId,{x:e.clientX,y:e.clientY,i:region?Number(region.dataset.i):null});
+  let i=region?Number(region.dataset.i):null;
+  if(!legacyBoard&&(i===null||region.classList.contains('region-pin'))){
+    const p=worldAt(e.clientX,e.clientY);
+    let best=12/viewSize().scale;
+    for(const r of regions){
+      const d=Math.hypot(r.px-p.x,r.py-p.y);
+      if(d<best){best=d;i=r.i;}
+    }
+  }
+  points.set(e.pointerId,{x:e.clientX,y:e.clientY,i});
   try {map.setPointerCapture(e.pointerId);} catch {}
   beginGesture();
 });
@@ -622,3 +655,32 @@ window.RemenaExitHooks = {
 $('setupGrid').setAttribute('d',W.grid);
 $('setupLand').setAttribute('d',W.land);
 addGradients();buildMap();setup();
+
+document.querySelectorAll('.expand').forEach(btn=>btn.onclick=()=>window.LaTaula.toggleFullscreen());
+window.LaTaula?.syncFullscreen();
+$('atlas').onchange=()=>{
+ const next=maps[$('atlas').value];
+ $('setupLand').setAttribute('d',next.land);
+ $('previewGoal').textContent=next.goal+' de les '+next.regions.length+' regions';
+};
+
+// The picker previews the very same geometry used by both playable maps.
+for(const [id,key] of [['miniTerra','terra'],['miniEstels','estels']]){
+ const mini=$(id), world=maps[key], colors=['#f5c35f','#67c862','#643aa2','#f39455','#eeda8b','#63bce9'];
+ mini.setAttribute('viewBox','0 25 '+world.width+' '+(world.height-47));
+ mini.append(svg('path',{d:world.land,fill:'#f2db99',stroke:'#c4f7e5','stroke-width':12,'stroke-linejoin':'round'}));
+ if(key==='estels')for(const [i,r] of world.regions.entries())mini.append(svg('path',{d:r.d,fill:colors[Math.floor(i/7)%colors.length],stroke:'#f8e0a099','stroke-width':3}));
+ for(const lane of world.lanes)mini.append(svg('path',{d:lane.d,fill:'none',stroke:'#fff8d0','stroke-width':4,'stroke-dasharray':'9 8',opacity:'.72'}));
+}
+const atlasInput=$('atlas');
+const applyAtlasPreview=atlasInput.onchange;
+atlasInput.onchange=()=>{
+ for(const radio of document.querySelectorAll('input[name="map-choice"]')) radio.checked=radio.value===atlasInput.value;
+ applyAtlasPreview();
+};
+for(const radio of document.querySelectorAll('input[name="map-choice"]'))radio.addEventListener('change',()=>{
+ if(!radio.checked)return;
+ atlasInput.value=radio.value;
+ atlasInput.onchange();
+});
+atlasInput.onchange();
