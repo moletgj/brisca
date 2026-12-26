@@ -87,158 +87,29 @@
             const isSettings = settingsState === 'settings';
             const isHelp = settingsState === 'help';
 
-            let content = `
-                    <div class="rank-tabs" style="width: 100%; margin-bottom: 20px;">
-                        <button class="rank-tab ${isSettings ? 'active' : ''}" onclick="switchSettingsTab('settings')">⚙️ Config</button>
-                        <button class="rank-tab ${isHelp ? 'active' : ''}" onclick="switchSettingsTab('help')">❓ Ajuda</button>
-                    </div>
-                `;
-
+            const tabs = `<div class="mc-settings-tabs" role="group" aria-label="Seccions d’ajustos">
+                 <button class="${isSettings?'selected':''}" type="button" aria-pressed="${isSettings}" onclick="switchSettingsTab('settings')"><img src="mc-nav-settings.webp" alt=""> Perfil i so</button>
+                 <button class="${isHelp?'selected':''}" type="button" aria-pressed="${isHelp}" onclick="switchSettingsTab('help')"><img src="mc-nav-play.webp" alt=""> Ajuda</button>
+               </div>`;
+            let content=tabs;
             if(isSettings){
-                content+='<div class="mc-paper-box mc-profile-card"><h3>♟ Perfil del jugador</h3><div class="mc-avatar-choose"><button aria-label="Avatar anterior" onclick="mcCycleAvatar(-1)">‹</button><div class="mc-avatar-big" aria-label="Avatar">'+esc(currentUser.avatar)+'</div><button aria-label="Avatar següent" onclick="mcCycleAvatar(1)">›</button></div><div class="mc-name-ribbon">'+esc(currentUser.name)+'</div><div class="mc-rank-label">'+esc(getRankName(getUserRank(currentUser)))+'</div><button class="mc-cta green" onclick="openUserModal()">✎ Canvia perfil</button></div><div class="mc-paper-box mc-audio-card"><div><b>♫ So</b><button type="button" class="mc-switch '+(soundManager.sfxEnabled?'on':'')+'" role="switch" aria-checked="'+soundManager.sfxEnabled+'" aria-label="Efectes de so" onclick="toggleSfx();renderSettingsTab()"><i></i></button></div><label>Volum <input type="range" min="0" max="1" step="0.1" value="'+soundManager.sfxVol+'" oninput="updateSfxVolume(this.value)"></label></div>';
+                content+='<div class="mc-paper-box mc-profile-card"><h3>Perfil del jugador</h3><div class="mc-avatar-choose"><button aria-label="Avatar anterior" onclick="mcCycleAvatar(-1)">‹</button><div class="mc-avatar-big" aria-label="Avatar">'+esc(currentUser.avatar)+'</div><button aria-label="Avatar següent" onclick="mcCycleAvatar(1)">›</button></div><div class="mc-name-ribbon">'+esc(currentUser.name)+'</div><div class="mc-rank-label">'+esc(getRankName(getUserRank(currentUser)))+'</div><button class="mc-cta green" onclick="openUserModal()">Canvia perfil</button></div><div class="mc-paper-box mc-audio-card"><div><b>♫ Efectes de so</b><button type="button" class="mc-switch '+(soundManager.sfxEnabled?'on':'')+'" role="switch" aria-checked="'+soundManager.sfxEnabled+'" aria-label="Efectes de so" onclick="toggleSfx();renderSettingsTab()"><i></i></button></div><label>Volum <input type="range" min="0" max="1" step="0.1" value="'+soundManager.sfxVol+'" oninput="updateSfxVolume(this.value)"></label></div>';
             } else {
-                // HELP CONTENT - Enhanced with better backgrounds and more information
-                content += `
-                        <div id="help-content-area" style="text-align:left; color:white; padding:0 5px; max-height:60vh; overflow-y:auto;">
-                            
-                            <div class="help-card" style="background:rgba(0,0,0,0.4); backdrop-filter:blur(10px); padding:18px; border-radius:15px; margin-bottom:15px; border:1px solid rgba(255,255,255,0.15);">
-                                <h3 style="color:var(--secondary); margin-bottom:12px; font-size:1.1rem;">🎴 COM ES JUGA</h3>
-                                <p style="font-size:0.95rem; line-height:1.5; color:rgba(255,255,255,0.95);">
-                                    <b>L'objectiu</b> és trobar totes les parelles de cartes idèntiques que estan girades cap avall.
-                                </p>
-                                <ul style="padding-left:20px; font-size:0.9rem; line-height:1.6; color:rgba(255,255,255,0.9); margin-top:10px;">
-                                    <li>Toca una carta per girar-la i veure la imatge.</li>
-                                    <li>Toca una segona carta per intentar trobar la parella.</li>
-                                    <li>Si coincideixen, les cartes desapareixen!</li>
-                                    <li>Si no coincideixen, es tornen a girar.</li>
-                                    <li>Intenta recordar la posició de cada carta!</li>
-                                </ul>
-                            </div>
-
-                            <div class="help-card" style="background:rgba(0,0,0,0.4); backdrop-filter:blur(10px); padding:18px; border-radius:15px; margin-bottom:15px; border:1px solid rgba(255,255,255,0.15);">
-                                <h3 style="color:var(--accent); margin-bottom:12px; font-size:1.1rem;">🎮 MODES DE JOC</h3>
-                                <div style="font-size:0.9rem; line-height:1.6; color:rgba(255,255,255,0.9);">
-                                    <div style="margin-bottom:12px; padding:10px; background:rgba(255,128,0,0.15); border-radius:10px;">
-                                        <b style="color:#FF9500;">🗺️ AVENTURA</b><br>
-                                        Supera 25 nivells progressius. Cada nivell té reptes únics: contrarellotge ⏱️, supervivència ❤️, o duels contra la CPU 🤖. Guanya 20 monedes per nivell!
-                                    </div>
-                                    <div style="margin-bottom:12px; padding:10px; background:rgba(0,128,255,0.15); border-radius:10px;">
-                                        <b style="color:#1E90FF;">⚽ LLIGA</b><br>
-                                        Competeix en 5 divisions (5a → 1a). Juga 5 partits per temporada.<br>
-                                        <span style="color:#2ED573;">• Victòria: +3 pts</span> | <span style="color:#FFA502;">• Empat: +1 pt</span> | <span style="color:#FF4757;">• Derrota: 0 pts</span><br>
-                                        Els 2 primers pugen, els 2 últims baixen. Guanya 50 monedes per victòria!
-                                    </div>
-                                    <div style="margin-bottom:12px; padding:10px; background:rgba(138,43,226,0.15); border-radius:10px;">
-                                        <b style="color:#8E2DE2;">👥 1vs1 LOCAL</b><br>
-                                        Juga amb un amic al mateix dispositiu! Per torns: si encertes una parella, tornes a tirar. Qui trobi més parelles guanya!
-                                    </div>
-                                    <div style="padding:10px; background:rgba(255,200,0,0.15); border-radius:10px;">
-                                        <b style="color:#FFC800;">⚡ PARTIDA RÀPIDA</b><br>
-                                        Tria clàssica, contrarellotge o supervivència i la mida del tauler: petit (12), mitjà (20) o gran (30 cartes).
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="help-card" style="background:rgba(0,0,0,0.4); backdrop-filter:blur(10px); padding:18px; border-radius:15px; margin-bottom:15px; border:1px solid rgba(255,255,255,0.15);">
-                                <h3 style="color:#f1c40f; margin-bottom:12px; font-size:1.1rem;">🔥 SISTEMA DE PUNTUACIÓ</h3>
-                                <div style="font-size:0.9rem; line-height:1.6; color:rgba(255,255,255,0.9);">
-                                    <p style="margin-bottom:10px;">Cada parella trobada et dona punts basats en el teu <b style="color:#f1c40f;">Combo</b>:</p>
-                                    <ul style="padding-left:20px; color:white;">
-                                        <li><b>1r encert:</b> 100 pts (x1 combo)</li>
-                                        <li><b>2n encert seguit:</b> 200 pts (x2 combo)</li>
-                                        <li><b>3r encert seguit:</b> 300 pts (x3 combo)</li>
-                                        <li>I així successivament...</li>
-                                    </ul>
-                                    <p style="margin-top:10px; color:#FF4757;">⚠️ Si falles, el combo torna a x1!</p>
-                                </div>
-                            </div>
-
-                            <div class="help-card" style="background:rgba(0,0,0,0.4); backdrop-filter:blur(10px); padding:18px; border-radius:15px; margin-bottom:15px; border:1px solid rgba(255,255,255,0.15);">
-                                <h3 style="color:var(--warning); margin-bottom:12px; font-size:1.1rem;">✨ PODERS DE BARALLA</h3>
-                                <p style="font-size:0.85rem; margin-bottom:12px; color:rgba(255,255,255,0.8);">Compra baralles a la Botiga 🛒 i equipa-les per obtenir poders especials:</p>
-                                <div style="font-size:0.9rem; line-height:1.6; color:rgba(255,255,255,0.9);">
-                                    <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:10px;">
-                                        <span style="font-size:1.3rem; width:30px;">🐻</span>
-                                        <div><b>Animals:</b> Baralla inicial gratuïta. Sense poder especial.</div>
-                                    </div>
-                                    <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:10px;">
-                                        <span style="font-size:1.3rem; width:30px;">🎬</span>
-                                        <div><b>Cinema (500💰):</b> Poder de <span style="color:#2ecc71;">Curació</span> - Cada 4 combos seguits recuperes +1 Vida ❤️ en mode Supervivència.</div>
-                                    </div>
-                                    <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:10px;">
-                                        <span style="font-size:1.3rem; width:30px;">🍔</span>
-                                        <div><b>Univers (1000💰):</b> Poder de <span style="color:#e67e22;">Vitalitat</span> - Comences amb +1 Vida extra en Supervivència.</div>
-                                    </div>
-                                    <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:10px;">
-                                        <span style="font-size:1.3rem; width:30px;">🗿</span>
-                                        <div><b>Monuments (1500💰):</b> Poder d'<span style="color:#3498db;">Escut</span> - El primer error és ignorat (no perds vida).</div>
-                                    </div>
-                                    <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:10px;">
-                                        <span style="font-size:1.3rem; width:30px;">🕹️</span>
-                                        <div><b>Retro (2000💰):</b> Poder del <span style="color:#9b59b6;">Temps</span> - +15% de temps extra en Contrarellotge.</div>
-                                    </div>
-                                    <div style="display:flex; align-items:flex-start; gap:10px;">
-                                        <span style="font-size:1.3rem; width:30px;">👻</span>
-                                        <div><b>Terror (3000💰):</b> Poder de <span style="color:#574b90;">Visió</span> - Veus totes les cartes durant 1 segon a l'inici!</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="help-card" style="background:rgba(0,0,0,0.4); backdrop-filter:blur(10px); padding:18px; border-radius:15px; margin-bottom:15px; border:1px solid rgba(255,255,255,0.15);">
-                                <h3 style="color:#ff6b81; margin-bottom:12px; font-size:1.1rem;">💥 CARTES ESPECIALS</h3>
-                                <p style="font-size:0.85rem; margin-bottom:12px; color:rgba(255,255,255,0.8);">En alguns nivells d'Aventura apareixen cartes especials!</p>
-                                <div style="display:flex; align-items:flex-start; gap:12px; margin-bottom:12px; padding:10px; background:rgba(255,0,0,0.1); border-radius:10px;">
-                                    <span style="font-size:1.8rem;">💣</span>
-                                    <div style="color:rgba(255,255,255,0.95);">
-                                        <b style="color:#FF4757;">BOMBA</b><br>
-                                        Compte! Si toques la bomba <b>dues vegades</b>, explota! 💥<br>
-                                        <span style="font-size:0.85rem;">• En Contrarellotge: -10 segons</span><br>
-                                        <span style="font-size:0.85rem;">• En Supervivència: -1 Vida</span>
-                                    </div>
-                                </div>
-                                <div style="display:flex; align-items:flex-start; gap:12px; padding:10px; background:rgba(0,255,100,0.1); border-radius:10px;">
-                                    <span style="font-size:1.8rem;">⏳</span>
-                                    <div style="color:rgba(255,255,255,0.95);">
-                                        <b style="color:#2ED573;">RELLOTGE</b><br>
-                                        Bonus! Toca'l per activar-lo i guanyar:<br>
-                                        <span style="font-size:0.85rem;">• En Contrarellotge: +10 segons</span><br>
-                                        <span style="font-size:0.85rem;">• En Supervivència: +1 Vida</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="help-card" style="background:rgba(0,0,0,0.4); backdrop-filter:blur(10px); padding:18px; border-radius:15px; margin-bottom:15px; border:1px solid rgba(255,255,255,0.15);">
-                                <h3 style="color:#00d2ff; margin-bottom:12px; font-size:1.1rem;">🏆 RANGS I DIVISIONS</h3>
-                                <div style="font-size:0.9rem; line-height:1.6; color:rgba(255,255,255,0.9);">
-                                    <p style="margin-bottom:10px;">El teu rang es basa en el progrés d'Aventura i Lliga:</p>
-                                    <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; color:white;">
-                                        <div style="padding:8px 15px; background:linear-gradient(135deg, #cd7f32, #a05a2c); border-radius:20px; font-weight:bold;">🥉 Bronze</div>
-                                        <div style="padding:8px 15px; background:linear-gradient(135deg, #bdc3c7, #95a5a6); border-radius:20px; font-weight:bold;">🥈 Plata</div>
-                                        <div style="padding:8px 15px; background:linear-gradient(135deg, #f1c40f, #f39c12); border-radius:20px; font-weight:bold;">🥇 Or</div>
-                                        <div style="padding:8px 15px; background:linear-gradient(135deg, #00d2ff, #3a7bd5); border-radius:20px; font-weight:bold;">💎 Platí</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="help-card" style="background:rgba(0,0,0,0.4); backdrop-filter:blur(10px); padding:18px; border-radius:15px; border:1px solid rgba(255,255,255,0.15);">
-                                <h3 style="color:#f6d365; margin-bottom:12px; font-size:1.1rem;">💰 ECONOMIA</h3>
-                                <div style="font-size:0.9rem; line-height:1.6; color:rgba(255,255,255,0.9);">
-                                    <p>Guanya monedes jugant:</p>
-                                    <ul style="padding-left:20px; margin-top:8px; color:white;">
-                                        <li><b>Aventura:</b> 20 💰 per nivell superat</li>
-                                        <li><b>Lliga:</b> 50 💰 per victòria</li>
-                                        <li><b>Ràpida/Local:</b> 10 💰 per partida</li>
-                                    </ul>
-                                    <p style="margin-top:10px;">Gasta les monedes a la <b>Botiga 🛒</b> per comprar noves baralles amb poders especials!</p>
-                                </div>
-                            </div>
-                            
-                            <div style="text-align:center; margin-top:25px; padding:15px; font-size:0.85rem; color:rgba(255,255,255,0.6); background:rgba(0,0,0,0.3); border-radius:10px;">
-                                🎮 Memory Colibrí - v23.5<br>
-                                <span style="font-size:0.75rem;">Diverteix-te i millora la teva memòria!</span>
-                            </div>
-                        </div>
-                    `;
+                const helpChapter=(art,title,subtitle,body,open=false)=>`<details class="mc-help-chapter" ${open?'open':''}><summary><img src="${art}" alt=""><span><b>${title}</b><small>${subtitle}</small></span><i aria-hidden="true">⌄</i></summary><div class="mc-help-copy">${body}</div></details>`;
+                const mode=(art,title,desc)=>`<div class="mc-help-entry"><img src="${art}" alt=""><div><b>${title}</b><p>${desc}</p></div></div>`;
+                content+=`<div class="mc-help-book" aria-label="Guia de joc">
+                  ${helpChapter('mc-home-quick.webp','Troba parelles','Els tres passos del Memory',`<ol><li>Gira una carta i mira la imatge.</li><li>Gira’n una altra. Si són iguals, has fet una parella.</li><li>Si no coincideixen, memoritza on són i torna-ho a provar.</li></ol><p><strong>Combos:</strong> 100 punts pel primer encert, 200 pel segon seguit, 300 pel tercer. Un error torna el combo a ×1.</p>`,true)}
+                  ${helpChapter('mc-home-adventure.webp','Modes de joc','Quatre maneres de jugar',[
+                   mode('mc-home-adventure.webp','Aventura','Recorre els 25 nivells amb proves de temps, vides i duels contra la màquina.'),
+                   mode('mc-home-league.webp','Lliga','Cinc divisions, cinc jornades per temporada. Una victòria suma 3 punts; un empat, 1. Els dos primers pugen i els dos últims baixen quan escau.'),
+                   mode('mc-home-duel.webp','Duel','Al mateix dispositiu o en línia. Encertar una parella et permet repetir torn.'),
+                   mode('mc-home-quick.webp','Partida ràpida','Clàssica, Contrarellotge o Supervivència. Tria 12, 20 o 30 cartes.')].join(''))}
+                  ${helpChapter('mc-nav-shop.webp','Baralles i poders','Compra i equipa baralles',Object.values(DECKS).map(d=>mode('mc-shop-'+mcShopArt[d.id]+'.webp',d.name+(d.price?' · '+d.price.toLocaleString('ca-ES')+' monedes':''),mcDeckPowers[d.id][1])).join(''))}
+                  ${helpChapter('mc-quick-time.webp','Cartes especials','Bombes i rellotges',[
+                   mode('mem-special-bomba.svg','Bomba','Si la toques dues vegades, perds 10 segons en Contrarellotge o una vida en Supervivència.'),
+                   mode('mem-special-rellotge.svg','Rellotge','Toca’l per guanyar 10 segons en Contrarellotge o una vida en Supervivència.')].join(''))}
+                  ${helpChapter('mc-record-trophy.webp','Rangs i monedes','Fes créixer la col·lecció',`<p>El teu progrés a Aventura i Lliga et fa passar de Bronze a Plata, Or i Platí.</p><p>Guanya monedes superant nivells i jugant partides. A la Botiga les pots bescanviar per noves baralles.</p>`)}
+                </div>`;
             }
 
             container.innerHTML = content;
@@ -679,81 +550,61 @@
             });
         }
 
-        function openDeckDetails(deckId) {
+        const mcDeckPowers = {
+            animals: ['Baralla inicial', 'La baralla clàssica de Memory Colibrí. No té cap poder especial.'],
+            movies: ['Curació', 'En Supervivència, recuperes una vida cada quatre encerts consecutius.'],
+            univers: ['Vitalitat', 'Comences amb una vida extra en mode Supervivència.'],
+            monuments: ['Escut', 'El primer error no et fa perdre cap vida.'],
+            retro: ['Temps', 'Tens un 15% més de temps en Contrarellotge.'],
+            terror: ['Visió', 'Veus totes les cartes durant un segon a l’inici.']
+        };
+
+        function closeDeckDetails() {
             soundManager.play('ui');
-            const deck = DECKS[deckId];
-            const assets = (typeof DECK_ASSETS !== 'undefined' && DECK_ASSETS[deckId]) ? DECK_ASSETS[deckId] : null;
+            document.getElementById('deck-details-modal').style.display = 'none';
+            const details = document.querySelector('#tab-botiga.active #mc-shop-preview .mc-details');
+            if (details) details.focus({preventScroll:true});
+        }
 
-            const isOwned = currentUser.inventory.decks.includes(deckId);
-            const isEquipped = currentUser.inventory.activeDeck === deckId;
-
-            let actionBtn = "";
-            if (isEquipped) actionBtn = `<button class="btn-game" style="background:#ccc; cursor:default">JA ESTÀ EQUIPADA</button>`;
-            else if (isOwned) actionBtn = `<button class="btn-game btn-action" onclick="equipDeck('${deckId}'); document.getElementById('deck-details-modal').style.display='none'">EQUIPAR ARA</button>`;
-            else {
-                if(currentUser.starterProgress&&currentUser.completedGames===0&&deckId==='movies')actionBtn='<button disabled class="btn-game">PREMI DE LA PRIMERA PARTIDA 🎁</button>';
-                else if (currentUser.coins >= deck.price) actionBtn = `<button class="btn-game" style="background:var(--warning)" onclick="buyDeck('${deckId}'); document.getElementById('deck-details-modal').style.display='none'">COMPRAR PER ${deck.price} 💰</button>`;
-                else actionBtn = `<button disabled class="btn-game" style="background:#ccc; cursor:not-allowed">ET FALTEN ${(deck.price - currentUser.coins)} 💰</button>`;
-            }
-
-            let previewHtml = "";
-            if (assets && assets.imgs && assets.emojis) {
-                // Show 3 Cards
-                const samples = [0, 1, 2];
-                const cardsHtml = samples.map(i => {
-                    const img = assets.imgs[i] || "";
-                    const emoji = assets.emojis[i] || "❓";
-                    // Simulate a mini card
-                    // We use the same handleImageError logic but inline for simplicity or just force emoji if we know images fail?
-                    // Better to try the image path to be consistent with game
-                    const src = cardArt(img);
-                    return `
-                        <div class="card" style="width:70px; height:70px; margin:0; pointer-events:none; box-shadow:0 3px 6px rgba(0,0,0,0.2);">
-                            <div class="card-inner" style="transform: rotateY(180deg);"> <!-- Always show front -->
-                                <div class="card-face card-front" style="display:flex; align-items:center; justify-content:center; background:white;">
-                                    <img src="${src}" onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='block';" style="width:100%; height:100%; object-fit:cover;">
-                                    <div class="emoji" style="display:none; font-size:2.5rem; line-height:1;">${emoji}</div>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-
-                previewHtml = `
-                    <div style="margin:20px 0;">
-                        <p style="color:#666; font-size:0.9rem; margin-bottom:10px;">Exemples de cartes:</p>
-                        <div style="display:flex; justify-content:center; gap:15px;">
-                            ${cardsHtml}
-                        </div>
-                    </div>
-                `;
-            }
-
-            // Enhanced Description text based on deck ID if needed, or use deck.desc
-            // We can add a more verbose explanation here if we want constants for it.
-            let explanation = "";
-            switch (deckId) {
-                case 'animals': explanation = "La baralla clàssica de Memory Colibrí. Ideal per començar."; break;
-                case 'movies': explanation = "Activa el poder de <b style='color:#2ecc71'>CURACIÓ</b>. Recuperes 1 Vida cada 4 encerts consecutius."; break;
-                case 'univers': explanation = "Activa el poder de <b style='color:#e67e22'>VITALITAT</b>. Comences amb +1 Vida extra en mode Supervivència."; break;
-                case 'monuments': explanation = "Activa l' <b style='color:#3498db'>ESCUT</b>. El primer error que facis serà ignorat i no perdràs vides."; break;
-                case 'retro': explanation = "Activa el poder del <b style='color:#9b59b6'>TEMPS</b>. Tens un +15% de temps extra en Contrarellotge."; break;
-                case 'terror': explanation = "Activa el poder de <b style='color:#574b90'>VISIÓ</b>. Veus totes les cartes durant 1 segon en començar."; break;
-            }
-
+        function openDeckDetails(deckId) {
+            if (!Object.hasOwn(DECKS, deckId)) return;
+            soundManager.play('ui');
+            const deck = DECKS[deckId], assets = DECK_ASSETS[deckId];
+            const owned = currentUser.inventory.decks.includes(deckId);
+            const equipped = currentUser.inventory.activeDeck === deckId;
+            const gift = !owned && currentUser.starterProgress && currentUser.completedGames === 0 && deckId === 'movies';
+            const missing = Math.max(0, deck.price - currentUser.coins);
+            const fmt = n => n.toLocaleString('ca-ES');
+            const [power, explanation] = mcDeckPowers[deckId];
+            const action = equipped ? 'Equipada ✓' : owned ? 'Equipa la baralla' : gift ? 'Premi de la primera partida' : missing ? 'Falten ' + fmt(missing) + ' monedes' : 'Compra · ' + fmt(deck.price) + ' monedes';
+            const state = equipped ? 'En ús' : owned ? 'A la col·lecció' : gift ? 'Premi inicial' : 'Per desbloquejar';
+            const samples = (deckId === 'movies' ? [0,1,4] : [0,1,2]).map(i => {
+                const src=cardArt(assets.imgs[i]);
+                return `<div class="mc-deck-sample"><img src="${src}" alt="Mostra de la baralla ${esc(deck.name)}"><span hidden aria-hidden="true">${assets.emojis[i]}</span></div>`;
+            }).join('');
             const content = document.getElementById('dd-content');
+            document.getElementById('dd-balance').textContent = '◉ ' + fmt(currentUser.coins);
             content.innerHTML = `
-                <div style="font-size:4rem; margin-bottom:5px;">${deck.icon}</div>
-                <h2 style="color:var(--secondary); margin:0; font-size:1.8rem;">${deck.name}</h2>
-                <div style="background:#f1f2f6; padding:10px; border-radius:10px; margin:15px 0;">
-                    <p style="color:#333; font-size:1rem; margin:0;">${explanation}</p>
+                <header class="mc-deck-feature mc-deck-${mcShopArt[deckId]}">
+                    <div class="mc-deck-cover"><img src="mc-shop-${mcShopArt[deckId]}.webp" alt=""></div>
+                    <div class="mc-deck-feature-copy"><span class="mc-deck-kicker">Baralla</span><h2 id="dd-title">${esc(deck.name)}</h2><span class="mc-deck-state">${state}</span></div>
+                </header>
+                <div class="mc-deck-chapter">
+                    <section class="mc-deck-power"><span class="mc-deck-kicker">${deckId === 'animals' ? 'Clàssica' : 'Poder especial'}</span><h3>${power}</h3><p>${explanation}</p></section>
+                    <section class="mc-deck-gallery"><h3>Una ullada a les cartes</h3><div class="mc-deck-samples">${samples}</div></section>
                 </div>
-                ${previewHtml}
-                <div style="margin-top:20px;">
-                    ${actionBtn}
-                </div>
-            `;
-            document.getElementById('deck-details-modal').style.display = 'flex';
+                <footer class="mc-deck-actions">
+                    ${gift ? '<small>Completa la primera partida i serà teva. No cal gastar monedes.</small>' : ''}
+                    <button class="mc-cta green" type="button" ${equipped || gift || (!owned && missing) ? 'disabled' : ''}>${action}</button>
+                </footer>`;
+            for (const img of content.querySelectorAll('.mc-deck-sample img')) img.addEventListener('error', () => { img.hidden = true; img.nextElementSibling.hidden = false }, {once:true});
+            content.querySelector('.mc-deck-actions button').onclick = () => {
+                if (owned) equipDeck(deckId); else buyDeck(deckId);
+                closeDeckDetails();
+            };
+            const modal = document.getElementById('deck-details-modal');
+            modal.style.display = 'flex';
+            modal.querySelector('.mc-deck-back').focus({preventScroll:true});
         }
 
         function buyDeck(deckId) {
@@ -868,20 +719,19 @@
 
             const unlocked = currentUser.unlockedAchievements || [];
 
-            container.innerHTML = Object.values(ACHIEVEMENTS).map(ach => {
+            container.innerHTML = `<div class="mc-reward-heading"><img src="mc-record-trophy.webp" alt=""><span><b>Vitrina de reptes</b><small>${unlocked.length} de ${Object.keys(ACHIEVEMENTS).length} aconseguits</small></span></div><div class="mc-reward-grid">` + Object.values(ACHIEVEMENTS).map(ach => {
                 const isUnlocked = unlocked.includes(ach.id);
                 return `
-                    <div class="achievement-item ${isUnlocked ? 'achievement-unlocked' : 'achievement-locked'}">
-                        <div class="achievement-icon">${isUnlocked ? ach.icon : '🔒'}</div>
+                    <article class="achievement-item mc-reward-tile ${isUnlocked ? 'achievement-unlocked' : 'achievement-locked'}">
+                        <div class="achievement-icon" aria-hidden="true">${ach.icon}</div>
                         <div class="achievement-info">
-                            <div class="achievement-name">${ach.name}</div>
-                            <div class="achievement-desc">${ach.desc}</div>
-                            ${!isUnlocked ? `<div class="achievement-reward">🏆 Recompensa: ${ach.reward} 💰</div>` : ''}
+                            <div class="achievement-name">${esc(ach.name)}</div>
+                            <div class="achievement-desc">${esc(ach.desc)}</div>
+                            <div class="achievement-reward">${isUnlocked ? '✓ Aconseguit' : '◉ ' + ach.reward + ' monedes'}</div>
                         </div>
-                        ${isUnlocked ? '<div class="achievement-check">✓</div>' : ''}
-                    </div>
+                    </article>
                 `;
-            }).join('');
+            }).join('') + '</div>';
         }
 
         // --- WINDOW ONLOAD ---
@@ -1355,9 +1205,9 @@
                 if (i >= 4 && rank !== 'div5') row.classList.add('row-relegate');
 
                 const rankClass = s.isUser ? getUserRank(currentUser) : (s.rank || getRivalRank(rank));
-                const avatarHTML = `<span style="display:inline-flex; width:24px; height:24px; border-radius:50%; border:1px solid transparent; align-items:center; justify-content:center; margin-right:5px; font-size:0.9rem;" class="${rankClass}">${esc(s.a)}</span>`;
+                const avatarHTML = `<span class="mc-league-avatar ${rankClass}" aria-hidden="true">${esc(s.a)}</span>`;
 
-                row.innerHTML = `<td>${i + 1}</td><td style="text-align:left; display:flex; align-items:center;">${avatarHTML} ${esc(s.n)}</td><td>${s.p}</td><td>${s.pj}</td>`;
+                row.innerHTML = `<td>${i + 1}</td><td class="mc-league-player-cell"><button type="button" class="mc-league-player" aria-label="Fitxa de ${esc(s.n)}">${avatarHTML}<span>${esc(s.n)}</span><i aria-hidden="true">›</i></button></td><td>${s.p}</td><td>${s.pj}</td>`;
 
                 // Add click event for details
                 row.style.cursor = 'pointer';
@@ -2367,7 +2217,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
             }
 
             if(hofState.cat==='quick'&&(hofState.quickMode||'classic')==='classic')renderQuickTimeRecord(cont);
-            if (data.length === 0) cont.insertAdjacentHTML('beforeend',"<p style='padding:20px; color:#624626; text-align:center;'>Encara no hi ha puntuacions.</p>");
+            if (data.length === 0) cont.insertAdjacentHTML('beforeend','<div class="mc-record-empty"><img src="mc-record-trophy.webp" alt=""><div><b>Encara no hi ha puntuacions</b><small>Juga una partida per estrenar el marcador.</small></div></div>');
             else {
                 data.slice(0, 10).forEach((r, i) => {
                     let valDisplay = "";
@@ -2541,10 +2391,10 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
                 const div = document.createElement('div');
                 div.className = `user-item ${u === currentUser ? 'active' : ''}`;
                 const rankClass = getUserRank(u);
-                div.innerHTML = `<div onclick="selectUser(${i})" style="flex:1; display:flex; gap:10px; align-items:center;">
-                    <span style="font-size:1.5rem; width:40px; height:40px; display:flex; align-items:center; justify-content:center; border-radius:50%; border:2px solid transparent;" class="${rankClass}">${esc(u.avatar)}</span>
-                    <b>${esc(u.name)}</b>
-                </div><span class="delete-user" onclick="deleteUser(${i})">🗑️</span>`;
+                div.innerHTML = `<button type="button" class="mc-user-pick" onclick="selectUser(${i})">
+                    <span class="mc-user-avatar ${rankClass}" aria-hidden="true">${esc(u.avatar)}</span>
+                    <span><b>${esc(u.name)}</b><small>${u === currentUser ? 'Jugador actiu' : 'Nivell ' + Math.min(u.advLevel,25) + ' · ' + getRankName(rankClass)}</small></span>
+                </button><button type="button" class="delete-user" aria-label="Esborra ${esc(u.name)}" onclick="deleteUser(${i})">×</button>`;
                 cont.appendChild(div);
             });
         }
@@ -2584,7 +2434,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
             document.getElementById('delete-user-modal').style.display = 'none';
         }
 
-        function renderNewUserAvatars() { const container = document.getElementById('new-avatar-list'); if (container) { container.innerHTML = avatars.map(av => `<div class="avatar-option ${av === tempAvatarSelection ? 'selected' : ''}" onclick="tempAvatarSelection='${av}'; renderNewUserAvatars()">${av}</div>`).join(''); } }
+        function renderNewUserAvatars() { const container = document.getElementById('new-avatar-list'); if (container) { container.innerHTML = avatars.map((av,i) => `<button type="button" class="avatar-option ${av === tempAvatarSelection ? 'selected' : ''}" aria-label="Avatar ${i+1}: ${av}" aria-pressed="${av===tempAvatarSelection}" onclick="tempAvatarSelection='${av}'; renderNewUserAvatars(); document.querySelectorAll('#new-avatar-list button')[${i}]?.focus({preventScroll:true})">${av}</button>`).join(''); } }
 
         const canvas = document.getElementById('confetti-canvas'); const ctx = canvas.getContext('2d');
         window.addEventListener('resize', () => { canvas.width = innerWidth; canvas.height = innerHeight; }); canvas.width = innerWidth; canvas.height = innerHeight;
@@ -2738,12 +2588,11 @@ function mcRenderSummary(){const e=id=>document.getElementById(id);if(!e('mc-rec
 function mcExit(){try{if(parent!==window&&parent.LaTaula?.requestExit){parent.LaTaula.requestExit();return}}catch{}if(window.LaTaula?.goHome)window.LaTaula.goHome();else location.href='./'}
 // Every secondary menu lives in the same illustrated world as the main game.
 const mcSceneArt={
- 'profile-modal':'mc-record-trophy.webp','user-modal':'mc-home-duel.webp',
- 'delete-user-modal':'mc-logo-small.webp','season-end-modal':'mc-record-trophy.webp',
- 'modal-overlay':'mc-record-trophy.webp','exit-modal':'mc-logo-home.webp',
- 'game-help-modal':'mc-quick-classic.webp','ranking-overlay':'mc-records-title.webp',
- 'shop-modal':'mc-shop-title.webp','deck-details-modal':'mc-shop-title.webp',
- 'rival-modal':'mc-league-title.webp'
+ 'profile-modal':'mc-record-trophy.webp',
+ 'season-end-modal':'mc-record-trophy.webp',
+ 'modal-overlay':'mc-record-trophy.webp','exit-modal':'mc-home-quick.webp',
+ 'game-help-modal':'mc-home-quick.webp','ranking-overlay':'mc-records-title.webp',
+ 'shop-modal':'mc-shop-title.webp',
 };
 for(const box of document.querySelectorAll('.modal-box')){
  const overlay=box.parentElement;overlay.classList.add('mc-scene');
@@ -2759,6 +2608,6 @@ function mcShowOverview(){
  mcRenderSummary();document.getElementById('mc-overview-tab').classList.add('selected');document.getElementById('mc-challenges-tab').classList.remove('selected');document.querySelector('.mc-record-detail-tabs').style.display='none';document.getElementById('record-quick-modes').style.display='none';document.getElementById('tab-records-subtabs').style.display='none';
  const times=Object.entries(QUICK_SIZE_LABELS).map(([k,n])=>n+': '+formatQuickTime(currentUser.bestQuickTimes[k])).join(' · ');
  const best=currentUser.advLevel>1?'Nivell '+Math.min(25,currentUser.advLevel-1):'Nivell 1';
- document.getElementById('ranking-list-tab').innerHTML='<button class="mc-record-row" onclick="switchHofCat(&quot;quick&quot;)"><i>⏱</i><span><b>Partida ràpida</b><small>'+times+'</small></span><strong>Tria mida ›</strong></button><button class="mc-record-row" onclick="switchHofCat(&quot;league&quot;)"><i>🏆</i><span><b>Lliga</b><small>'+esc(leagueData[currentUser.leagueRank||'div5'].name)+'</small></span><strong>'+(currentUser.leaguePoints||0)+' pts</strong></button><button class="mc-record-row" onclick="switchHofCat(&quot;adventure&quot;)"><i>🧭</i><span><b>Aventura</b><small>Nivell més alt</small></span><strong>'+best+'</strong></button>';
+ document.getElementById('ranking-list-tab').innerHTML='<button class="mc-record-row" onclick="switchHofCat(&quot;quick&quot;)"><img src="mc-home-quick.webp" alt=""><span><b>Partida ràpida</b><small>'+times+'</small></span><strong>Tria mida ›</strong></button><button class="mc-record-row" onclick="switchHofCat(&quot;league&quot;)"><img src="mc-home-league.webp" alt=""><span><b>Lliga</b><small>'+esc(leagueData[currentUser.leagueRank||'div5'].name)+'</small></span><strong>'+(currentUser.leaguePoints||0)+' pts</strong></button><button class="mc-record-row" onclick="switchHofCat(&quot;adventure&quot;)"><img src="mc-home-adventure.webp" alt=""><span><b>Aventura</b><small>Nivell més alt</small></span><strong>'+best+'</strong></button>';
 }
 function mcShowChallenges(){switchHofCat('achievements')}

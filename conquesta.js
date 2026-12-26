@@ -1,6 +1,6 @@
 'use strict';
 
-const E = window.Conquesta;
+const E = window.Conquesta, W = window.ConquestaWorld;
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 const COLORS = ['#52a0cf', '#dc964b', '#93b366', '#ad82c2'];
@@ -16,8 +16,9 @@ const compactPortrait = matchMedia('(orientation:portrait) and (max-height:590px
 const map = $('map');
 let s = null, a = null, b = null, busy = false, token = 0, exitPending = false;
 let noticeTimer, tracking = null, lastShown = null, announcedWin = false;
-let MW = 1200, MH = 690, regions = [], zoom = 1, cx = 600, cy = 345;
-let pan = null, ignoreClickBefore = 0;
+let MW=W.width,MH=W.height,regions=[],zoom=1,cx=MW/2,cy=MH/2,legacyBoard=null;
+const points=new Map(), MAX_ZOOM=4, MIN_ZOOM=1, names=()=>E.namesFor(s), neighbors=i=>E.graphFor(s)[i];
+let gesture=null, didGesture=false;
 
 function svg(tag, attrs, content) {
   const node = document.createElementNS(NS, tag);
@@ -39,14 +40,14 @@ function addGradients() {
     defs.append(grad);
   });
 }
-function buildMap() {
+function buildLegacyMap() {
   const vertical = portrait.matches&&!compactPortrait.matches;
   MW = vertical ? 760 : 1200;
   MH = vertical ? 1160 : compactPortrait.matches ? 820 : 680;
   map.classList.toggle('compact-portrait',compactPortrait.matches);
   cx = MW / 2; cy = MH / 2; zoom = 1;
   for (const id of ['water','land','territories','outlines','route']) $(id).replaceChildren();
-  map.querySelectorAll('.sea').forEach(rect => {rect.setAttribute('width',MW); rect.setAttribute('height',MH)});
+  map.querySelectorAll('.sea').forEach(rect => {rect.setAttribute('x',-MW*2);rect.setAttribute('y',-MH*2);rect.setAttribute('width',MW*5); rect.setAttribute('height',MH*5)});
   const nCol = vertical ? 4 : 6, nRow = vertical ? 6 : 4;
   const w = (MW - 91) / nCol, h = (MH - 65) / nRow;
   const xStart = 44, yStart = 32;
@@ -93,7 +94,7 @@ function buildMap() {
     svg('path',{d:coast,fill:'#4b5441',stroke:'#946e47','stroke-width':8,transform:'translate(0 10)',filter:'url(#islandShadow)'}),
     svg('path',{d:coast,fill:'#a4825c',stroke:'#d5b484','stroke-width':7,'stroke-linejoin':'round'})
   );
-  regions = E.names.map((name,i) => {
+  regions = names().map((name,i) => {
     const x = vertical ? 3 - Math.floor(i/6) : i%6;
     const y = vertical ? i%6 : Math.floor(i/6);
     const corners = [vertices[y][x],vertices[y][x+1],vertices[y+1][x+1],vertices[y+1][x]];
@@ -116,15 +117,84 @@ function buildMap() {
     const units = svg('text',{class:'units',x:px+29,y:py+6},'3');
     const medal = svg('circle',{class:'medal',cx:px+29,cy:py+7,r:23,fill:'url(#gold)',stroke:'#482f20','stroke-width':3});
     group.append(terrain,pawn,medal,units,svg('text',{class:'name',x:px,y:py+48},name));
-    group.addEventListener('click',()=>pick(i));
-    group.addEventListener('keydown',ev=>{
-      if (ev.key==='Enter'||ev.key===' ') { ev.preventDefault(); pick(i); }
-      const dir = {ArrowUp:vertical?-1:-6, ArrowDown:vertical?1:6, ArrowLeft:vertical?6:-1, ArrowRight:vertical?-6:1}[ev.key];
-      if(dir && E.graph[i].includes(i+dir)){ev.preventDefault();regions[i+dir].group.focus();}
-    });
+    wireRegion(group,i);
     $('territories').append(group);
     return {i,px,py,path,group,surface,pawn,units};
   });
+  applyZoom();
+}
+
+function routeKeyboard(event,i,group){
+  if(event.key==='Enter'||event.key===' '){event.preventDefault();pick(i);return}
+  const heading={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[event.key];
+  if(!heading)return;
+  const from=regions[i], choices=E.graphFor(s)[i].map(j=>{
+    const to=regions[j],dx=to.px-from.px,dy=to.py-from.py;
+    return {to,direction:(heading[0]*dx+heading[1]*dy)/Math.max(1,Math.hypot(dx,dy))};
+  }).filter(v=>v.direction>.17).sort((a,b)=>b.direction-a.direction);
+  if(!choices.length)return;
+  event.preventDefault();
+  const target=choices[0].to,v=map.viewBox.baseVal;
+  if(zoom>1&&(target.px<v.x+20||target.px>v.x+v.width-20||target.py<v.y+20||target.py>v.y+v.height-20)){
+    cx=target.px;cy=target.py;applyZoom();
+  }
+  target.group.focus();
+}
+function wireRegion(group,i){
+  group.addEventListener('click',ev=>{if(ev.detail===0&&!points.size)pick(i)});
+  group.addEventListener('keydown',ev=>routeKeyboard(ev,i,group));
+}
+function syncBoard(){
+  if(legacyBoard===(s?.version===1))return;
+  buildMap();
+}
+function buildMap(){
+  legacyBoard=s?.version===1;
+  map.classList.toggle('world-map',!legacyBoard);
+  $('mapwrap').classList.toggle('legacy',legacyBoard);
+  $('mapTitle').textContent=legacyBoard?'Mapa clàssic':'Mapamundi';
+  $('mapSub').textContent=legacyBoard?'PARTIDA DESADA · 24 REGIONS':'24 REGIONS · 6 CONTINENTS';
+  clearGestures();
+  for(const id of ['water','land','seaRoutes','territories','geography','outlines','route'])$(id).replaceChildren();
+  if(legacyBoard){
+    $('seaTexture').setAttribute('fill','url(#waves)');
+    buildLegacyMap();return;
+  }
+  $('seaTexture').setAttribute('fill','url(#worldWaves)');
+  map.classList.remove('compact-portrait');
+  MW=W.width;MH=W.height;cx=MW/2;cy=MH/2;zoom=1;
+  map.querySelectorAll('.sea').forEach(rect=>{rect.setAttribute('x',-MW*2);rect.setAttribute('y',-MH*2);rect.setAttribute('width',MW*5);rect.setAttribute('height',MH*5)});
+  $('water').append(svg('path',{d:W.grid,class:'atlas-grid'}));
+  for (const pos of W.seas) $('water').append(svg('text',{x:pos.x,y:pos.y,class:'ocean-label'},pos.name));
+  $('water').append(
+    svg('use',{href:'#compass',x:78,y:480,color:'#e6c984',class:'atlas-compass'}),
+    svg('path',{class:'atlas-frame',d:'M24 96V27h72m1048 0h72v69M24 547v61h72m1048 0h72v-61'})
+  );
+  $('land').append(svg('path',{d:W.land,class:'continental-halo'}),svg('path',{d:W.land,class:'continental-coast'}));
+  for(const lane of W.lanes) $('seaRoutes').append(svg('path',{d:lane.d,class:'sea-lane','data-a':lane.a,'data-b':lane.b}));
+  regions=W.regions.map(({id:i,name,abr,x:px,y:py,d:path})=>{
+    const group=svg('g',{class:'region world-region',tabindex:0,role:'button','data-i':i,'aria-label':name});
+    const surface=svg('path',{d:path,class:'surface',fill:'url(#landColor'+(i%4)+')'});
+    const shade=svg('path',{d:path,class:'province-shade'});
+    const pawns=svg('g',{class:'map-pin',transform:'translate('+px+' '+py+')'});
+    const hit=svg('rect',{class:'pin-hit',x:-27,y:-20,width:54,height:42,rx:13});
+    const plaque=svg('path',{class:'pin-base',d:'M-21-17H21Q27-17 27-10V8Q27 16 21 16H8L0 23L-8 16H-21Q-27 16-27 8V-10Q-27-17-21-17Z'});
+    const pawn=svg('image',{class:'pawn',href:ART[i%4],x:-26,y:-19,width:29,height:36});
+    const units=svg('text',{class:'units',x:13,y:0},'3');
+    const [labelX,labelY,anchor]=({9:[0,-24,'middle'],10:[-32,3,'end'],11:[32,-17,'start'],13:[-32,3,'end']}[i]||[0,38,'middle']);
+    const label=svg('text',{class:'name',x:labelX,y:labelY,'text-anchor':anchor},name);
+    const mini=svg('text',{class:'abbr',x:labelX,y:labelY,'text-anchor':anchor},abr);
+    pawns.append(hit,plaque,pawn,units,label,mini);
+    group.append(surface,shade);
+    // Pins stay above all land, but are still part of the same accessible selection.
+    wireRegion(group,i);
+    $('territories').append(group);
+    const pinGroup=svg('g',{class:'region-pin','aria-hidden':'true','data-i':i});
+    pinGroup.append(pawns);$('geography').append(pinGroup);
+    return {i,px,py,path,group,surface,pawn,units,pinGroup};
+  });
+  const lakes=svg('path',{d:W.lakes,class:'atlas-lakes'});
+  $('geography').prepend(lakes);
   applyZoom();
 }
 
@@ -133,12 +203,16 @@ function load() {
     const x = JSON.parse(localStorage.getItem(KEY));
     if (!E.valid(x)) return null;
     if (x.winner!==null && (!Number.isInteger(x.winner)||x.winner<0||x.winner>=x.n)) return null;
-    if (x.last && (!Number.isInteger(x.last.a)||!Number.isInteger(x.last.b)||!E.names[x.last.a]||!E.names[x.last.b]||!Array.isArray(x.last.ad)||!Array.isArray(x.last.dd))) x.last=null;
+    if (x.last && (!Number.isInteger(x.last.a)||!Number.isInteger(x.last.b)||!E.namesFor(x)[x.last.a]||!E.namesFor(x)[x.last.b]||!Array.isArray(x.last.ad)||!Array.isArray(x.last.dd))) x.last=null;
     if (!Array.isArray(x.history)) x.history=[];
     return x;
   } catch { return null; }
 }
-function save() { try { if(s) localStorage.setItem(KEY,JSON.stringify(s)); } catch {} }
+function save(){
+  if(!s)return;
+  try {localStorage.setItem(KEY,JSON.stringify(s));$('saveWarning').hidden=true;}
+  catch {$('saveWarning').hidden=false;}
+}
 function telemetry(event) {
   try {
     if (parent===window||parent.location.origin!==location.origin) return;
@@ -164,11 +238,11 @@ function canTarget(origin,i) {
 }
 function canOrigin(i) {
   if(s.board[i]?.owner!==s.turn) return false;
-  return s.phase==='reinforce' || E.graph[i].some(j=>canTarget(i,j));
+  return s.phase==='reinforce' || neighbors(i).some(j=>canTarget(i,j));
 }
-function currentDestinations() { return a===null?[]:E.graph[a].filter(i=>canTarget(a,i)); }
+function currentDestinations() { return a===null?[]:neighbors(a).filter(i=>canTarget(a,i)); }
 function pick(i) {
-  if (Date.now()<ignoreClickBefore || !playable()) return;
+  if (!playable()) return;
   if (i===a) { a=b=null; render(); return; }
   if (canTarget(a,i)) { b=i===b?null:i; render(); return; }
   if (canOrigin(i)) { a=i; b=null; render(); return; }
@@ -183,19 +257,32 @@ function paintMap() {
     const t = s.board[i]; const isOrigin=a===i, isDest=b===i, isTarget=targets.has(i), eligible=human&&(canOrigin(i)||isTarget);
     r.surface.setAttribute('fill','url(#landColor'+t.owner+')');
     r.pawn.setAttribute('href',ART[t.owner]);
+    if(r.pinGroup){
+      r.pinGroup.style.setProperty('--pin-team',COLORS[t.owner]);
+      r.pinGroup.style.setProperty('--pin-light',LIGHT[t.owner]);
+      r.pinGroup.style.setProperty('--pin-shade',SHADE[t.owner]);
+      r.pinGroup.classList.toggle('pin-selected',isOrigin||isDest);
+      r.pinGroup.classList.toggle('pin-target',isTarget&&!isDest);
+    }
     r.units.textContent=t.units;
     r.group.classList.toggle('quiet',human&&!eligible);
     r.group.classList.toggle('empty',t.units===1);
     r.group.setAttribute('aria-disabled',String(!eligible));
     r.group.setAttribute('aria-pressed',String(isOrigin||isDest));
-    r.group.setAttribute('aria-label',E.names[i]+', '+NAMES[t.owner]+', '+t.units+(t.units===1?' tropa':' tropes')+(isDest?', destí seleccionat':isOrigin?', origen seleccionat':isTarget?', destí disponible':''));
+    r.group.setAttribute('aria-label',names()[i]+', '+NAMES[t.owner]+', '+t.units+(t.units===1?' tropa':' tropes')+(isDest?', destí seleccionat':isOrigin?', origen seleccionat':isTarget?', destí disponible':''));
     if(isTarget&&!isDest) $('outlines').append(svg('path',{d:r.path,class:'target-outline'}));
   });
+  for(const line of $('seaRoutes').children){
+    const from=Number(line.dataset.a),to=Number(line.dataset.b);
+    line.classList.toggle('available',a===from&&targets.has(to)||a===to&&targets.has(from));
+    line.classList.toggle('chosen',a===from&&b===to||a===to&&b===from);
+  }
   if(a!==null) $('outlines').append(svg('path',{d:regions[a].path,class:'outline-shadow'}),svg('path',{d:regions[a].path,class:'origin-outline'}));
   if(b!==null){
     $('outlines').append(svg('path',{d:regions[b].path,class:'outline-shadow'}),svg('path',{d:regions[b].path,class:'destination-outline'}));
+    if(!legacyBoard&&W.lanes.some(l=>l.a===a&&l.b===b||l.a===b&&l.b===a))return;
     const start=regions[a], end=regions[b], dx=end.px-start.px, dy=end.py-start.py, l=Math.hypot(dx,dy)||1;
-    const x1=start.px+dx/l*51, y1=start.py+dy/l*51, x2=end.px-dx/l*47, y2=end.py-dy/l*47;
+    const inset=Math.min(.29*l, legacyBoard?51:31), x1=start.px+dx/l*inset, y1=start.py+dy/l*inset, x2=end.px-dx/l*inset, y2=end.py-dy/l*inset;
     const d='M'+x1+' '+y1+'Q'+((x1+x2)/2-dy/l*19)+' '+((y1+y2)/2+dx/l*19)+' '+x2+' '+y2;
     $('route').append(svg('path',{d,class:'route-under'}),svg('path',{d,class:'route-line'}));
   }
@@ -207,6 +294,9 @@ function paintPlayers() {
   $('turnLabel').textContent=(s.winner===null?'Torn ':'Guanya ')+NAMES[leader];
   $('round').textContent='· R'+s.round;
   $('round').setAttribute('aria-label','Ronda '+s.round);
+  const controlled=E.count(s,leader);
+  $('missionCount').textContent=controlled+'/18';
+  $('missionFill').style.width=Math.min(100,controlled/18*100)+'%';
   $('players').replaceChildren(...Array.from({length:s.n},(_,i)=>{
     const count=E.count(s,i), troopCount=E.troops(s,i);
     const card=el('div','player'+(i===leader?' current':'')+(count===0?' eliminated':''));
@@ -229,17 +319,24 @@ function paintActions() {
     if(phase===id) n.setAttribute('aria-current','step'); else n.removeAttribute('aria-current');
   }
   $('phaseTitle').textContent=won?'Conquesta completa':!human?'Juga el '+NAMES[s.turn].toLowerCase():icons[phase];
+  const preview=human&&attack&&a!==null&&b!==null;
+  const previewLabel=$('combatPreview');
+  previewLabel.hidden=!preview;
+  if(preview){
+    const atac=Math.min(3,s.board[a].units-1), defensa=Math.min(2,s.board[b].units);
+    previewLabel.textContent='⚄ '+atac+' '+(atac===1?'dau':'daus')+' contra '+defensa+' · Empats: defensa';
+  }
   $('pool').hidden=!reinforce || won;
   $('pool').textContent=s.pool+' '+(s.pool===1?'tropa':'tropes');
   const help = won?'El '+NAMES[s.winner].toLowerCase()+' domina el mapa.':!human?'La màquina està jugant. El teu torn arribarà de seguida.':
     reinforce?(a===null?'Toca una regió teva per posar-hi tropes.':'Afegeix una tropa o posa-hi tots els reforços.'):
-    attack?(b!==null?'Llança els daus per atacar '+E.names[b]+'.':a!==null?'Toca una de les regions amb el contorn discontinu.':hasAttack?'Tria una regió teva que tingui una frontera rival.':'No hi ha cap atac disponible. Pots moure tropes o acabar.'):
+    attack?(b!==null?'Llança els daus per atacar '+names()[b]+'.':a!==null?'Toca una de les regions amb el contorn discontinu.':hasAttack?'Tria una regió teva que tingui una frontera rival.':'No hi ha cap atac disponible. Pots moure tropes o acabar.'):
     move?(b!==null?'Tria quantes tropes vols traslladar.':a!==null?'Tria una regió pròpia veïna, amb el contorn discontinu.':'Tria una regió teva per moure tropes a una veïna.'):
     'La reagrupació ja està feta. Passa el torn al següent jugador.';
   if($('maphelp').textContent!==help) $('maphelp').textContent=help;
   $('selection').hidden=a===null||won;
-  $('originName').textContent=a===null?'':E.names[a]+' · '+s.board[a].units;
-  $('targetName').textContent=b===null?'':E.names[b]+' · '+s.board[b].units;
+  $('originName').textContent=a===null?'':names()[a]+' · '+s.board[a].units;
+  $('targetName').textContent=b===null?'':names()[b]+' · '+s.board[b].units;
   $('targetName').hidden=$('selectionArrow').hidden=b===null;
   $('all').hidden=!human||!reinforce||a===null||s.pool<2;
   $('all').textContent='Posa-n\'hi '+s.pool;
@@ -264,7 +361,7 @@ function paintCombat() {
   $('combat').classList.remove('fresh');
   if(!f) return;
   $('combat').classList.toggle('taken',f.taken===true);
-  $('combatTitle').textContent=f.taken?'Conquerida: '+E.names[f.b]:E.names[f.a]+' → '+E.names[f.b];
+  $('combatTitle').textContent=f.taken?'Conquerida: '+names()[f.b]:names()[f.a]+' → '+names()[f.b];
   $('combatLoss').textContent='Pèrdues: '+f.al+' atac · '+f.dl+' defensa';
   const attack=el('div','dice-group'),defend=el('div','dice-group');
   attack.setAttribute('aria-label','Daus de l’atac'); defend.setAttribute('aria-label','Daus de la defensa');
@@ -279,7 +376,7 @@ function paintCombat() {
 function render() {
   if(!s) return;
   if(s.winner!==null&&!s.doneTelemetry) {s.doneTelemetry=true;telemetry('finish');}
-  save();paintPlayers();paintMap();paintActions();paintCombat();
+  syncBoard();save();paintPlayers();paintMap();paintActions();paintCombat();
   if(s.winner!==null&&!announcedWin){
     announcedWin=true;
     $('winPawn').src=ART[s.winner];
@@ -307,7 +404,7 @@ $('action').onclick=()=>{
     render();
   } else if(s.phase==='move'){
     const max=s.board[a].units-1;
-    $('moveLabel').textContent=E.names[a]+' → '+E.names[b];
+    $('moveLabel').textContent=names()[a]+' → '+names()[b];
     $('moveNum').max=max;
     $('moveNum').value=max;
     updateMove();
@@ -352,7 +449,7 @@ function setup() {
   const old=load();
   if(busy) token++;
   $('resume').hidden=!old;
-  $('resumeDetails').textContent=old?NAMES[old.turn]+' · Ronda '+old.round+' · '+(old.humans===1?'Contra la màquina':'Mateix dispositiu'):'';
+  $('resumeDetails').textContent=old?NAMES[old.turn]+' · Ronda '+old.round+' · '+(old.humans===1?'Contra la màquina':'Mateix dispositiu')+' · '+(old.version===1?'Mapa clàssic':'Mapamundi'):'';
   $('cancel').hidden=!s;
   if(!$('setup').open) $('setup').showModal();
 }
@@ -381,39 +478,124 @@ $('closeRules').onclick=()=>$('ruleDialog').close();
 $('victoryMap').onclick=()=>$('victory').close();
 $('victoryNew').onclick=()=>{$('victory').close();setup();};
 
+const limit=(n,min,max)=>Math.max(min,Math.min(max,n));
+function viewSize(z=zoom){
+  const sw=map.clientWidth||MW, sh=map.clientHeight||MH;
+  const scale=Math.min(sw/MW,sh/MH)*z;
+  return {w:sw/scale,h:sh/scale,scale};
+}
 function applyZoom(){
-  const w=MW/zoom,h=MH/zoom;
-  const x=Math.max(0,Math.min(MW-w,cx-w/2)),y=Math.max(0,Math.min(MH-h,cy-h/2));
-  cx=x+w/2;cy=y+h/2;
-  map.setAttribute('viewBox',[x,y,w,h].join(' '));
-  map.classList.toggle('zoomed',zoom>1);
-  $('zoomout').disabled=$('zoomreset').disabled=zoom<=1;
-  $('zoomin').disabled=zoom>=2.4;
+  const {w,h,scale}=viewSize();
+  cx=w>=MW?MW/2:limit(cx,w/2,MW-w/2);
+  cy=h>=MH?MH/2:limit(cy,h/2,MH-h/2);
+  map.setAttribute('viewBox',[cx-w/2,cy-h/2,w,h].join(' '));
+  map.classList.toggle('zoomed',zoom>1.003);
+  map.classList.toggle('show-full-labels',scale>=.53);
+  map.classList.toggle('show-short-labels',scale>=.245);
+  map.classList.toggle('compact-pins',scale<.49);
+  $('mapwrap').classList.toggle('is-zoomed',zoom>1.003);
+  const guidance=zoom>1.003?'Arrossega per navegar':'Pessiga per ampliar';
+  if($('gestureText').textContent!==guidance)$('gestureText').textContent=guidance;
+  map.classList.toggle('show-oceans',scale>=.32);
+  $('zoomReadout').textContent=Math.round(zoom*100)+'%';
+  $('zoomout').disabled=$('zoomreset').disabled=zoom<=MIN_ZOOM+.003;
+  $('zoomin').disabled=zoom>=MAX_ZOOM-.003;
+}
+function worldAt(clientX,clientY){
+  const ctm=map.getScreenCTM();
+  if(!ctm)return {x:cx,y:cy};
+  return new DOMPoint(clientX,clientY).matrixTransform(ctm.inverse());
+}
+function focusAt(anchor,x,y,z){
+  zoom=limit(z,MIN_ZOOM,MAX_ZOOM);
+  const r=map.getBoundingClientRect(),{w,h}=viewSize();
+  cx=anchor.x+(.5-(x-r.left)/Math.max(1,r.width))*w;
+  cy=anchor.y+(.5-(y-r.top)/Math.max(1,r.height))*h;
+  applyZoom();
+}
+function resetCamera(){
+  zoom=1;cx=MW/2;cy=MH/2;applyZoom();
 }
 $('zoomin').onclick=()=>{
   if(zoom===1&&a!==null){cx=regions[a].px;cy=regions[a].py;}
-  zoom=Math.min(2.4,zoom+.35);applyZoom();
+  zoom=limit(zoom*1.35,MIN_ZOOM,MAX_ZOOM);applyZoom();
 };
-$('zoomout').onclick=()=>{zoom=Math.max(1,zoom-.35);applyZoom();};
-$('zoomreset').onclick=()=>{zoom=1;cx=MW/2;cy=MH/2;applyZoom();};
-map.addEventListener('pointerdown',e=>{if(zoom>1&&e.button===0)pan={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};});
-map.addEventListener('pointermove',ev=>{
-  if(!pan||ev.pointerId!==pan.id)return;
-  if(!pan.moved&&Math.hypot(ev.clientX-pan.x,ev.clientY-pan.y)<5)return;
-  if(!pan.moved){pan.moved=true;map.setPointerCapture(ev.pointerId);map.classList.add('dragging');}
-  const matrix=map.getScreenCTM();
-  const scale=matrix?Math.abs(matrix.a):1;
-  cx-=(ev.clientX-pan.x)/scale;cy-=(ev.clientY-pan.y)/scale;applyZoom();pan.x=ev.clientX;pan.y=ev.clientY;
-});
-function stopPan(e){
-  if(!pan||e.pointerId!==pan.id)return;
-  if(pan.moved)ignoreClickBefore=Date.now()+240;
-  pan=null;map.classList.remove('dragging');
+$('zoomout').onclick=()=>{zoom=limit(zoom/1.35,MIN_ZOOM,MAX_ZOOM);applyZoom();};
+$('zoomreset').onclick=resetCamera;
+map.addEventListener('wheel',e=>{
+  if(points.size)return;
+  const factor=Math.exp(-e.deltaY*(e.deltaMode===1?.037:e.deltaMode===2?.71:.002));
+  if(!Number.isFinite(factor)||factor===1)return;
+  e.preventDefault();
+  focusAt(worldAt(e.clientX,e.clientY),e.clientX,e.clientY,zoom*factor);
+},{passive:false});
+function samplePair(){
+  const [u,v]=points.values();
+  return {x:(u.x+v.x)/2,y:(u.y+v.y)/2,d:Math.max(8,Math.hypot(u.x-v.x,u.y-v.y))};
 }
-window.addEventListener('pointerup',stopPan);
-window.addEventListener('pointercancel',stopPan);
+function beginGesture(){
+  if(points.size>1){
+    const p=samplePair();
+    gesture={kind:'pinch',z:zoom,d:p.d,anchor:worldAt(p.x,p.y)};
+    didGesture=true;
+    map.classList.add('dragging');
+  }else if(points.size===1){
+    const p=points.values().next().value;
+    gesture={kind:'pan',x:p.x,y:p.y,anchor:worldAt(p.x,p.y)};
+  }else gesture=null;
+}
+function clearGestures(){
+  for(const id of points.keys()) if(map.hasPointerCapture(id)) map.releasePointerCapture(id);
+  points.clear();gesture=null;didGesture=false;map.classList.remove('dragging');
+}
+map.addEventListener('pointerdown',e=>{
+  if(e.button!==0||points.size>=2)return;
+  if(!points.size)didGesture=false;
+  const region=e.target.closest?.('[data-i]');
+  points.set(e.pointerId,{x:e.clientX,y:e.clientY,i:region?Number(region.dataset.i):null});
+  try {map.setPointerCapture(e.pointerId);} catch {}
+  beginGesture();
+});
+map.addEventListener('pointermove',e=>{
+  const active=points.get(e.pointerId);
+  if(!active||!gesture)return;
+  active.x=e.clientX;active.y=e.clientY;
+  if(gesture.kind==='pinch'){
+    const p=samplePair();
+    focusAt(gesture.anchor,p.x,p.y,gesture.z*p.d/gesture.d);
+  }else{
+    if(!didGesture&&Math.hypot(active.x-gesture.x,active.y-gesture.y)<7)return;
+    didGesture=true;
+    map.classList.add('dragging');
+    focusAt(gesture.anchor,active.x,active.y,zoom);
+  }
+});
+function stopGesture(e){
+  const p=points.get(e.pointerId);if(!p)return;
+  const inside=map.getBoundingClientRect();
+  const tap=e.type==='pointerup'&&points.size===1&&!didGesture&&p.i!==null
+    && e.clientX>=inside.left&&e.clientX<=inside.right&&e.clientY>=inside.top&&e.clientY<=inside.bottom;
+  points.delete(e.pointerId);
+  if(points.size){
+    didGesture=true;beginGesture(); // Keep panning naturally after lifting one of two fingers.
+  }else{
+    didGesture=false;gesture=null;map.classList.remove('dragging');
+    if(tap)pick(p.i);
+  }
+}
+map.addEventListener('pointerup',stopGesture);
+map.addEventListener('pointercancel',stopGesture);
+map.addEventListener('lostpointercapture',stopGesture);
 let mapFrame;
-function relayout(){cancelAnimationFrame(mapFrame);mapFrame=requestAnimationFrame(()=>{buildMap();if(s)paintMap();});}
+function relayout(){
+  cancelAnimationFrame(mapFrame);
+  mapFrame=requestAnimationFrame(()=>{
+    if(legacyBoard){buildMap();if(s)paintMap();}
+    else applyZoom();
+  });
+}
+if('ResizeObserver' in window)new ResizeObserver(applyZoom).observe(map);
+else window.addEventListener('resize',applyZoom);
 portrait.addEventListener('change',relayout);
 compactPortrait.addEventListener('change',relayout);
 
@@ -437,4 +619,6 @@ window.RemenaExitHooks = {
   resume(was){exitPending=false;if(was&&s)auto();},
   cleanup(){token++;save();telemetry('abandon');}
 };
+$('setupGrid').setAttribute('d',W.grid);
+$('setupLand').setAttribute('d',W.land);
 addGradients();buildMap();setup();

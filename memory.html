@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Memory Colibrí - Lliga Pro & 1vs1</title>
     
-    <link rel="stylesheet" href="taula-ui.css"><link rel="stylesheet" href="memory.css?v=49">
+    <link rel="stylesheet" href="taula-ui.css"><link rel="stylesheet" href="memory.css?v=52">
 
 <style>.portal-return,.veu-portal,#portalHome,#returnPortal,a#return,header>a.circle[href="./"],#exitBtn,#leaveLan,#leaveResult{display:none!important}</style></head>
 
@@ -179,7 +179,7 @@
         </div><div class="mem-game-footer"><button onclick="requestExit()">Ⅱ Pausa</button><button onclick="showGameHelp()">? Ajuda</button></div>
     </div>
 
-    <div id="game-help-modal" class="modal-overlay"><div class="modal-box"><h2>COM ES JUGA</h2><p>Gira dues cartes. Si són iguals, guanyes una parella. Si no, memoritza-les i prova de nou.</p><p style="margin:12px 0">Amb rival, una parella et permet continuar; si falles, canvia el torn. En Contrarellotge vigila el temps i en Supervivència, les vides.</p><button class="btn-game btn-action" onclick="closeGameHelp()">Continua jugant</button></div></div><div id="adventure-roadmap-modal" class="modal-overlay mc-screen"><section class="mc-page mc-adventure-page" aria-label="Aventura"><img class="mc-adventure-sign" src="mc-adventure-title.webp" alt="Aventura"><div class="mc-trail-status"><span class="mc-trail-hint" aria-hidden="true"><b>↕</b><small>Llisca</small></span><div class="mc-trail-caption" aria-live="polite" aria-atomic="true"><strong id="adv-map-title">Camí fins al cim</strong><small id="mc-adventure-level">0 de 25 nivells superats</small></div><button type="button" class="mc-trail-locate" id="adv-locate" aria-label="Torna al teu nivell" title="Torna al teu nivell" onclick="focusAdventureCurrent()">⌖</button></div><div id="adventure-grid" class="roadmap-grid" role="region" aria-label="Camí d’Aventura, desplaça't amunt per veure els 25 nivells" tabindex="0"></div><button id="adventure-continue-btn" class="mc-cta" onclick="continueFromRoadmap()">▶ Juga ara</button><p id="adv-complete" hidden>★ Aventura completada! Tria un nivell per tornar-hi a jugar.</p></section></div>
+    <div id="game-help-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="mc-game-help-title"><div class="modal-box"><h2 id="mc-game-help-title">Com es juga</h2><div class="mc-side-card mc-live-help"><ol><li>Gira dues cartes. Si són iguals, fas una parella.</li><li>Si no coincideixen, memoritza on són i torna-ho a provar.</li><li>En un duel, una parella et deixa repetir torn. Si falles, li toca al rival.</li></ol><p>En Contrarellotge vigila el temps; en Supervivència, les vides.</p></div><button class="btn-game btn-action" onclick="closeGameHelp()">Continua jugant</button></div></div><div id="adventure-roadmap-modal" class="modal-overlay mc-screen"><section class="mc-page mc-adventure-page" aria-label="Aventura"><img class="mc-adventure-sign" src="mc-adventure-title.webp" alt="Aventura"><div class="mc-trail-status"><span class="mc-trail-hint" aria-hidden="true"><b>↕</b><small>Llisca</small></span><div class="mc-trail-caption" aria-live="polite" aria-atomic="true"><strong id="adv-map-title">Camí fins al cim</strong><small id="mc-adventure-level">0 de 25 nivells superats</small></div><button type="button" class="mc-trail-locate" id="adv-locate" aria-label="Torna al teu nivell" title="Torna al teu nivell" onclick="focusAdventureCurrent()">⌖</button></div><div id="adventure-grid" class="roadmap-grid" role="region" aria-label="Camí d’Aventura, desplaça't amunt per veure els 25 nivells" tabindex="0"></div><button id="adventure-continue-btn" class="mc-cta" onclick="continueFromRoadmap()">▶ Juga ara</button><p id="adv-complete" hidden>★ Aventura completada! Tria un nivell per tornar-hi a jugar.</p></section></div>
 
     <div id="league-table-modal" class="modal-overlay mc-screen"><div class="mc-page mc-league-page"><img class="mc-league-sign" src="mc-league-title.webp" alt="Lliga"><h2 id="league-table-title" class="mc-league-ribbon">5a Divisió</h2><div class="mc-arena-art" aria-hidden="true"></div>
             <div class="league-nav">
@@ -203,7 +203,7 @@
             </table>
             <div style="font-size:0.75rem; color:#888; margin-bottom:10px; text-align:center;"><span
                     style="color:#2ED573">●</span> Ascens (Top 2) &nbsp;&nbsp; <span style="color:#FF4757">●</span>
-                Descens (Bot 2)</div>
+                Descens (últims 2)</div>
             <div id="league-action-area"><button class="mc-cta" onclick="playLeagueMatch()">⚔ Juga la partida</button></div>
             
         </div>
@@ -225,7 +225,7 @@
         </div>
     </div>
 
-    <div id="briefing-modal" class="modal-overlay">
+    <div id="briefing-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="briefing-title">
         <div class="modal-box">
             <img id="mc-briefing-art" class="mc-submenu-hero" src="mc-home-adventure.webp" alt=""><h2 id="briefing-title" style="color:var(--accent); margin-bottom:5px;">TITOL</h2>
             <p id="briefing-subtitle" style="color:#666; margin-bottom:20px; font-weight:bold;">Subtítol</p>
@@ -269,18 +269,18 @@
     </div>
 
     <!-- DECK DETAILS MODAL -->
-    <div id="deck-details-modal" class="modal-overlay">
-        <div class="modal-box" style="max-width: 500px;">
-            <button
-                onclick="soundManager.play('ui'); document.getElementById('deck-details-modal').style.display='none'"
-                style="float:right; border:none; background:none; font-size:1.5rem; cursor:pointer;">×</button>
-            <div id="dd-content" style="text-align:center; padding-top:20px;">
-                <!-- JS Populated -->
+    <div id="deck-details-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="dd-title">
+        <div class="modal-box">
+            <div class="mc-deck-toolbar">
+                <button type="button" class="mc-deck-back" onclick="closeDeckDetails()">‹ Botiga</button>
+                <span>Col·lecció de baralles</span>
+                <span class="mc-deck-balance" id="dd-balance" aria-label="Monedes"></span>
             </div>
+            <div id="dd-content" class="mc-deck-inspector"></div>
         </div>
     </div>
 
-    <div id="modal-overlay" class="modal-overlay">
+    <div id="modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div class="modal-box">
             <h2 id="modal-title" style="font-size: 2rem; margin-bottom: 5px;">FINAL</h2>
             <div id="modal-msg" style="margin-bottom: 8px; font-size: 1rem; color: #555;">Text</div><div id="mem-result-stats" class="mem-result-stats"></div><div id="mem-result-progress" class="mc-result-progress" hidden></div>
@@ -292,7 +292,7 @@
         </div>
     </div>
 
-    <div id="exit-modal" class="modal-overlay">
+    <div id="exit-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-heading">
         <div class="modal-box">
             <h2 id="pause-heading" style="color: var(--primary); margin-bottom: 15px;">Partida en pausa</h2>
             <p id="exit-msg" style="margin-bottom: 25px; color:#666">Si surts ara, perdràs el progrés.</p>
@@ -345,36 +345,38 @@
         </div>
     </div>
 
-    <div id="user-modal" class="modal-overlay">
+    <div id="user-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="mc-users-title">
         <div class="modal-box">
-            <button onclick="closeUserModal()"
-                style="float:right; border:none; background:none; font-size:1.5rem;">×</button>
-            <h2 style="color: var(--accent); margin-bottom: 10px;">JUGADORS</h2>
-            <div id="saved-users-list" class="saved-users-container"></div>
-            <hr style="margin: 10px 0; border: 0; border-top: 1px solid #eee;">
-            <input type="text" id="new-user-input" placeholder="Nom..." maxlength="10"
-                style="width:100%; padding:10px; border:1px solid #ccc; border-radius:10px; margin-bottom:5px;">
-            <div class="avatar-list" id="new-avatar-list"></div>
-            <button class="btn-game btn-create" style="background:var(--primary)" onclick="createNewUser()">+ Crear
-                Nou</button>
+            <div class="mc-submenu-bar">
+                <button type="button" class="mc-deck-back" onclick="closeUserModal()">‹ Enrere</button>
+                <h2 id="mc-users-title">Jugadors</h2>
+            </div>
+            <div class="mc-user-columns">
+                <section class="mc-side-card mc-user-roster" aria-labelledby="mc-roster-title">
+                    <h3 id="mc-roster-title"><img src="mc-home-duel.webp" alt=""> Perfils guardats</h3>
+                    <div id="saved-users-list" class="saved-users-container"></div>
+                </section>
+                <section class="mc-side-card mc-user-create" aria-labelledby="mc-user-new-title">
+                    <h3 id="mc-user-new-title"><img src="mc-nav-settings.webp" alt=""> Jugador nou</h3>
+                    <label for="new-user-input">Nom del jugador</label>
+                    <input type="text" id="new-user-input" placeholder="Escriu un nom" maxlength="10" autocomplete="off">
+                    <div class="avatar-list" id="new-avatar-list" role="group" aria-label="Tria un avatar"></div>
+                    <button class="mc-cta green" type="button" onclick="createNewUser()">Crea el perfil</button>
+                </section>
+            </div>
         </div>
     </div>
 
     <!-- DELETE USER CONFIRMATION MODAL -->
-    <div id="delete-user-modal" class="modal-overlay">
-        <div class="modal-box"
-            style="background: linear-gradient(135deg, rgba(47, 53, 66, 0.98) 0%, rgba(30, 39, 46, 0.98) 100%); border: 2px solid rgba(255, 255, 255, 0.2);">
-            <div style="font-size: 3.5rem; margin-bottom: 10px;">⚠️</div>
-            <h2 style="color: #FF4757; margin-bottom: 10px; font-size: 1.4rem;">ESBORRAR JUGADOR?</h2>
-            <p id="delete-user-name"
-                style="color: rgba(255,255,255,0.9); margin-bottom: 5px; font-size: 1.1rem; font-weight: bold;"></p>
-            <p style="color: rgba(255,255,255,0.6); margin-bottom: 25px; font-size: 0.85rem;">Tot el progrés d'aquest
-                jugador es perdrà per sempre!</p>
-            <div style="display: flex; gap: 15px; justify-content: center;">
-                <button class="btn-game btn-action" onclick="cancelDeleteUser()"
-                    style="width: 45%; background: #2ED573;">NO, CANCEL·LAR</button>
-                <button class="btn-game btn-cancel" onclick="confirmDeleteUser()"
-                    style="width: 45%; background: #FF4757;">SÍ, ESBORRAR</button>
+    <div id="delete-user-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="mc-delete-title">
+        <div class="modal-box">
+            <div class="mc-side-card mc-confirm-card">
+                <span class="mc-deck-kicker">Gestió de jugadors</span>
+                <h2 id="mc-delete-title">Esborrar el jugador?</h2>
+                <div id="delete-user-name"></div>
+                <p>Es perdran el seu progrés, les baralles i les monedes. Aquesta acció no es pot desfer.</p>
+                <button type="button" class="btn-game btn-action" onclick="cancelDeleteUser()">Conserva el jugador</button>
+                <button type="button" class="btn-game btn-cancel" onclick="confirmDeleteUser()">Sí, esborra</button>
             </div>
         </div>
     </div>
@@ -465,41 +467,24 @@
     </div>
 
     <!-- RIVAL PROFILE MODAL -->
-    <div id="rival-modal" class="modal-overlay">
-        <div class="modal-box" style="text-align: center; max-width: 320px;">
-            <button onclick="soundManager.play('ui'); document.getElementById('rival-modal').style.display='none'"
-                style="float:right; border:none; background:none; font-size:1.5rem;">×</button>
-            <h2 style="color:var(--primary); margin-bottom:5px; font-size:1.2rem; text-transform: uppercase;">FITXA DEL
-                RIVAL</h2>
-
-            <div id="rival-detail-avatar"
-                style="font-size:4.5rem; margin:15px auto; width:100px; height:100px; display:flex; align-items:center; justify-content:center; border-radius:50%; border:5px solid #ccc; background:rgba(255,255,255,0.5);">
+    <div id="rival-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="mc-rival-title">
+        <div class="modal-box">
+            <div class="mc-submenu-bar">
+                <button type="button" class="mc-deck-back" onclick="soundManager.play('ui'); document.getElementById('rival-modal').style.display='none'">‹ Lliga</button>
+                <h2 id="mc-rival-title">Fitxa del rival</h2>
             </div>
-
-            <h3 id="rival-detail-name" style="margin:5px 0; font-family:'Russo One', sans-serif; font-size:1.8rem;">Nom
-                Rival</h3>
-            <div id="rival-detail-rank" class="rank-badge-display"
-                style="font-size:1rem; padding:5px 15px; margin-bottom:20px;">RANG</div>
-
-            <div
-                style="margin-top:10px; text-align:left; background:#f8f9fa; padding:15px; border-radius:15px; font-size:0.9rem; border:1px solid #eee;">
-                <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>🧠 Memòria:</span>
-                    <strong id="rival-stat-mem" style="color:var(--accent);">Intel·ligent</strong>
-                </div>
-                <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>⚡ Velocitat:</span>
-                    <strong id="rival-stat-spd" style="color:var(--warning);">Normal</strong>
-                </div>
-                <div style="display:flex; justify-content:space-between;"><span>🏆 Divisió:</span> <strong
-                        id="rival-stat-div" style="color:#666;">5a</strong></div>
+            <div class="mc-rival-feature">
+                <div id="rival-detail-avatar" aria-hidden="true"></div>
+                <div><span class="mc-deck-kicker">Lliga Colibrí</span><h3 id="rival-detail-name">Rival</h3><b id="rival-detail-rank" class="rank-badge-display">Rang</b></div>
             </div>
-
-            <div id="rival-history" style="margin-top:10px; font-size:0.8rem; color:#888; font-style:italic;">
-                "Un rival honorable en la lliga."
-            </div>
+            <dl class="mc-rival-metrics mc-side-card">
+                <div><dt>Memòria</dt><dd id="rival-stat-mem">Normal</dd></div>
+                <div><dt>Velocitat</dt><dd id="rival-stat-spd">Normal</dd></div>
+                <div><dt>Divisió</dt><dd id="rival-stat-div">5a</dd></div>
+            </dl>
+            <p id="rival-history"></p>
         </div>
     </div>
-
-
 
     <!-- TURN ANNOUNCER OVERLAY -->
     <div id="turn-announcer">
@@ -507,4 +492,4 @@
         <div class="announcer-sub">EL TEU TORN</div>
     </div>
 
-    <dialog id="online-mode-choice" aria-label="Com vols jugar el duel?"><div class="mo-choice-head"><button class="mo-choice-back" onclick="this.closest('dialog').close()" aria-label="Enrere">‹ Enrere</button><img src="mc-logo-small.webp" alt="Memory Colibrí"></div><div class="mo-choice-inner"><img class="mo-choice-hero" src="mc-duel-hero.webp" alt="Guineu contra camaleó"><h2 class="mc-sub-sign">Tria com jugar</h2><button class="mo-choice-tile" onclick="this.closest('dialog').close();openGameSetup('local')"><img src="mc-duel-classic.webp" alt=""><span><b>Mateix dispositiu</b><small>Dos jugadors, un mòbil</small></span><i>›</i></button><button class="mo-choice-tile online" onclick="this.closest('dialog').close();document.getElementById('mo-link').click()"><img src="mc-home-duel.webp" alt=""><span><b>En línia</b><small>Convida un amic per URL o QR</small></span><i>›</i></button></div></dialog><a id="mo-link" hidden href="memory-online.html?v=38">En línia</a><style>#online-mode-choice{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:8px 12px;color:#fff4d4;background:linear-gradient(#0b826d11,#06574b22),url('memory-bg.webp') center/cover no-repeat,#22564b;border:0;box-sizing:border-box;overflow:auto}#online-mode-choice::backdrop{background:#053d31bb}.mo-choice-head{display:flex;align-items:center;gap:12px;max-width:620px;margin:auto}.mo-choice-head img{height:45px;object-fit:contain;max-width:55%}.mo-choice-back{min-height:44px;background:linear-gradient(#fff0cc,#e1bc79);border:3px ridge #e4b761;color:#422b18;border-radius:12px;font-weight:bold;padding:4px 10px}.mo-choice-inner{width:min(100%,470px);margin:8px auto;display:grid;gap:10px;text-align:center}.mo-choice-hero{width:100%;height:clamp(110px,29vh,235px);object-fit:contain}.mo-choice-tile{width:100%;min-height:94px;display:grid;grid-template-columns:33% 1fr 24px;align-items:center;gap:7px;background:linear-gradient(#2c9364,#146354);border:4px ridge #f4cb83;border-radius:18px;box-shadow:0 6px #003d32aa;color:#fff4d4;padding:7px;text-align:left}.mo-choice-tile.online{background:linear-gradient(#e9c76b,#a9712e);color:#472b15}.mo-choice-tile img{width:100%;height:78px;object-fit:cover;border-radius:10px}.mo-choice-tile b{font-size:clamp(17px,5vw,25px);display:block}.mo-choice-tile small{font-size:12px;display:block;margin-top:3px}.mo-choice-tile i{font-size:28px}.mo-choice-inner h2{margin:0 auto}@media(orientation:landscape) and (max-height:540px){.mo-choice-head img{height:36px}.mo-choice-inner{width:min(100%,740px);display:grid;grid-template-columns:1fr 1.15fr;gap:6px;align-items:center}.mo-choice-hero{grid-column:1;grid-row:1/4;height:240px}.mo-choice-inner h2,.mo-choice-tile{grid-column:2}.mo-choice-tile{min-height:67px}.mo-choice-tile img{height:60px}}</style><script src="taula-ui.js?v=31"></script><script src="memory-assets.js"></script><script src="memory.js?v=49"></script></body></html>
+    <dialog id="online-mode-choice" aria-label="Com vols jugar el duel?"><div class="mo-choice-head"><button class="mo-choice-back" onclick="this.closest('dialog').close()" aria-label="Enrere">‹ Enrere</button><img src="mc-logo-small.webp" alt="Memory Colibrí"></div><div class="mo-choice-inner"><img class="mo-choice-hero" src="mc-duel-hero.webp" alt="Guineu contra camaleó"><h2 class="mc-sub-sign">Tria com jugar</h2><button class="mo-choice-tile" onclick="this.closest('dialog').close();openGameSetup('local')"><img src="mc-duel-classic.webp" alt=""><span><b>Mateix dispositiu</b><small>Dos jugadors, un mòbil</small></span><i>›</i></button><button class="mo-choice-tile online" onclick="this.closest('dialog').close();document.getElementById('mo-link').click()"><img src="mc-home-duel.webp" alt=""><span><b>En línia</b><small>Convida un amic per URL o QR</small></span><i>›</i></button></div></dialog><a id="mo-link" hidden href="memory-online.html?v=38">En línia</a><style>#online-mode-choice{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:8px 12px;color:#fff4d4;background:linear-gradient(#0b826d11,#06574b22),url('memory-bg.webp') center/cover no-repeat,#22564b;border:0;box-sizing:border-box;overflow:auto}#online-mode-choice::backdrop{background:#053d31bb}.mo-choice-head{display:flex;align-items:center;gap:12px;max-width:620px;margin:auto}.mo-choice-head img{height:45px;object-fit:contain;max-width:55%}.mo-choice-back{min-height:44px;background:linear-gradient(#fff0cc,#e1bc79);border:3px ridge #e4b761;color:#422b18;border-radius:12px;font-weight:bold;padding:4px 10px}.mo-choice-inner{width:min(100%,470px);margin:8px auto;display:grid;gap:10px;text-align:center}.mo-choice-hero{width:100%;height:clamp(110px,29vh,235px);object-fit:contain}.mo-choice-tile{width:100%;min-height:94px;display:grid;grid-template-columns:33% 1fr 24px;align-items:center;gap:7px;background:linear-gradient(#2c9364,#146354);border:4px ridge #f4cb83;border-radius:18px;box-shadow:0 6px #003d32aa;color:#fff4d4;padding:7px;text-align:left}.mo-choice-tile.online{background:linear-gradient(#e9c76b,#a9712e);color:#472b15}.mo-choice-tile img{width:100%;height:78px;object-fit:cover;border-radius:10px}.mo-choice-tile b{font-size:clamp(17px,5vw,25px);display:block}.mo-choice-tile small{font-size:12px;display:block;margin-top:3px}.mo-choice-tile i{font-size:28px}.mo-choice-inner h2{margin:0 auto}@media(orientation:landscape) and (max-height:540px){.mo-choice-head img{height:36px}.mo-choice-inner{width:min(100%,740px);display:grid;grid-template-columns:1fr 1.15fr;gap:6px;align-items:center}.mo-choice-hero{grid-column:1;grid-row:1/4;height:240px}.mo-choice-inner h2,.mo-choice-tile{grid-column:2}.mo-choice-tile{min-height:67px}.mo-choice-tile img{height:60px}}</style><script src="taula-ui.js?v=31"></script><script src="memory-assets.js"></script><script src="memory.js?v=52"></script></body></html>
