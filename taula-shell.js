@@ -6,7 +6,7 @@ if(!container||!landing||window!==window.top||!window.LaTaula)return;
 const base=new URL('./',location.href),routes={
  'brisca-online':'online.html?v=22','brisca-ia':'solo.html?v=22',
  'botifarra-online':'botifarra.html?v=23','botifarra-ia':'botifarra.html?mode=solo&v=23',
- impostor:'impostor.html?v=18',veu:'veu.html?v=18',paraula:'paraula.html?v=27',conquesta:'conquesta.html?v=24',farkle:'farkle.html?v=26',memory:'memory.html?v=28'
+ impostor:'impostor.html?v=18',veu:'veu.html?v=18',paraula:'paraula.html?v=29',conquesta:'conquesta.html?v=24',farkle:'farkle.html?v=26',memory:'memory.html?v=28'
 };
 const names={'brisca-online':'Brisca en línia','brisca-ia':'Brisca contra la màquina','botifarra-online':'Botifarra en línia','botifarra-ia':'Botifarra contra la màquina',impostor:'L’Impostor',veu:'La Veu al Revés',paraula:'Paraula prohibida',conquesta:'Conquesta',farkle:'Farkle',memory:'Memory Colibrí'};
 let frame=null,activeRoute=null;
@@ -18,7 +18,7 @@ function releaseFrame(f){if(!f)return;try{f.contentWindow?.pauseAudio?.()}catch{
 function showPortal(change=true){
  const old=frame;frame=null;activeRoute=null;releaseFrame(old);
  container.hidden=true;landing.hidden=false;landing.inert=false;document.body.classList.remove('taula-game-open');
- if(change){const u=new URL(base);u.searchParams.set('v','28');if(new URL(location.href).searchParams.has('app'))u.searchParams.set('app','1');history.replaceState({taulaHome:true},'',u)}
+ if(change){const u=new URL(base);u.searchParams.set('v','29');if(new URL(location.href).searchParams.has('app'))u.searchParams.set('app','1');history.replaceState({taulaHome:true},'',u)}
 }
 function openGame(route,hash='',change=true,profileChecked=false){
  if(!Object.hasOwn(routes,route))return false;
@@ -31,7 +31,7 @@ function openGame(route,hash='',change=true,profileChecked=false){
  let f=frame=document.createElement('iframe');f.title=names[route];f.allowFullscreen=true;f.setAttribute('allow',route==='veu'?'microphone; fullscreen':'fullscreen');f.src=u.href;
  f.addEventListener('load',()=>{if(frame!==f)return;try{const current=new URL(f.contentWindow.location.href);if(current.origin===base.origin&&current.pathname===base.pathname){showPortal();return}f.contentWindow.LaTaula?.syncFullscreen()}catch{}});
  container.append(f);
- if(change){const a=new URL(base);a.searchParams.set('v','28');a.searchParams.set('joc',route);a.hash=hash;if(new URL(location.href).searchParams.has('app'))a.searchParams.set('app','1');if(history.state?.taulaGame)history.replaceState({taulaGame:route},'',a);else history.pushState({taulaGame:route},'',a)}
+ if(change){const a=new URL(base);a.searchParams.set('v','29');a.searchParams.set('joc',route);a.hash=hash;if(new URL(location.href).searchParams.has('app'))a.searchParams.set('app','1');if(history.state?.taulaGame)history.replaceState({taulaGame:route},'',a);else history.pushState({taulaGame:route},'',a)}
  return true
 }
 function openLink(href){let u;try{u=new URL(href,base)}catch{return false}const r=identify(u);return r?openGame(r,u.hash,true):false}
