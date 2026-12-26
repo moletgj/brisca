@@ -36,14 +36,15 @@ function controls(container,required,onSave,onCancel){
  const form=el('form'),title=el('h2'),description=el('p'),label=el('label'),input=el('input'),choice=el('label','share-choice'),checkbox=el('input'),note=el('small'),msg=el('small'),buttons=el('div','profile-buttons'),save=el('button'),remove=el('button');
  title.textContent=required?'Com et dius?':'El teu perfil';description.textContent='Tria un nom o un àlies per jugar. Es desa en aquest navegador.';
  label.textContent='Àlies';input.type='text';input.placeholder='El teu àlies';input.maxLength=24;input.required=true;input.autocomplete='off';input.value=alias;label.append(input);
- checkbox.type='checkbox';checkbox.checked=consent;choice.append(checkbox,document.createTextNode('Comparteix estadístiques de joc (opcional)'));choice.hidden=!enabled;
- note.textContent='Si ho actives, enviem l’àlies, les visites, partides, hora i tipus de dispositiu (mòbil, tauleta o ordinador) durant 30 dies. La preferència es desa aquí i la pots desactivar al perfil.';note.hidden=!enabled;
+ const showStats=()=>!required&&enabled&&Boolean(alias);
+ checkbox.type='checkbox';checkbox.checked=consent;choice.append(checkbox,document.createTextNode('Comparteix estadístiques de joc (opcional)'));
+ note.textContent='Si ho actives, enviem l’àlies, les visites, partides, hora i tipus de dispositiu (mòbil, tauleta o ordinador) durant 30 dies. La preferència es desa aquí i la pots desactivar al perfil.';
  save.type='submit';save.textContent=required?'Comença a jugar':'Desa';remove.type='button';remove.textContent=required?'Torna al menú':'Esborra el perfil';msg.setAttribute('role','status');
  input.addEventListener('input',()=>{input.setCustomValidity(validAlias(input.value)&&input.value.trim()?'':'Escriu un àlies: lletres, números, espais o _.-.');msg.textContent=''});
- form.addEventListener('submit',e=>{e.preventDefault();if(!validAlias(input.value)||!input.value.trim()){msg.textContent='Escriu un nom o àlies vàlid.';return}persist(input.value,enabled&&checkbox.checked);onSave()});
+ form.addEventListener('submit',e=>{e.preventDefault();if(!validAlias(input.value)||!input.value.trim()){msg.textContent='Escriu un nom o àlies vàlid.';return}persist(input.value,showStats()?checkbox.checked:false);onSave()});
  remove.addEventListener('click',()=>{if(!required)persist('',false);onCancel()});
- buttons.append(save,remove);form.append(title,description,label,choice,note,msg,buttons);container.append(form);
- return {reset:()=>{input.value=alias;input.setCustomValidity('');checkbox.checked=consent;msg.textContent=''},input}
+ buttons.append(save,remove);form.append(title,description,label,msg,buttons);const syncStats=()=>{if(showStats()){form.insertBefore(choice,msg);form.insertBefore(note,msg)}else{choice.remove();note.remove()}};syncStats();container.append(form);
+ return {reset:()=>{input.value=alias;input.setCustomValidity('');checkbox.checked=consent;syncStats();msg.textContent=''},input}
 }
 function requireProfile(onSave,onCancel){
  if(alias){onSave();return}
