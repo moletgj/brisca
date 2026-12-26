@@ -82,7 +82,7 @@ dialog{max-width:min(92vw,460px);max-height:90dvh;overflow:auto;border:4px ridge
 #shipChoices .ship-choice img{pointer-events:none;user-select:none;-webkit-user-drag:none}
 #setupNotice,#setupTip{line-height:1.15}
 #setup .fleet-tray>b{font-size:13px}
-/* The opponent's impact gets a complete 1.5-second on-screen observation window. */
+/* The opponent's impact gets a complete 2.5-second on-screen observation window. */
 #turnBanner{position:relative;overflow:hidden}
 #turnBanner.incoming-attack{background:linear-gradient(#cd442e,#8d271d);border-color:#ffce6c;box-shadow:0 0 0 2px #f4c66455,0 3px 8px #50251e98}
 #turnBanner.incoming-miss{background:linear-gradient(#267eaa,#0b547b);border-color:#b9edff}
@@ -190,3 +190,23 @@ dialog{max-width:min(92vw,460px);max-height:90dvh;overflow:auto;border:4px ridge
 @keyframes fire-smoke{0%{opacity:0;transform:translateY(0) scale(.45)}24%{opacity:.85}100%{opacity:0;transform:translate(-50%,-250%) scale(1.95)}}
 @keyframes flame-flicker{from{transform:scale(.94,.88)}to{transform:scale(1.06,1.08)}}
 @media(prefers-reduced-motion:reduce){.cell .shot-fx,.cell:has(.fire-fx).shot-hit .mark{animation:none}.cell .shot-fx{display:none}}
+
+/* Instantly recognize whose sea is on screen; a little card-like turn when changing panels. */
+#play .play-pane h2{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;max-width:min(100%,560px);width:100%;margin:0 0 4px;padding:4px 8px;line-height:1.04;font-size:clamp(13px,3.8vw,21px);text-transform:uppercase;letter-spacing:.045em;border-radius:10px;border:2px solid;text-shadow:0 1px 2px #091a2b;box-shadow:0 2px 3px #153d4b80}
+#play .play-pane h2 span{font-size:1.15em;line-height:1}
+#play #ownPane h2{background:linear-gradient(#1b9b9d,#09606f);border-color:#b9f4d0;color:#e3fff1}
+#play #enemyPane h2{background:linear-gradient(#b5683c,#713629);border-color:#ffd194;color:#fff4db}
+#play #ownBoard{border-color:#a6e8d0;background:linear-gradient(125deg,#0b544f,#0b7b76)}
+#play #enemyBoard{border-color:#efb67a;background:linear-gradient(125deg,#1d304e,#25466c)}
+#enemyBoard .cell:not(.shot-hit):not(.shot-sunk):not(.shot-miss){background:radial-gradient(ellipse at 32% 24%,#477aa6,#284b78 70%,#1c3556);border-color:#9fc3e2aa;box-shadow:inset 0 0 9px #102e548a}
+#enemyBoard .cell:nth-child(odd):not(.shot-hit):not(.shot-sunk):not(.shot-miss){background:radial-gradient(ellipse at 52% 25%,#416e98,#254369 86%)}
+#ownBoard .cell:not(.shot-hit):not(.shot-sunk):not(.shot-miss){background:radial-gradient(ellipse at 30% 25%,#35aec0,#14899a 72%,#066875);border-color:#b7eeed9a}
+#ownBoard .cell:nth-child(odd):not(.shot-hit):not(.shot-sunk):not(.shot-miss){background:radial-gradient(ellipse at 58% 32%,#2da8a8,#0b687d 88%)}
+#play #ownPane.under-attack h2{box-shadow:0 0 10px #ffe17994;border-color:#ffe179;color:#fff7c0}
+#play .play-pane.board-enter{animation:board-switch .30s cubic-bezier(.15,.7,.25,1) both;transform-origin:50% 50%}
+@keyframes board-switch{from{opacity:.55;transform:perspective(850px) rotateY(-12deg) translateX(7px) scale(.98)}to{opacity:1;transform:perspective(850px) rotateY(0) translateX(0) scale(1)}}
+#play #ownTab[aria-pressed=true]{background:linear-gradient(#229ea0,#116a73);color:#fff7df}
+#play #enemyTab[aria-pressed=true]{background:linear-gradient(#b5683c,#713629);color:#fff4db}
+@media(orientation:landscape){#play .play-pane h2{font-size:clamp(11px,2.4vh,16px);padding:3px 6px;margin-bottom:3px}#play .play-pane.board-enter{animation:none}#play .play-pane.is-active h2{box-shadow:0 0 0 2px #ffda7cba,0 2px 5px #142b40}}
+@media(max-height:610px) and (orientation:portrait){#play .play-pane h2{font-size:12px;padding:3px 6px;margin-bottom:3px}}
+@media(prefers-reduced-motion:reduce){#play .play-pane.board-enter{animation:none}}

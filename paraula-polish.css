@@ -354,3 +354,9 @@ body:has(#summary:not([hidden])) footer,body:has(#final:not([hidden])) footer{di
 #summary #next,#final #rematch{box-shadow:0 5px #b47720,0 8px 13px #824d1750,inset 0 2px #fff5b4}
 @media(orientation:portrait) and (min-height:781px){.game-art{height:clamp(160px,49vw,320px)}.card h2{margin-bottom:10px}.btnrow{margin-top:11px}}
 @media(orientation:landscape) and (max-height:540px){.card h2{font-size:clamp(23px,3.8vw,32px)}.card .forbidden span{font-size:13px;min-height:23px;padding:3px 6px}.card{padding:7px 8px;min-height:147px}.card .blocked{margin-bottom:3px}}
+
+/* A red caution badge, separated from the actual words. The five forbidden words stay readable. */
+.card .blocked{background:linear-gradient(#c93d4a,#981f35);color:#fff8f1;border:1px solid #e46b72;box-shadow:0 2px #74152860,inset 0 1px #fff3;display:flex;align-items:center;justify-content:center;gap:5px;font-weight:900;letter-spacing:.015em;text-shadow:0 1px 1px #7f1727;text-transform:uppercase;margin-inline:auto;width:max-content;max-width:100%;padding:4px 12px}
+.card .ban-symbol{font-size:1.13em;line-height:1;font-family:system-ui,sans-serif}
+.card .forbidden span{color:#8f2138;border-color:#d69589;background:linear-gradient(#fff8e4,#ffe5cc);box-shadow:inset 0 1px #fff,0 2px #b7775838}
+@media(orientation:landscape) and (max-height:540px){.card .blocked{padding:3px 9px;gap:4px}}
