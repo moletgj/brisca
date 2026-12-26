@@ -1191,29 +1191,82 @@
             };
         }
 
-        function openAdventureRoadmap() {
-            soundManager.play('ui');
-            document.getElementById('bottom-nav').style.display = 'flex';
-            const grid = document.getElementById('adventure-grid'); grid.innerHTML = '';
-            const curr = currentUser.advLevel || 1;
-            const pathPoints=[[.34,.82],[.12,.72],[.28,.64],[.67,.56],[.34,.48],[.62,.39],[.82,.33],[.45,.27],[.78,.18]];let segment;
-            for (let i = 1; i <= 25; i++) {
-                if((i-1)%9===0){segment=document.createElement('div');segment.className='mc-map-segment';grid.append(segment);}
-                const div = document.createElement('button'); div.type='button';div.innerHTML='<span>'+i+'</span><small>'+ (i<curr?'★★★':i===curr?'★':'🔒')+'</small>';div.className = 'level-node';div.style.setProperty('--px',pathPoints[(i-1)%9][0]*100+'%');div.style.setProperty('--py',pathPoints[(i-1)%9][1]*100+'%');div.setAttribute('aria-label','Nivell '+i+(i<curr?', completat':i===curr?', disponible':', bloquejat'));
-                if (i < curr) div.classList.add('completed'); else if (i === curr) div.classList.add('current');
-                else div.classList.add('locked');
-                if (i === 25) div.classList.add('final');
-                div.onclick = () => consultLevel(i);
-                segment.appendChild(div);
+        // Source coordinates on the illustrated footpath, ordered from temple to river.
+        // Project after cover-cropping, so stops stay on the path on rotation, too.
+        const advTrail = [[161,541],[220,540],[234,523],[246,555],[259,601],[276,622],[291,588],[310,462],[326,359],[344,325],[360,333],[374,370],[390,446],[408,540],[425,610],[443,640],[470,641],[494,614],[513,570],[531,486],[550,403],[568,342],[587,294],[608,275],[628,281],[644,305],[660,350],[677,412],[696,465],[715,495],[737,511],[759,512],[780,498],[799,467],[815,392],[834,290],[854,215],[876,168],[902,137],[930,105],[957,87],[980,77],[1000,79],[1021,95],[1040,123],[1062,174],[1082,212],[1095,249]];
+        let advChapter=0,advResize=null;
+        const advChapterCount=()=>Math.ceil(adventurePath.length/5);
+        function positionAdventureStops(){
+            const grid=document.getElementById('adventure-grid'),modal=document.getElementById('adventure-roadmap-modal');
+            if(!grid||!modal.getClientRects().length)return;
+            const nav=document.getElementById('bottom-nav'),header=document.getElementById('main-header');
+            modal.style.setProperty('--adv-nav',nav.getBoundingClientRect().height+'px');
+            modal.style.setProperty('--adv-header',Math.max(0,header.getBoundingClientRect().bottom)+'px');
+            const w=grid.clientWidth,h=grid.clientHeight;
+            if(!w||!h)return;
+            const s=Math.max(w/760,h/1362), ox=(w-760*s)/2,oy=(h-1362*s)*0.43;
+            const pad=h<240?24:31, top=Math.max(180,(pad-oy)/s), bottom=Math.min(1080,(h-pad-oy)/s);
+            const buttons=Array.from(grid.querySelectorAll('.level-node'));
+            const step=(bottom-top)/Math.max(1,buttons.length-1);
+            function point(y){
+                const k=advTrail.findIndex(p=>p[0]>=y);
+                const a=advTrail[Math.max(0,k-1)], z=advTrail[Math.max(0,k)];
+                const t=(y-a[0])/(z[0]-a[0]||1);
+                return {x:Math.max(pad,Math.min(w-pad,ox+s*(a[1]+(z[1]-a[1])*t))),y:oy+y*s};
             }
-            document.getElementById('adventure-roadmap-modal').style.display = 'flex';document.getElementById('mc-adventure-level').textContent=curr>25?'Aventura completada! ★':'Aventura · Nivell '+Math.min(curr,25)+'/25';requestAnimationFrame(()=>{const active=grid.querySelector('.current')||grid.querySelector('.final');if(active){const segment=active.parentElement;grid.scrollTop=segment.offsetTop+segment.offsetHeight-grid.clientHeight;}});
-            // Show the continue button if there are more levels to play
-            const continueBtn = document.getElementById('adventure-continue-btn');
-            if (curr <= adventurePath.length) {
-                continueBtn.style.display = 'block';
-                continueBtn.innerText = `▶ Juga ara · Nivell ${curr}`;
-            } else {
-                continueBtn.style.display = 'none';
+            // On low landscape screens, move a stop along the painted trail rather than stacking touch targets.
+            const bw=buttons[0]?.offsetWidth||44,bh=buttons[0]?.offsetHeight||44;
+            function choose(j,chosen){
+                if(j===buttons.length)return chosen;
+                for(const d of (j===0||j===buttons.length-1?[0]:[0,.12,-.12,.24,-.24,.36,-.36,.47,-.47,.60,-.60,.75,-.75])){
+                    const p=point(bottom-(j+d)*step);
+                    if((j&&p.y>=chosen[j-1].y)||chosen.some(q=>Math.abs(p.x-q.x)<bw+2&&Math.abs(p.y-q.y)<bh+2))continue;
+                    const found=choose(j+1,[...chosen,p]);if(found)return found;
+                }
+                return null;
+            }
+            const positions=choose(0,[])||buttons.map((_,j)=>point(bottom-j*step));
+            buttons.forEach((b,j)=>{b.style.setProperty('--px',positions[j].x+'px');b.style.setProperty('--py',positions[j].y+'px');});
+        }
+        function changeAdventureChapter(delta){
+            const next=Math.max(0,Math.min(advChapterCount()-1,advChapter+delta));
+            if(next===advChapter)return;
+            soundManager.play('ui');advChapter=next;renderAdventureChapter();
+        }
+        function renderAdventureChapter(){
+            const grid=document.getElementById('adventure-grid'),curr=currentUser.advLevel||1;
+            const first=advChapter*5+1,last=Math.min(first+4,adventurePath.length);
+            const names=['La ribera','Les cascades','La vall maragda','El camí del sol','El temple daurat'];
+            document.getElementById('adv-chapter-name').textContent=names[advChapter];
+            document.getElementById('mc-adventure-level').textContent='Capítol '+(advChapter+1)+'/'+advChapterCount()+' · Nivells '+first+'–'+last;
+            document.getElementById('adv-chapter-prev').disabled=advChapter===0;
+            document.getElementById('adv-chapter-next').disabled=advChapter===advChapterCount()-1;
+            grid.setAttribute('aria-label','Mapa de '+names[advChapter]+', nivells '+first+' a '+last);
+            const fragment=document.createDocumentFragment();
+            for(let i=first;i<=last;i++){
+                const state=i<curr?'completed':i===curr?'current':'locked';
+                const b=document.createElement('button');b.type='button';b.className='level-node '+state+(i===adventurePath.length?' final':'');
+                b.setAttribute('aria-label','Nivell '+i+(i<curr?', completat':i===curr?', disponible':', bloquejat'));
+                if(i===curr)b.setAttribute('aria-current','step');
+                b.innerHTML='<span>'+i+'</span><small aria-hidden="true">'+(i<curr?'★★★':i===curr?'★':'🔒')+'</small>';
+                b.onclick=()=>consultLevel(i);fragment.appendChild(b);
+            }
+            grid.replaceChildren(fragment);positionAdventureStops();
+        }
+        function openAdventureRoadmap(){
+            soundManager.play('ui');
+            const modal=document.getElementById('adventure-roadmap-modal'),grid=document.getElementById('adventure-grid'),btn=document.getElementById('adventure-continue-btn');
+            document.getElementById('bottom-nav').style.display='flex';
+            const curr=currentUser.advLevel||1;
+            advChapter=Math.min(advChapterCount()-1,Math.max(0,Math.floor((curr-1)/5)));
+            modal.style.display='flex';
+            btn.hidden=curr>adventurePath.length;
+            btn.textContent=btn.hidden?'':'▶ Juga ara · Nivell '+curr;
+            document.getElementById('adv-complete').hidden=!btn.hidden;
+            renderAdventureChapter();
+            if(!advResize){
+                if('ResizeObserver' in window){advResize=new ResizeObserver(positionAdventureStops);[grid,document.getElementById('bottom-nav'),document.getElementById('main-header')].forEach(e=>advResize.observe(e))}
+                else{window.addEventListener('resize',positionAdventureStops);advResize=true}
             }
         }
 
