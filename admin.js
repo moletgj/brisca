@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const endpoint=window.REMENA_STATS_ENDPOINT;let token='',expiry=0,timer=0;
-const names={brisca:'Brisca',botifarra:'Botifarra',impostor:'L’Impostor',veu:'La Veu al Revés',paraula:'Paraula prohibida',solo:'Contra IA','online-host':'En línia · amfitrió','online-guest':'En línia · convidat',local:'Un dispositiu',visit:'Visita',game_start:'Partida iniciada',game_finish:'Partida acabada'};
+const names={brisca:'Brisca',botifarra:'Botifarra',impostor:'L’Impostor',veu:'La Veu al Revés',paraula:'Paraula prohibida',conquesta:'Conquesta',solo:'Contra IA','online-host':'En línia · amfitrió','online-guest':'En línia · convidat',local:'Un dispositiu',visit:'Visita',game_start:'Partida iniciada',game_finish:'Partida acabada'};
 const n=x=>names[x]||'—';
 const device=x=>({mobile:'Mòbil',tablet:'Tauleta',desktop:'Ordinador'}[x]||'No disponible');
 function row(parent,values){const tr=document.createElement('tr');for(const v of values){const td=document.createElement('td');td.textContent=v;tr.append(td)}parent.append(tr)}
