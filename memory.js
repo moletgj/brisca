@@ -2724,3 +2724,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&gameState.
 function switchQuickRecordMode(m,e){hofState.quickMode=m;document.querySelectorAll('#record-quick-modes button').forEach(b=>b.classList.toggle('active',b===e));updateRankingList()}
 function showGameHelp(){if(!gameState.active)return;gameState.paused=true;document.getElementById('game-help-modal').style.display='flex'}
 function closeGameHelp(){document.getElementById('game-help-modal').style.display='none';gameState.paused=false}
+
+window.RemenaExitHooks={pause(){const was=gameState.paused;if(gameState.active)gameState.paused=true;return was},resume(was){gameState.paused=was},cleanup(){memEnd(false);clearAllTimeouts();clearInterval(gameState.timer);gameState.active=false}};

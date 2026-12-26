@@ -41,3 +41,5 @@ $('history').onclick=()=>{$('historyList').replaceChildren();if(!s?.history.leng
 $('playAgain').onclick=()=>{$('winnerDialog').close();setup()};$('closeWinner').onclick=()=>$('winnerDialog').close();
 window.addEventListener('pagehide',()=>{save();if(telemetryToken){emit('abandon',telemetryToken);telemetryToken=null}});
 setup();
+
+window.RemenaExitHooks={pause(){const state={busy,rolling};run++;return state},resume(previous){if(!s||!previous)return;if(previous.busy){auto();return}if(previous.rolling){rolling=false;$('table').classList.remove('rolling');render()}},cleanup(){run++;save();if(telemetryToken){emit('abandon',telemetryToken);telemetryToken=null}}};

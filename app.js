@@ -94,7 +94,7 @@ function history(){
 }
 function recent(){if(!g.lastTrick.length)return;modal('<h2 id="modalTitle">Darrera basa</h2><p>'+names(B.winner(g.lastTrick,g.trump).p)+' · '+B.scoreTrick(g.lastTrick)+' punts</p><div class="last-grid">'+g.lastTrick.map(o=>'<div>'+names(o.p)+card(o.card)+'</div>').join('')+'</div><div class="modal-actions"><button id="return" class="action-btn">Torna</button></div>');$('return').onclick=close}
 $('settings').onclick=()=>settings(false);$('recent').onclick=recent;$('scoreBoard').onclick=history;
-window.addEventListener('pagehide',save);window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(blocked){if(['handEnd','gameEnd'].includes(g.phase))result();else close()}else settings(false)}});
+window.RemenaExitHooks={pause(){const was=blocked;blocked=true;clearTimeout(timer);return was},resume(was){blocked=was;if(!blocked)schedule()},cleanup(){clearTimeout(timer);save();stats?.abandon(statsGame);statsGame=null}};window.addEventListener('pagehide',save);window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(blocked){if(['handEnd','gameEnd'].includes(g.phase))result();else close()}else settings(false)}});
 render();if(first)settings(true);else schedule()
 })();
 

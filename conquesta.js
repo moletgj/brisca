@@ -41,3 +41,5 @@ setup();
 let rotTimer;window.addEventListener('resize',()=>{clearTimeout(rotTimer);rotTimer=setTimeout(()=>{if(matchMedia('(max-width:600px) and (orientation:portrait)').matches!==portrait||matchMedia('(orientation:landscape)').matches!==wide){if(s){save();sessionStorage.setItem('cq-rotate','1')}location.reload()}},350)});if(sessionStorage.getItem('cq-rotate')){sessionStorage.removeItem('cq-rotate');if(load())$('resume').click()}
 
 $('moveConfirm').onclick=()=>{if(!E.move(s,a,b,Number($('moveNum').value))){info('Quantitat no vàlida');return}$('moveDialog').close();a=b=null;render()};$('moveCancel').onclick=()=>$('moveDialog').close();
+
+window.RemenaExitHooks={pause(){const was=busy;token++;return was},resume(was){if(was&&s)auto()},cleanup(){token++;save()}};

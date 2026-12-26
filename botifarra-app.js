@@ -161,7 +161,8 @@ function send(m){return relay?.send({...m,gameCode:'botifarra'})===true}
 function publish(){if(lan.mode==='host'&&lan.connected)send(L.state(g,lan.seat,lan.rev))}
 function invitation(){const u=new URL(location.href);u.search='?v=3';u.hash=new URLSearchParams({game:'botifarra',room,key}).toString();return u.href}
 function stopSocket(){clearTimeout(retryTimer);const old=relay;relay=null;old?.close()}
-function leaveLan(){stats?.abandon(statsGame);statsGame=null;stopped=true;stopSocket();clearTimeout(timer);window.LaTaula?.goHome()}
+function leaveLan(){window.LaTaula?.goHome()}
+window.RemenaExitHooks={pause(){if(lan.mode!=='solo')return null;const was=blocked;blocked=true;clearTimeout(timer);return was},resume(was){if(was===null)return;blocked=was;if(!blocked)schedule()},cleanup(){save();stats?.abandon(statsGame);statsGame=null;stopped=true;stopSocket();clearTimeout(timer)}}
 function lanMenu(){
  showModal('<h2 id="modalTitle">Botifarra en línia</h2><p>Dues persones i dues màquines. Crea una partida i comparteix l’enllaç privat amb l’altra persona.</p>'+
  (incoming?'<div class="lan-options"><button class="lan-choice" id="joinBtn"><b>Uneix-te a la partida</b><small>T’han convidat a jugar</small></button></div>':'<label>Modalitat<select id="onlineVariant"><option value="occidental">Lliure / occidental</option><option value="oriental">Obligada / oriental</option><option value="oriental-carrega">Obligada amb excepció de càrrega</option></select></label><div class="lan-options"><button class="lan-choice" id="sameTeam"><b>Junts</b><small>Vosaltres dos contra dues màquines</small></button><button class="lan-choice" id="rivalTeam"><b>Rivals</b><small>Cadascú amb una màquina al seu equip</small></button></div>')+
@@ -238,9 +239,7 @@ function lanStatus(){
  if(!lan.connected){guestLobby();return}
  showModal('<h2 id="modalTitle">Partida en línia</h2><p>Connectats · '+(lan.seat===2?'Som companys':'Som rivals')+'</p><div class="modal-actions"><button class="action-btn secondary" id="leaveLan">Sortir</button><button class="action-btn" id="resumeLan">Continua</button></div>');$('leaveLan').onclick=confirmLeave;$('resumeLan').onclick=closeModal
 }
-function confirmLeave(){
- showModal('<h2 id="modalTitle">Sortir de la partida?</h2><p>La partida online quedarà interrompuda per a tu.</p><div class="modal-actions"><button class="action-btn secondary" id="resumeLan">Cancel·la</button><button class="action-btn" id="leaveLan">Sortir</button></div>');$('resumeLan').onclick=lanStatus;$('leaveLan').onclick=leaveLan
-}
+function confirmLeave(){window.LaTaula?.goHome()}
 $('settings').onclick=settings;$('recent').onclick=recent;$('scoreBoard').onclick=showHistory;$('wifi').onclick=()=>lan.mode==='solo'?lanMenu():lanStatus();
 window.addEventListener('pagehide',()=>{save();stopped=true;stopSocket()});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(lan.mode!=='solo')lanStatus();else if(soloEntry&&blocked&&!['handEnd','gameEnd'].includes(g.phase))closeModal()}});

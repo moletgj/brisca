@@ -43,9 +43,9 @@ function setup(){
  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./taula-sw.js',{scope:'./'}).catch(()=>{});
  syncFull()
 }
-function goHome(){const parent=shell();if(parent){parent.exitGame();return}location.href='./?v=10'}
+function goHome(){const parent=shell();if(parent){return parent.requestExit?.()??parent.exitGame()}location.href='./?v=30'}
 // Menu and mode changes stay in the outer app instead of loading a new top-level page.
-doc.addEventListener('click',e=>{const a=e.target.closest('a[href]');const parent=shell();if(!a||!parent||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target==='_blank')return; const u=new URL(a.href);if(u.origin!==location.origin)return;if(u.pathname===new URL('./',location.href).pathname){e.preventDefault();parent.exitGame()}else if(parent.openLink(u.href)){e.preventDefault()}});
+doc.addEventListener('click',e=>{const a=e.target.closest('a[href]');const parent=shell();if(!a||!parent||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target==='_blank')return; const u=new URL(a.href);if(u.origin!==location.origin)return;if(u.pathname===new URL('./',location.href).pathname){e.preventDefault();parent.requestExit?.()??parent.exitGame()}else if(parent.openLink(u.href)){e.preventDefault()}});
 function mountInviteQR(link,ready){
  const share=doc.getElementById('shareLink');if(!share)return;
  const bar=share.parentElement,old=bar.querySelector('.taula-qr-toggle');if(old)old.remove();
