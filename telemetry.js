@@ -6,7 +6,35 @@ const endpoint=window.REMENA_STATS_ENDPOINT, enabled=typeof endpoint==='string'&
 let sid=null;
 const sessions=new Map(), profileKey='remena-player-alias-v1', consentKey='remena-stats-consent-v23';
 let refreshProfile=()=>{}, dialog=null;
-let alias='', consent=false, visited=false, epoch=0, queue=Promise.resolve(), activeController=null;
+let alias='', consent=false, visited=false, aggregateVisited=false, epoch=0, queue=Promise.resolve(), activeController=null;
+// Anonymous counters contain no alias, event/session ID, or precise client time.
+// A simple request plus keepalive also works when leaving for the external game.
+// No retry or persistence: a failed request is not counted twice.
+const AGG_GAMES=new Set(['brisca','botifarra','impostor','veu','paraula','conquesta','farkle','memory','flota','bruna']);
+const AGG_MODES=new Set(['solo','online-host','online-guest','local','external']);
+function validMode(game,mode){
+ if(!AGG_GAMES.has(game)||!AGG_MODES.has(mode))return false;
+ if(game==='bruna')return mode==='external';
+ if(mode==='external')return false;
+ if(['conquesta','farkle'].includes(game))return ['solo','local'].includes(mode);
+ if(game==='memory')return true;
+ if(['impostor','veu','paraula'].includes(game))return mode==='local';
+ return mode!=='local';
+}
+function aggregate(event,game,mode){
+ if(!enabled)return false;
+ const payload={event,device:deviceCategory()};
+ if(game){if(!validMode(game,mode))return false;Object.assign(payload,{game,mode})}
+ try{fetch(endpoint+'/api/aggregate',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload),credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,cache:'no-store'}).catch(()=>{})}catch{}
+ return true;
+}
+function aggregateVisit(){if(aggregateVisited)return;aggregateVisited=true;aggregate('visit')}
+function trackExternal(e){
+ if(e.defaultPrevented||e.button!==0)return;
+ const a=e.target.closest?.('a[href]');if(!a)return;
+ if(a.closest('.game.bruna')&&a.href.startsWith('https://joemailet7-gif.github.io/les-aventures-de-la-bruna/'))aggregate('game_open','bruna','external');
+}
+
 function event(type,game,mode,id){
  if(!enabled||consent!==true)return Promise.resolve(false);
  const payload={eventId:crypto.randomUUID(),deviceSession:sid,event:type,alias,device:deviceCategory()};
@@ -19,12 +47,36 @@ function event(type,game,mode,id){
 function visit(){if(consent!==true||visited)return false;visited=true;return event('visit')}
 function deviceCategory(){const ua=navigator.userAgent||'';if(/iPad|Tablet|PlayBook|Silk/i.test(ua)||/Android/i.test(ua)&&!/Mobile/i.test(ua)||/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1)return 'tablet';if(navigator.userAgentData?.mobile===true||/Mobi|iPhone|iPod|Android/i.test(ua))return 'mobile';return 'desktop'}
 function validAlias(value){return typeof value==='string'&&value.trim().length<=24&&!/[^\p{L}\p{M}\p{N} _.-]/u.test(value.trim())}
-function start(game,mode){if(!enabled||consent!==true)return null;visit();const id=crypto.randomUUID();if(sessions.size>=64)sessions.delete(sessions.keys().next().value);sessions.set(id,{game,mode});event('game_start',game,mode,id);return id}
-function finish(id){if(!sessions.has(id))return false;const {game,mode}=sessions.get(id);sessions.delete(id);event('game_finish',game,mode,id);return true}
+function start(game,mode){
+ if(!enabled||!validMode(game,mode)||mode==='external')return null;
+ aggregateVisit();aggregate('game_start',game,mode);
+ const id=crypto.randomUUID();
+ if(sessions.size>=64)sessions.delete(sessions.keys().next().value);
+ const detailed=consent===true;
+ sessions.set(id,{game,mode,detailed});
+ if(detailed){visit();event('game_start',game,mode,id)}
+ return id;
+}
+function finish(id){
+ if(!sessions.has(id))return false;
+ const {game,mode,detailed}=sessions.get(id);sessions.delete(id);
+ aggregate('game_finish',game,mode);
+ if(detailed&&consent===true)event('game_finish',game,mode,id);
+ return true;
+}
+// A locally restored game may finish, but should not add another start. Its old
+// ID stays local; the detailed finish is not emitted without a known start.
+function resume(game,mode,id){
+ if(!enabled||!validMode(game,mode)||mode==='external'||!(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)))return false;
+ if(sessions.has(id))return true;
+ if(sessions.size>=64)sessions.delete(sessions.keys().next().value);
+ sessions.set(id,{game,mode,detailed:false});
+ return true;
+}
 function abandon(id){return sessions.delete(id)}
 function abandonAll(){sessions.clear()}
 function allow(value=''){if(!enabled||!validAlias(value)||!value.trim())return false;alias=value.trim();if(!sid)sid=crypto.randomUUID();consent=true;visit();return true}
-function decline(){consent=false;epoch++;activeController?.abort();sessions.clear()}
+function decline(){consent=false;epoch++;activeController?.abort();for(const session of sessions.values())session.detailed=false}
 function persist(value,share){
  alias=value.trim();
  try{if(alias)localStorage.setItem(profileKey,alias);else localStorage.removeItem(profileKey);if(share&&enabled&&alias)localStorage.setItem(consentKey,'yes');else localStorage.removeItem(consentKey)}catch{}
@@ -37,8 +89,8 @@ function controls(container,required,onSave,onCancel){
  title.textContent=required?'Com et dius?':'El teu perfil';description.textContent='Tria un nom o un àlies per jugar. Es desa en aquest navegador.';
  label.textContent='Àlies';input.type='text';input.placeholder='El teu àlies';input.maxLength=24;input.required=true;input.autocomplete='off';input.value=alias;label.append(input);
  const showStats=()=>!required&&enabled&&Boolean(alias);
- checkbox.type='checkbox';checkbox.checked=consent;choice.append(checkbox,document.createTextNode('Comparteix estadístiques de joc (opcional)'));
- note.textContent='Si ho actives, enviem l’àlies, les visites, partides, hora i tipus de dispositiu (mòbil, tauleta o ordinador) durant 30 dies. La preferència es desa aquí i la pots desactivar al perfil.';
+ checkbox.type='checkbox';checkbox.checked=consent;choice.append(checkbox,document.createTextNode('Comparteix l’àlies i l’activitat (opcional)'));
+ note.textContent='Tots els jocs tenen recomptes anònims per dia. Si ho actives, a més compartim l’àlies, les visites, partides, hora i tipus de dispositiu durant 30 dies. Pots desactivar aquesta opció quan vulguis.';
  save.type='submit';save.textContent=required?'Comença a jugar':'Desa';remove.type='button';remove.textContent=required?'Torna al menú':'Esborra el perfil';msg.setAttribute('role','status');
  input.addEventListener('input',()=>{input.setCustomValidity(validAlias(input.value)&&input.value.trim()?'':'Escriu un àlies: lletres, números, espais o _.-.');msg.textContent=''});
  form.addEventListener('submit',e=>{e.preventDefault();if(!validAlias(input.value)||!input.value.trim()){msg.textContent='Escriu un nom o àlies vàlid.';return}persist(input.value,showStats()?checkbox.checked:false);onSave()});
@@ -69,5 +121,7 @@ function mount(container){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&details.open)dismiss()});container.append(details)
 }
 window.addEventListener('storage',e=>{if(e.key===consentKey&&e.newValue!=='yes'||e.key===null)decline();if(e.key===profileKey||e.key===null){const v=e.newValue;if(validAlias(v)&&v.trim())alias=v.trim();else{alias='';decline()}refreshProfile()}});
-window.RemenaTelemetry=Object.freeze({start,finish,abandon,abandonAll,mount,requireProfile});
+aggregateVisit();
+document.addEventListener('click',trackExternal);
+window.RemenaTelemetry=Object.freeze({start,finish,abandon,abandonAll,mount,requireProfile,resume});
 })();
