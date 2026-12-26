@@ -20,7 +20,7 @@ class Relay {
   const u=new URL(cfg.url);if(u.protocol!=='wss:'&&!(u.protocol==='ws:'&&['127.0.0.1','localhost'].includes(u.hostname)))throw Error('Adreça de connexió no segura');
   u.pathname='/room/'+this.room;
   let ws=this.ws=new WebSocket(u);
-  ws.onopen=()=>{if(this.closed)return;ws.send(JSON.stringify({t:'register',role:this.role,guestProof:this.guestProof,...(this.hostProof?{hostProof:this.hostProof}:{})}))};
+  ws.onopen=()=>{if(this.closed)return;ws.send(JSON.stringify({t:'register',role:this.role,guestProof:this.guestProof,clientId:window.RemenaRecovery?.clientId(this.room,this.role)||undefined,...(this.hostProof?{hostProof:this.hostProof}:{})}))};
   ws.onmessage=e=>{this.input=this.input.then(()=>this.receive(e.data)).catch(()=>this.onError?.('missatge-no-vàlid'))};
   ws.onerror=()=>{if(!this.closed)this.onError?.('network')};
   ws.onclose=()=>{this.open=false;clearTimeout(this.deadline);clearInterval(this.ping);if(!this.closed&&!this.terminalError)this.onClose?.()};
@@ -42,3 +42,4 @@ class Relay {
 }
 window.BriscaRelay=Relay;
 })();
+

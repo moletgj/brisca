@@ -12,6 +12,8 @@ let recovered=false;
 let prefs=Object.assign({},defaultPrefs,read(prefKey)||{}),g,blocked=false,timer=null,noticeTimer=null;
 let lan={mode:'solo'},soloBackup=null;
 const online=()=>lan.mode==='host'||lan.mode==='guest';
+const recoveryId='botifarra-online';
+const recovery=()=>window.RemenaRecovery;
 
 const remoteSeat=()=>lan.mode==='host'?lan.seat:lan.mode==='guest'?(4-lan.seat)%4:-1;
 function read(key){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
@@ -82,7 +84,9 @@ function action(kind,value){
  if(lan.mode==='guest'){
   if(!lan.connected||lan.pending)return;
   if(g.turn!==0){notice('Espera el teu torn');return}
-  lan.pending=true;if(!send({type:'action',version:L.VERSION,rev:lan.rev,kind,value})){lan.pending=false;notice('Connexió no disponible')}render();return
+  lan.pending=true;pendingAction={type:'action',version:L.VERSION,rev:lan.rev,kind,value};persistOnline();
+  if(!sendPending()){notice('Connexió no disponible. Reconnectant…');disconnected('Sense connexió. Jugada desada.');reconnect('guest')}
+  render();return
  }
  move(()=>L.applyAction(g,0,kind,value))
 }
@@ -116,9 +120,9 @@ function showResult(){
  '<div class="result-equation">'+calculation+'</div>'+
  '<div class="cumulative"><div class="cum-title">Marcador de la partida <span>Objectiu 101</span></div><div class="cum-score">'+[0,1].map(i=>'<div class="'+(i?'opponents':'allies')+'"><div><small>'+teamLabel[i]+'</small><strong>'+g.scores[i]+'</strong></div><div class="progress-track"><i style="width:'+Math.min(100,g.scores[i]/101*100)+'%"></i></div><span>'+ (g.scores[i]-r.earned[i])+' + '+r.earned[i]+'</span></div>').join('')+'</div></div>'+
  '<div class="modal-actions result-actions"><button class="action-btn secondary" id="scoreHistory">Històric de mans</button>'+
- (online()?'<button class="action-btn secondary" id="leaveResult">Sortir</button>':'')+
+ (online()?'<button class="action-btn secondary" id="leaveResult">Sortir</button>'+(final?'<button class="action-btn secondary" id="forgetLan">Oblida la partida</button>':''):'')+
  (lan.mode==='guest'?'<span class="waiting-host">Espera l’amfitrió</span>':'<button class="action-btn" id="nextHand">'+(final?'Nova partida':'Següent mà')+'</button>')+'</div>');
- $('scoreHistory').onclick=showHistory;
+ addForget();$('scoreHistory').onclick=showHistory;
  if($('leaveResult'))$('leaveResult').onclick=confirmLeave;
  if($('nextHand'))$('nextHand').onclick=()=>{blocked=false;$('modal').classList.add('hidden');if(online()&&!lan.connected){disconnected();return}if(final)newGame();else move(()=>B.startHand(g))};
 }
@@ -152,18 +156,76 @@ const hashParams=new URLSearchParams(location.hash.slice(1));
 const valid=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
 const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 const incoming=valid(hashParams.get('room'))&&valid(hashParams.get('key'))&&hashParams.get('game')==='botifarra';
-let relay=null,room=null,key=null,secret=null,retryTimer=null,retries=0,hostSeat=2,stopped=false;
+let relay=null,room=null,key=null,secret=null,retryTimer=null,retries=0,hostSeat=2,stopped=false,pendingAction=null,pendingSentTo=null,forgotten=false;
 const soloEntry=new URLSearchParams(location.search).get('mode')==='solo'&&!incoming;
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 function rememberSolo(){stats?.abandon(statsGame);statsGame=null;save();soloBackup=g;clearTimeout(timer)}
 function clearOverlay(){blocked=false;$('modal').classList.add('hidden')}
 function send(m){return relay?.send({...m,gameCode:'botifarra'})===true}
-function publish(){if(lan.mode==='host'&&lan.connected)send(L.state(g,lan.seat,lan.rev))}
+function persistOnline(){
+ // Only the authoritative host retains all four hands. Guests only retain their received projection.
+ if(forgotten||!room||!key||lan.mode==='solo')return;
+ // A stale tab must never overwrite a different room chosen on this device.
+ const existing=recovery()?.load(recoveryId);if(existing&&existing.room!==room)return;
+ const game=online()?g:null;
+ const snapshot={role:lan.mode.startsWith('host')?'host':'guest',room,key,secret,mode:lan.mode,seat:lan.seat??hostSeat,rev:lan.rev,game,prefs:{...prefs},pendingAction:lan.mode==='guest'?pendingAction:null,completed:game?.phase==='gameEnd'};
+ try{recovery()?.save(recoveryId,snapshot)}catch{}
+}
+function publish(){if(lan.mode==='host'){persistOnline();if(lan.connected)send(L.state(g,lan.seat,lan.rev))}}
+function sendPending(){
+ if(!pendingAction||pendingSentTo===relay)return true;
+ if(!send(pendingAction))return false;
+ pendingSentTo=relay;return true
+}
+function snapshotValid(x){
+ if(!x||!valid(x.room)||!valid(x.key)||!['host','guest'].includes(x.role)||!Number.isSafeInteger(x.rev))return false;
+ if(x.role==='host'){
+  if(!valid(x.secret)||![1,2].includes(x.seat))return false;
+  if(x.mode==='hostLobby')return x.rev===0&&x.game===null;
+  if(x.mode!=='host'||x.rev<1||!x.game||!Array.isArray(x.game.queue))return false;
+  try{return x.game.hands.every(h=>h.every(cardValid))&&validGame(L.project(x.game,0))}catch{return false}
+ }
+ return x.mode==='guestLobby'&&x.rev===-1&&x.game===null||x.mode==='guest'&&[1,2].includes(x.seat)&&x.rev>=1&&validGame(x.game)
+}
+function savedOnline(){try{const x=recovery()?.load(recoveryId);return snapshotValid(x)?x:null}catch{return null}}
+function restoreOnline(x){
+ forgotten=false;rememberSolo();room=x.room;key=x.key;secret=x.role==='host'?x.secret:null;hostSeat=x.seat;stopped=false;retries=0;
+ if(x.role==='host'&&x.prefs&&['occidental','oriental','oriental-carrega'].includes(x.prefs.variant)){
+  prefs.variant=x.prefs.variant;prefs.santBotifarra=!!x.prefs.santBotifarra;
+ }
+ pendingAction=x.role==='guest'&&x.pendingAction?.type==='action'&&x.pendingAction.version===L.VERSION&&x.pendingAction.rev===x.rev?x.pendingAction:null;pendingSentTo=null;
+ lan={mode:x.mode,seat:x.seat,rev:x.rev,connected:false,pending:!!pendingAction};
+ if(x.game)g=x.game;render();
+ if(x.role==='host')hostLobby('Recuperant la partida desada…');else guestLobby('Recuperant la partida desada…');
+ connect(x.role)
+}
+function forgetOnline(expectedRoom=room){
+ // Returning to Remena is a pause; only this separate confirmed action deletes the recovery.
+ if(!window.confirm('Vols oblidar aquesta partida desada? No la podràs recuperar.'))return false;
+ forgotten=true;stopped=true;stopSocket();clearTimeout(timer);
+ try{recovery()?.clear(recoveryId,expectedRoom||undefined)}catch{}
+ return true
+}
+function forgetCurrent(){if(forgetOnline())window.LaTaula?.goHome()}
+function addForget(){const b=document.getElementById('forgetLan');if(b)b.onclick=forgetCurrent}
+function recoveryMenu(x){
+ showModal('<h2 id="modalTitle">Tens una partida desada</h2><p>Aquest enllaç és d’una altra partida. Pots continuar la que tenies o oblidar-la i entrar a la nova.</p><div class="modal-actions"><button class="action-btn" id="resumeSaved">Continua la partida</button><button class="action-btn secondary" id="forgetJoin">Oblida-la i uneix-te</button><a class="action-btn secondary portal-link" href="./">Menú de jocs</a></div>');
+ $('resumeSaved').onclick=()=>restoreOnline(x);$('forgetJoin').onclick=()=>{if(forgetOnline(x.room))joinStart()};
+}
 function invitation(){const u=new URL(location.href);u.search='?v=3';u.hash=new URLSearchParams({game:'botifarra',room,key}).toString();return u.href}
-function stopSocket(){clearTimeout(retryTimer);const old=relay;relay=null;old?.close()}
+function stopSocket(){clearTimeout(retryTimer);const old=relay;relay=null;pendingSentTo=null;old?.close()}
 function leaveLan(){window.LaTaula?.goHome()}
-window.RemenaExitHooks={pause(){if(lan.mode!=='solo')return null;const was=blocked;blocked=true;clearTimeout(timer);return was},resume(was){if(was===null)return;blocked=was;if(!blocked)schedule()},cleanup(){save();stats?.abandon(statsGame);statsGame=null;stopped=true;stopSocket();clearTimeout(timer)}}
-function lanMenu(){
+window.RemenaExitHooks={pause(){const was=blocked;blocked=true;clearTimeout(timer);return was},resume(was){blocked=was;if(!blocked)schedule()},cleanup(){save();persistOnline();stats?.abandon(statsGame);statsGame=null;stopped=true;stopSocket();clearTimeout(timer)}}
+async function lanMenu(){
+ let x=savedOnline();if(!x){
+  if(recovery()?.hasMetadata?.(recoveryId))showModal('<h2 id="modalTitle">Recuperant la partida…</h2><p>Buscant l’última còpia desada de forma segura.</p>');
+  try{x=await recovery()?.restore(recoveryId);if(!snapshotValid(x))x=null}catch{x=null}
+ }
+ if(!x&&recovery()?.hasMetadata?.(recoveryId)){
+  showModal('<h2 id="modalTitle">Encara no s’ha pogut recuperar</h2><p>La partida té una còpia desada. Revisa la connexió i torna-ho a provar abans d’iniciar-ne una altra.</p><div class="modal-actions"><button class="action-btn" id="retrySaved">Reintenta</button><button class="action-btn secondary" id="forgetSaved">Oblida la partida</button><a class="action-btn secondary portal-link" href="./">Menú de jocs</a></div>');
+  $('retrySaved').onclick=lanMenu;$('forgetSaved').onclick=()=>{if(forgetOnline())lanMenu()};return
+ }
+ if(x){if(incoming&&(x.room!==hashParams.get('room')||x.key!==hashParams.get('key')))recoveryMenu(x);else if(x.completed&&!incoming){showModal('<h2 id="modalTitle">La partida anterior ha acabat</h2><p>Pots recuperar el resultat i jugar una revenja o crear una partida nova.</p><div class="modal-actions"><button class="action-btn" id="resumeSaved">Resultat i revenja</button><button class="action-btn secondary" id="newOnline">Nova partida</button><a class="action-btn secondary portal-link" href="./">Menú de jocs</a></div>');$('resumeSaved').onclick=()=>restoreOnline(x);$('newOnline').onclick=()=>{if(forgetOnline(x.room))lanMenu()}}else restoreOnline(x);return}
  showModal('<h2 id="modalTitle">Botifarra en línia</h2><p>Dues persones i dues màquines. Crea una partida i comparteix l’enllaç privat amb l’altra persona.</p>'+
  (incoming?'<div class="lan-options"><button class="lan-choice" id="joinBtn"><b>Uneix-te a la partida</b><small>T’han convidat a jugar</small></button></div>':'<label>Modalitat<select id="onlineVariant"><option value="occidental">Lliure / occidental</option><option value="oriental">Obligada / oriental</option><option value="oriental-carrega">Obligada amb excepció de càrrega</option></select></label><div class="lan-options"><button class="lan-choice" id="sameTeam"><b>Junts</b><small>Vosaltres dos contra dues màquines</small></button><button class="lan-choice" id="rivalTeam"><b>Rivals</b><small>Cadascú amb una màquina al seu equip</small></button></div>')+
  '<p>Sense compte ni instal·lació. Connexió xifrada · a 101 punts.</p><div class="modal-actions"><a class="action-btn secondary portal-link" href="./">Menú de jocs</a>'+(!incoming?'<a class="action-btn secondary portal-link" href="botifarra.html?mode=solo">Juga contra la màquina</a>':'')+'</div>');
@@ -171,45 +233,45 @@ function lanMenu(){
  else{$('onlineVariant').value=prefs.variant;const start=seat=>{prefs.variant=$('onlineVariant').value;hostStart(seat)};$('sameTeam').onclick=()=>start(2);$('rivalTeam').onclick=()=>start(1)}
 }
 function hostStart(seat){
- rememberSolo();hostSeat=seat;room=newKey();key=newKey();secret=newKey();stopped=false;retries=0;
- lan={mode:'hostLobby',seat,connected:false,rev:0};hostLobby('Creant la partida…');connect('host')
+ forgotten=false;rememberSolo();hostSeat=seat;room=newKey();key=newKey();secret=newKey();stopped=false;retries=0;
+ pendingAction=null;pendingSentTo=null;lan={mode:'hostLobby',seat,connected:false,rev:0};persistOnline();hostLobby('Creant la partida…');connect('host')
 }
 function hostLobby(message){
  const isReady=relay?.open===true;
- showModal('<h2 id="modalTitle">'+(lan.mode==='hostLobby'?'Convida un jugador':lan.connected?'Partida en línia':'Connexió en pausa')+'</h2><p>'+(hostSeat===2?'Junts contra dues màquines':'Equips rivals, cadascú amb una màquina')+'. Mantén aquesta pàgina oberta.</p><div class="lan-invite"><small>ENLLAÇ PRIVAT</small><textarea id="inviteLink" readonly rows="3" aria-label="Enllaç d’invitació"></textarea><div class="modal-actions"><button class="action-btn" id="copyLink">Copia l’enllaç</button><button class="action-btn secondary" id="shareLink">Comparteix</button></div></div><p id="onlineStatus" role="status"></p><div class="modal-actions"><button class="action-btn secondary" id="leaveLan">Sortir</button>'+(lan.connected?'<button class="action-btn" id="resumeLan">Continua</button>':!isReady?'<button class="action-btn" id="retryLan">Reconnecta</button>':'')+'</div>');
+ showModal('<h2 id="modalTitle">'+(lan.mode==='hostLobby'?'Convida un jugador':lan.connected?'Partida en línia':'Connexió en pausa')+'</h2><p>'+(hostSeat===2?'Junts contra dues màquines':'Equips rivals, cadascú amb una màquina')+'. Si es talla la connexió, podreu continuar la partida.</p><div class="lan-invite"><small>ENLLAÇ PRIVAT</small><textarea id="inviteLink" readonly rows="3" aria-label="Enllaç d’invitació"></textarea><div class="modal-actions"><button class="action-btn" id="copyLink">Copia l’enllaç</button><button class="action-btn secondary" id="shareLink">Comparteix</button></div></div><p id="onlineStatus" role="status"></p><div class="modal-actions"><button class="action-btn secondary" id="leaveLan">Sortir</button><button class="action-btn secondary" id="forgetLan">Oblida la partida</button>'+(lan.connected?'<button class="action-btn" id="resumeLan">Continua</button>':!isReady?'<button class="action-btn" id="retryLan">Reconnecta</button>':'')+'</div>');
  $('inviteLink').value=invitation();$('onlineStatus').textContent=message||'Esperant l’altre jugador…';
  for(const id of ['copyLink','shareLink'])$(id).disabled=!isReady;
  $('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(invitation());notice('Enllaç copiat')}catch{$('inviteLink').focus();$('inviteLink').select();notice('Selecciona i copia l’enllaç')}};
  $('shareLink').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Partida de Botifarra',url:invitation()})}catch(e){if(e.name!=='AbortError')notice('No s’ha pogut compartir')}}else $('copyLink').click()};
  window.LaTaula?.mountInviteQR(invitation(),isReady);
- $('leaveLan').onclick=confirmLeave;if($('resumeLan'))$('resumeLan').onclick=closeModal;if($('retryLan'))$('retryLan').onclick=()=>{stopSocket();hostLobby('Reconnectant…');connect('host')}
+ addForget();$('leaveLan').onclick=confirmLeave;if($('resumeLan'))$('resumeLan').onclick=closeModal;if($('retryLan'))$('retryLan').onclick=()=>{stopSocket();hostLobby('Reconnectant…');connect('host')}
 }
 function joinStart(){
  if(!incoming){lanMenu();return}
- rememberSolo();room=hashParams.get('room');key=hashParams.get('key');secret=null;stopped=false;retries=0;
- lan={mode:'guestLobby',connected:false,rev:-1};guestLobby('Obrint la connexió segura…');connect('guest')
+ forgotten=false;rememberSolo();room=hashParams.get('room');key=hashParams.get('key');secret=null;stopped=false;retries=0;
+ pendingAction=null;pendingSentTo=null;lan={mode:'guestLobby',connected:false,rev:-1};persistOnline();guestLobby('Obrint la connexió segura…');connect('guest')
 }
 function guestLobby(message){
- showModal('<h2 id="modalTitle">'+(lan.mode==='guest'?'Connexió en pausa':'Uneix-te a la partida')+'</h2><p>La partida es conserva mentre l’amfitrió manté la pàgina oberta.</p><p id="onlineStatus" role="status"></p><div class="modal-actions"><button class="action-btn secondary" id="leaveLan">Sortir</button><button class="action-btn" id="retryLan">Reconnecta</button></div>');
- $('onlineStatus').textContent=message||'Esperant l’amfitrió…';$('leaveLan').onclick=confirmLeave;$('retryLan').onclick=()=>{stopSocket();guestLobby('Reconnectant…');connect('guest')}
+ showModal('<h2 id="modalTitle">'+(lan.mode==='guest'?'Connexió en pausa':'Uneix-te a la partida')+'</h2><p>La partida queda en pausa. Torna a connectar o recupera-la més tard des d’aquest dispositiu.</p><p id="onlineStatus" role="status"></p><div class="modal-actions"><button class="action-btn secondary" id="leaveLan">Sortir</button><button class="action-btn secondary" id="forgetLan">Oblida la partida</button><button class="action-btn" id="retryLan">Reconnecta</button></div>');
+ $('onlineStatus').textContent=message||'Esperant l’amfitrió…';addForget();$('leaveLan').onclick=confirmLeave;$('retryLan').onclick=()=>{stopSocket();guestLobby('Reconnectant…');connect('guest')}
 }
 function disconnected(message){
- clearTimeout(timer);lan.connected=false;lan.pending=false;render();
+ clearTimeout(timer);lan.connected=false;lan.pending=!!pendingAction;pendingSentTo=null;persistOnline();render();
  if(lan.mode.startsWith('host'))hostLobby(message||'Partida creada. Esperant l’altre jugador…');else guestLobby(message||'Esperant l’amfitrió…')
 }
-const errorText=c=>({'not-found':'La partida no és oberta o l’enllaç no és vàlid. Demana un enllaç nou.','expired':'La partida ha caducat. Crea’n una de nova.','occupied':'Aquesta plaça ja està ocupada.','forbidden':'L’enllaç no és vàlid.','timeout':'El servidor no ha respost. Reconnecta.','network':'No hi ha connexió amb el servidor.'})[c]||'Connexió interrompuda. Torna-ho a provar.';
+const errorText=c=>({'not-found':'Esperant que l’amfitrió recuperi la sala…','expired':'La sala ha caducat. Prova que l’amfitrió la recuperi.','occupied':'Aquesta plaça ja està ocupada.','forbidden':'L’enllaç no és vàlid.','timeout':'El servidor no ha respost. Reconnecta.','network':'No hi ha connexió amb el servidor.'})[c]||'Connexió interrompuda. Torna-ho a provar.';
 function peer(present,role){
  if(!present){disconnected();return}
- lan.connected=true;lan.pending=false;
+ lan.connected=true;lan.pending=!!pendingAction;
  if(role==='host'){
   if(lan.mode==='hostLobby'){lan.mode='host';g=B.newGame({...prefs,dealer:0});statStart('botifarra','online-host');lan.rev=1}
   clearOverlay();publish();render();schedule()
  }else guestLobby('Sincronitzant la partida…')
 }
-function reconnect(role){if(stopped||retries>=5)return;clearTimeout(retryTimer);retryTimer=setTimeout(()=>{if(!stopped){stopSocket();connect(role)}},Math.min(10000,1000*2**retries++))}
+function reconnect(role){if(stopped)return;clearTimeout(retryTimer);retryTimer=setTimeout(()=>{if(!stopped){stopSocket();connect(role)}},Math.min(15000,1000*2**Math.min(retries++,4)))}
 function connect(role){
  let instance;
- const failed=code=>{if(relay!==instance||stopped)return;disconnected(errorText(code));if(['network','timeout'].includes(code))reconnect(role)};
+ const failed=code=>{if(relay!==instance||stopped)return;disconnected(errorText(code));if(['network','timeout','not-found','expired','occupied'].includes(code))reconnect(role)};
  instance=relay=new window.BriscaRelay({role,room,key,hostSecret:secret,onReady:p=>{if(relay!==instance)return;retries=0;peer(p,role)},onPeer:p=>{if(relay===instance)peer(p,role)},onMessage:m=>{if(relay===instance)receive(m)},onError:failed,onClose:()=>{if(relay!==instance||stopped)return;disconnected('Connexió perduda. Reconnectant…');reconnect(role)}});
  instance.connect().catch(()=>failed('network'))
 }
@@ -227,21 +289,30 @@ function receive(msg){
  if(lan.mode==='host'){
   try{L.accept(g,lan.seat,lan.rev,msg);changed()}catch(err){send({type:'reject',version:L.VERSION});publish()}
  }else if(lan.mode==='guest'||lan.mode==='guestLobby'){
-  if(msg.type==='reject'&&msg.version===L.VERSION){lan.pending=false;notice('Jugada no vàlida. Torna-ho a provar.');render();return}
+  if(msg.type==='reject'&&msg.version===L.VERSION){pendingAction=null;pendingSentTo=null;lan.pending=false;persistOnline();notice('Jugada no vàlida. Torna-ho a provar.');render();return}
   if(msg.type!=='state'||msg.version!==L.VERSION||![1,2].includes(msg.seat)||!Number.isSafeInteger(msg.rev)||msg.rev<lan.rev||!validGame(msg.game))return;
   const newGuest=lan.mode==='guestLobby'||g.phase==='gameEnd';
    if(newGuest&&msg.game.phase==='declare'&&msg.game.round===1&&msg.game.trickNo===1&&msg.game.trick.length===0)statStart('botifarra','online-guest');
-   lan.mode='guest';lan.seat=msg.seat;lan.rev=msg.rev;lan.pending=false;g=msg.game;clearOverlay();render();schedule()
+   lan.mode='guest';lan.seat=msg.seat;lan.rev=msg.rev;g=msg.game;
+   // A higher host revision acknowledges the last action. If we were cut off before it arrived,
+   // replay the same revision once on the current socket. The host rejects duplicate revisions.
+   if(pendingAction&&pendingAction.rev<msg.rev){pendingAction=null;pendingSentTo=null}
+   lan.pending=!!pendingAction;persistOnline();clearOverlay();render();schedule();if(pendingAction&&pendingAction.rev===msg.rev&&!sendPending()){disconnected();reconnect('guest')}
  }
 }
 function lanStatus(){
  if(lan.mode.startsWith('host')){hostLobby(lan.connected?'Rival connectat.':'Esperant l’altre jugador…');return}
  if(!lan.connected){guestLobby();return}
- showModal('<h2 id="modalTitle">Partida en línia</h2><p>Connectats · '+(lan.seat===2?'Som companys':'Som rivals')+'</p><div class="modal-actions"><button class="action-btn secondary" id="leaveLan">Sortir</button><button class="action-btn" id="resumeLan">Continua</button></div>');$('leaveLan').onclick=confirmLeave;$('resumeLan').onclick=closeModal
+ showModal('<h2 id="modalTitle">Partida en línia</h2><p>Connectats · '+(lan.seat===2?'Som companys':'Som rivals')+'</p><div class="modal-actions"><button class="action-btn secondary" id="leaveLan">Sortir</button><button class="action-btn secondary" id="forgetLan">Oblida la partida</button><button class="action-btn" id="resumeLan">Continua</button></div>');addForget();$('leaveLan').onclick=confirmLeave;$('resumeLan').onclick=closeModal
 }
 function confirmLeave(){window.LaTaula?.goHome()}
 $('settings').onclick=settings;$('recent').onclick=recent;$('scoreBoard').onclick=showHistory;$('wifi').onclick=()=>lan.mode==='solo'?lanMenu():lanStatus();
-window.addEventListener('pagehide',()=>{save();stopped=true;stopSocket()});
+window.addEventListener('pagehide',()=>{save();persistOnline();stopped=true;stopSocket();clearTimeout(timer)});
+function wakeOnline(){if(forgotten||lan.mode==='solo')return;const role=lan.mode.startsWith('host')?'host':'guest';if(stopped||!relay?.open){stopped=false;retries=0;stopSocket();connect(role)}}
+window.addEventListener('online',wakeOnline);
+window.addEventListener('offline',()=>{if(lan.mode!=='solo'&&!stopped){stopSocket();disconnected('Sense connexió. Partida desada.');reconnect(lan.mode.startsWith('host')?'host':'guest')}});
+window.addEventListener('pageshow',e=>{if(e.persisted)wakeOnline()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!stopped)wakeOnline()});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(lan.mode!=='solo')lanStatus();else if(soloEntry&&blocked&&!['handEnd','gameEnd'].includes(g.phase))closeModal()}});
 render();if(soloEntry){if(!recovered)statStart('botifarra','solo');schedule()}else lanMenu();
 })();
