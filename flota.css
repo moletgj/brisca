@@ -204,37 +204,55 @@ dialog{max-width:min(92vw,460px);max-height:90dvh;overflow:auto;border:4px ridge
 #ownBoard .cell:nth-child(odd):not(.shot-hit):not(.shot-sunk):not(.shot-miss){background:radial-gradient(ellipse at 58% 32%,#2da8a8,#0b687d 88%)}
 #play #ownPane.under-attack h2{box-shadow:0 0 10px #ffe17994;border-color:#ffe179;color:#fff7c0}
 #play .play-pane.board-enter{animation:board-switch .30s cubic-bezier(.15,.7,.25,1) both;transform-origin:50% 50%}
-@keyframes board-switch{from{opacity:.55;transform:perspective(850px) rotateY(-12deg) translateX(7px) scale(.98)}to{opacity:1;transform:perspective(850px) rotateY(0) translateX(0) scale(1)}}
-#play #ownTab[aria-pressed=true]{background:linear-gradient(#229ea0,#116a73);color:#fff7df}
-#play #enemyTab[aria-pressed=true]{background:linear-gradient(#b5683c,#713629);color:#fff4db}
+@keyframes board-switch{from{opacity:.6}to{opacity:1}}
 @media(orientation:landscape){#play .play-pane h2{font-size:clamp(11px,2.4vh,16px);padding:3px 6px;margin-bottom:3px}#play .play-pane.board-enter{animation:none}#play .play-pane.is-active h2{box-shadow:0 0 0 2px #ffda7cba,0 2px 5px #142b40}}
 @media(max-height:610px) and (orientation:portrait){#play .play-pane h2{font-size:12px;padding:3px 6px;margin-bottom:3px}}
 @media(prefers-reduced-motion:reduce){#play .play-pane.board-enter{animation:none}}
 
-/* A playful cannon shot, drawn entirely on top of the game; never intercepts touches. */
-#play .play-pane{position:relative}
-#play .shot-layer{position:absolute;pointer-events:none;z-index:12;overflow:visible;isolation:isolate}
+/* The cannons have reserved space. Only the projectile crosses the boards. */
+#play .shot-layer{position:fixed;inset:0;pointer-events:none;z-index:12}
 #play .shot-layer[hidden]{display:none}
-.cannon-sprite{position:absolute;width:var(--gun-size);height:var(--gun-size);left:var(--shot-x);top:var(--shot-y);transform:translate(-50%,-50%);filter:drop-shadow(0 3px 4px #001c29cc);animation:cartoon-recoil-up .24s cubic-bezier(.15,.55,.3,1) both}
-.cannon-sprite svg{display:block;width:100%;height:100%}
-.incoming-shot .cannon-sprite{animation:cartoon-recoil-down .24s cubic-bezier(.15,.55,.3,1) both}
-@keyframes cartoon-recoil-up{0%,100%{transform:translate(-50%,-50%)}28%{transform:translate(-50%,calc(-50% + 6px))}}
-@keyframes cartoon-recoil-down{0%,100%{transform:translate(-50%,-50%) rotate(180deg)}28%{transform:translate(-50%,calc(-50% - 6px)) rotate(180deg)}}
+#play .gun-deck{display:flex;align-items:center;gap:6px;min-width:0}
+#play .gun-deck #shoot{flex:1;min-width:0;width:auto}
+#play .cannon-mount{
+ display:block;flex:none;width:38px;height:38px;pointer-events:none;
+ border-radius:50%;background:radial-gradient(circle,#25586d,#102d3e 70%);
+ box-shadow:inset 0 0 0 1px #e8be7380;
+}
+#play .cannon-mount svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 2px #001c29)}
+#play #rivalCannon{width:17px;height:17px}
+#rivalCannon svg{transform:rotate(180deg)}
+@media(prefers-reduced-motion:no-preference){
+ #ownCannon.recoil svg{animation:cartoon-recoil-up .24s ease-out}
+ #rivalCannon.recoil svg{animation:cartoon-recoil-down .24s ease-out}
+}
+@keyframes cartoon-recoil-up{28%{transform:translateY(3px)}}
+@keyframes cartoon-recoil-down{28%{transform:translateY(-2px) rotate(180deg)}}
 .cannon-flash{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#fffbd4 0 15%,#ffce51 28%,#ff892caa 49%,#ffe4a900 69%);transform:translate(-50%,-50%);animation:cannon-puff .28s ease-out both;z-index:2}
 @keyframes cannon-puff{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}42%{opacity:.95;transform:translate(-50%,-50%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.7)}}
 .cannon-ball{position:absolute;width:clamp(11px,3.8vw,18px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 25%,#edf6ff 0 9%,#a3afbf 21%,#56657e 44%,#203043 68%,#101924 88%);border:1px solid #c5d5d9;box-shadow:0 0 5px #ffe0a088,0 2px 6px #051822c0;z-index:3;transform:translate(-50%,-50%)}
 .cannon-ball::after{content:"";position:absolute;left:36%;top:80%;width:30%;height:135%;z-index:-1;background:linear-gradient(#ffe7b0b0,#ffb84b00);border-radius:40%;filter:blur(.65px)}
 .incoming-shot .cannon-ball::after{top:auto;bottom:80%;transform:rotate(180deg)}
 /* Marks and their sparks start when the visible ball reaches its destination; game state is already committed. */
-#play .cell.flight-pending .mark,#play .cell.flight-pending .shot-fx{visibility:hidden;animation-play-state:paused}
-#play .cell.flight-pending .shot-fx::before,#play .cell.flight-pending .shot-fx::after,#play .cell.flight-pending .shot-fx i{animation-play-state:paused}
-#play #enemyBoard .cell.flight-pending:is(.shot-hit,.shot-sunk,.shot-miss){background:radial-gradient(ellipse at 32% 24%,#477aa6,#284b78 70%,#1c3556);border-color:#9fc3e2aa}
-#play #ownBoard .cell.flight-pending:is(.shot-hit,.shot-sunk,.shot-miss){background:radial-gradient(ellipse at 30% 25%,#35aec0,#14899a 72%,#066875);border-color:#b7eeed9a}
-#play .cell.flight-pending{outline:2px solid #fff3a7;outline-offset:-2px;box-shadow:inset 0 0 5px #ffe38c80}
-/* A more perceptible page-turn between the two spaces. */
-#play #ownPane{--flip-start:-23deg;--flip-x:-28px}
-#play #enemyPane{--flip-start:23deg;--flip-x:28px}
-#play .play-pane.board-enter{animation:board-switch .42s cubic-bezier(.18,.75,.23,1) both;transform-origin:50% 50%}
-@keyframes board-switch{0%{opacity:.46;transform:perspective(700px) rotateY(var(--flip-start)) translateX(var(--flip-x)) scale(.95)}55%{opacity:.98;transform:perspective(700px) rotateY(calc(var(--flip-start)*.16)) translateX(calc(var(--flip-x)*.12)) scale(.995)}100%{opacity:1;transform:perspective(700px) rotateY(0) translateX(0) scale(1)}}
-@media(orientation:landscape){#play .play-pane.board-enter{animation:board-switch .32s ease-out both;--flip-start:8deg!important;--flip-x:0px!important}}
-@media(prefers-reduced-motion:reduce){#play .play-pane.board-enter{animation:none}#play .shot-layer{display:none!important}}
+#play #enemyBoard .cell.aim-line{box-shadow:inset 0 0 0 1px #9ee8f5, inset 0 0 14px #9ee8f544}
+#play #enemyBoard .axis.aim-axis{background:#e9c077;color:#1d2930;border-radius:4px}
+#play #enemyBoard .cell.target,#play .cell.flight-pending{
+ outline:2px solid #ffe6a0;outline-offset:-2px;
+ box-shadow:inset 0 0 10px #ffda6766;
+}
+#play .cell:focus-visible,#setup .cell:focus-visible,#play button:focus-visible{
+ outline:2px dashed white;outline-offset:-3px;z-index:4;
+}
+#play .battle-dock{
+ background:linear-gradient(180deg,#245064,#102a39);
+ border-color:#c49c61;box-shadow:inset 0 0 0 1px #f3cf8633,0 3px 9px #0e2938aa;
+}
+#play .play-pane .board{
+ box-shadow:inset 0 0 0 2px #f2ca7d33,0 3px 8px #071d36aa;
+}
+@media(prefers-reduced-motion:reduce){#play .shot-layer{display:none!important}}
+/* Give the permanent cartoon cannon a clear presence on taller phones. */
+@media (orientation:portrait) and (min-height:700px){
+ #play #ownCannon{width:50px;height:50px}
+ #play #rivalCannon{width:22px;height:22px}
+}
