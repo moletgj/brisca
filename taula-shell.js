@@ -37,5 +37,5 @@ function openLink(href){let u;try{u=new URL(href,base)}catch{return false}const 
 Object.assign(window.LaTaula,{isShell:true,openLink,exitGame:showPortal});
 landing.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target==='_blank')return;if(openLink(a.href))e.preventDefault()});
 window.addEventListener('popstate',()=>{const u=new URL(location.href),r=u.searchParams.get('joc');if(!r||!Object.hasOwn(routes,r)){showPortal(false);return}if(activeRoute!==r)openGame(r,u.hash,false)});
-const launch=new URL(location.href),r=launch.searchParams.get('joc');if(r&&Object.hasOwn(routes,r)){history.replaceState({taulaGame:r},'',launch);const go=()=>openGame(r,launch.hash,false);if(window.RemenaTelemetry)window.RemenaTelemetry.beforeLaunch(go);else go()}else history.replaceState({taulaHome:true},'',launch);
+const launch=new URL(location.href),r=launch.searchParams.get('joc');if(r&&Object.hasOwn(routes,r)){history.replaceState({taulaGame:r},'',launch);openGame(r,launch.hash,false)}else history.replaceState({taulaHome:true},'',launch);
 })();

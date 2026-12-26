@@ -1,5 +1,5 @@
 /* Offline cache only for the public application files; no room data or network traffic. */
-const CACHE='la-taula-v18';
+const CACHE='la-taula-v19';
 const ASSETS=['stats-config.js','telemetry.js','botifarra-polish.css','brisca-polish.css','index.html','solo.html','online.html','botifarra.html','impostor.html','impostor-icon.png','style.css','app.js','engine.js','deck.js','online.js','protocol.js','relay.js','relay-config.js','botifarra-style.css','botifarra-app.js','botifarra-engine.js','botifarra-protocol.js','botifarra-deck.js','taula-ui.css','taula-ui.js','taula-shell.js','taula-qrcode.js','taula.webmanifest','taula-icon-192.png','taula-icon-512.png','veu-icon.png','remena-botifarra-3d.png','remena-brisca-3d.png','remena-impostor-3d.png','remena-veu-3d.png','mena-display.woff2','mena-text.woff2','veu.html'];
 const LAZY=['veu.html','veu-assets.js','veu-bank-1.js','veu-bank-2.js'];
 const scope=new URL(self.registration.scope),canonical=p=>new URL(p,scope).href,allowed=new Set([...ASSETS,...LAZY].map(canonical));
