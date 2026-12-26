@@ -86,9 +86,6 @@ dialog{max-width:min(92vw,460px);max-height:90dvh;overflow:auto;border:4px ridge
 #turnBanner{position:relative;overflow:hidden}
 #turnBanner.incoming-attack{background:linear-gradient(#cd442e,#8d271d);border-color:#ffce6c;box-shadow:0 0 0 2px #f4c66455,0 3px 8px #50251e98}
 #turnBanner.incoming-miss{background:linear-gradient(#267eaa,#0b547b);border-color:#b9edff}
-#attackMeter{display:block;height:4px;position:absolute;bottom:0;left:2px;right:2px;background:#1a293756;border-radius:4px;overflow:hidden}
-#attackFill{display:block;width:100%;height:100%;background:#ffe27b;transform-origin:left center;transform:scaleX(1)}
-.incoming-miss #attackFill{background:#aef7ff}
 #ownBoard .cell.rival-impact{outline:3px solid #fff564;outline-offset:-2px;z-index:5;box-shadow:inset 0 0 8px #fff5a6,0 0 9px #ffe75a;animation:mark-rival .7s ease-in-out infinite alternate}
 #ownBoard .cell.rival-impact::after{content:"";position:absolute;inset:2px;border-radius:3px;border:1px dashed #fff4aa;pointer-events:none}
 #ownBoard .cell.rival-impact .mark{filter:drop-shadow(0 0 3px #fff4ca)}
@@ -203,11 +200,8 @@ dialog{max-width:min(92vw,460px);max-height:90dvh;overflow:auto;border:4px ridge
 #ownBoard .cell:not(.shot-hit):not(.shot-sunk):not(.shot-miss){background:radial-gradient(ellipse at 30% 25%,#35aec0,#14899a 72%,#066875);border-color:#b7eeed9a}
 #ownBoard .cell:nth-child(odd):not(.shot-hit):not(.shot-sunk):not(.shot-miss){background:radial-gradient(ellipse at 58% 32%,#2da8a8,#0b687d 88%)}
 #play #ownPane.under-attack h2{box-shadow:0 0 10px #ffe17994;border-color:#ffe179;color:#fff7c0}
-#play .play-pane.board-enter{animation:board-switch .30s cubic-bezier(.15,.7,.25,1) both;transform-origin:50% 50%}
-@keyframes board-switch{from{opacity:.6}to{opacity:1}}
-@media(orientation:landscape){#play .play-pane h2{font-size:clamp(11px,2.4vh,16px);padding:3px 6px;margin-bottom:3px}#play .play-pane.board-enter{animation:none}#play .play-pane.is-active h2{box-shadow:0 0 0 2px #ffda7cba,0 2px 5px #142b40}}
+@media(orientation:landscape){#play .play-pane h2{font-size:clamp(11px,2.4vh,16px);padding:3px 6px;margin-bottom:3px}#play .play-pane.is-active h2{box-shadow:0 0 0 2px #ffda7cba,0 2px 5px #142b40}}
 @media(max-height:610px) and (orientation:portrait){#play .play-pane h2{font-size:12px;padding:3px 6px;margin-bottom:3px}}
-@media(prefers-reduced-motion:reduce){#play .play-pane.board-enter{animation:none}}
 
 /* The cannons have reserved space. Only the projectile crosses the boards. */
 #play .shot-layer{position:fixed;inset:0;pointer-events:none;z-index:12}
@@ -221,10 +215,8 @@ dialog{max-width:min(92vw,460px);max-height:90dvh;overflow:auto;border:4px ridge
 }
 #play .cannon-mount svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 2px #001c29)}
 #play #rivalCannon{width:17px;height:17px}
-#rivalCannon svg{transform:rotate(180deg)}
+
 @media(prefers-reduced-motion:no-preference){
- #ownCannon.recoil svg{animation:cartoon-recoil-up .24s ease-out}
- #rivalCannon.recoil svg{animation:cartoon-recoil-down .24s ease-out}
 }
 @keyframes cartoon-recoil-up{28%{transform:translateY(3px)}}
 @keyframes cartoon-recoil-down{28%{transform:translateY(-2px) rotate(180deg)}}
@@ -421,4 +413,88 @@ dialog::backdrop{backdrop-filter:blur(4px);background:#012639bb}
  #rules li{margin:3px 0}
  #rules h2{display:inline-block;margin-left:16px}
  #rules button{display:block;margin:4px auto}
+}
+
+/* The rival turret rests on its own rail above the board. */
+#play .play-pane{position:relative}
+#play #ownPane .rival-deck{
+ --rail-height:clamp(36px,6.8vh,58px);
+ min-height:var(--rail-height);padding:1px 8px;gap:9px;
+ background:var(--planks);
+ border-color:#ffc772;box-shadow:inset 0 2px #fff0b4,0 2px #583119;
+}
+#play #ownPane #rivalCannon{
+ width:auto;height:calc(var(--rail-height) - 4px);
+ aspect-ratio:4/3;flex:none;
+}
+#play #ownPane .rival-deck>span:last-child{font-size:inherit}
+
+@media(orientation:landscape){
+ #play #enemyPane h2{min-height:36px}
+}
+
+/* Turn just the board. Keep controls and the cannon rail in place. */
+@media(prefers-reduced-motion:no-preference){
+ #play .board-enter .board{animation:board-turn .23s cubic-bezier(.17,.58,.32,1)}
+ #play #ownPane{--turn-angle:-53deg}
+ #play #enemyPane{--turn-angle:53deg}
+ @keyframes board-turn{
+  from{transform:perspective(1200px) rotateY(var(--turn-angle)) scale(.87);filter:brightness(.78)}
+  to{transform:perspective(1200px) rotateY(0) scale(1);filter:brightness(1)}
+ }
+}
+
+/* Two small animated shapes per shot, behind the permanent result marker. */
+.shot-ambient{
+ position:absolute;inset:0;overflow:hidden;pointer-events:none;
+}
+.shot-ambient::before,.shot-ambient::after{
+ content:"";position:absolute;animation-delay:var(--phase,0s);
+}
+.wake::before,.wake::after{
+ inset:24% 8% 16%;border:1px solid #e5faff;border-radius:50%;
+ animation:surface-ripple 2.5s ease-out infinite;
+ animation-delay:var(--phase,0s);
+}
+.wake::after{animation-delay:calc(var(--phase,0s) - 1.25s)}
+.embers::before{
+ inset:12% 21% 9%;border-radius:62% 38% 49% 51% / 78% 71% 29% 22%;
+ background:radial-gradient(ellipse at 50% 78%,#fff293 7%,#ffac2d 34%,#ff571e 56%,transparent 75%);
+ animation:ember-flame 1.1s ease-in-out infinite alternate;
+ animation-delay:var(--phase,0s);transform-origin:center bottom;
+}
+.embers::after{
+ inset:3% 31% 49%;border-radius:50%;
+ background:radial-gradient(ellipse,#fff2d695 8%,#585560b0 46%,transparent 74%);
+ animation:ember-smoke 2.8s ease-out infinite;
+ animation-delay:var(--phase,0s);
+}
+@keyframes surface-ripple{
+ 0%{transform:scale(.36,.3);opacity:.82}
+ 100%{transform:scale(1.16,.94);opacity:0}
+}
+@keyframes ember-flame{
+ from{transform:scale(.84,.73);opacity:.55}
+ to{transform:scale(1,1.07);opacity:.9}
+}
+@keyframes ember-smoke{
+ 0%{transform:translate(0,35%) scale(.55);opacity:0}
+ 30%{opacity:.69}
+ 100%{transform:translate(29%,-55%) scale(1.35);opacity:0}
+}
+.effects-paused .shot-ambient::before,.effects-paused .shot-ambient::after{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+ .shot-ambient,#play .shot-layer{display:none!important}
+ #play #rivalCannon svg{animation:none}
+}
+
+#play .cannon-mount .barrel{
+ transform-box:view-box;transform-origin:50% 50%;
+ transform:rotate(var(--aim,0deg));transition:transform 80ms ease-out;
+}
+#play #rivalCannon svg{transform:rotate(180deg)}
+#play #rivalCannon .barrel{transform:rotate(calc(var(--aim,180deg) - 180deg))}
+#play .cannon-flash{opacity:0}
+@media(prefers-reduced-motion:reduce){
+ #play .cannon-mount .barrel{transition:none!important}
 }

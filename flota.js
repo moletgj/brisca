@@ -1,7 +1,7 @@
 'use strict';
 const E=window.Flota,P=window.FlotaProtocol,$=id=>document.getElementById(id);
 const art=['flota-ship-5.webp','flota-ship-4.webp','flota-ship-3a.webp','flota-ship-3b.webp','flota-ship-2.webp'];
-const RIVAL_VIEW_MS=2500;let attackView=null,attackTimer=null,attackTick=null,renderedTab=null;
+const RIVAL_VIEW_MS=2500;let attackView=null,attackTimer=null,renderedTab=null;
 const roles=['host','guest'];let screen='menu',mode=null,level=2,fleet=E.board(),rival=null,selectedShip=1,vertical=false,aim=null,tab='enemy',mine={},theirs={},turn='me',timer=null,paused=false,over=false,tracking=null,toastTimer,readyPending=false,placementHistory=[],lastOwn=null,lastRival=null,rulesPause=false,rulesOpen=false,finalVerified=false,invalidRound=false;
 let room=null,key=null,secret=null,role=null,relay=null,connected=false,round=null,commitment=null,remoteHashes=[],remoteReveal=[],seq=0,pending=null,transcript=[],results=new Map(),sentReveal=false,rematchMe=false,rematchPeer=false,retries=0,retryTimer=null,stopped=true,netChain=Promise.resolve(),generation=0,syncing=false,syncTimer=null,peerFinalVerified=false;
 const recoveryId='flota-online',Recovery=window.RemenaRecovery;
@@ -23,11 +23,13 @@ const CANNON_ART=`<svg viewBox="0 0 96 72" aria-hidden="true" focusable="false">
   <path d="M4 41Q48 26 92 41L86 51Q48 65 10 51Z" fill="#b93319"/>
   <path d="M6 42Q48 55 90 42M12 53Q48 65 84 53" stroke="#ffd978" stroke-width="3" fill="none"/>
   <path d="M24 53L31 29H65L72 53Q48 61 24 53Z" fill="url(#woodgun)"/>
+  <g class="barrel">
   <path d="M29 42L35 10H61L67 42Q48 54 29 42Z" fill="url(#irongun)" stroke="#09192d"/>
   <path d="M32 28Q48 35 64 28M31 39Q48 46 65 39" stroke="#f7ac32" stroke-width="5" fill="none"/>
   <path d="M32 27Q48 34 64 27M31 38Q48 45 65 38" stroke="#fff3a5" fill="none"/>
   <ellipse cx="48" cy="12" rx="17" ry="9" fill="url(#irongun)" stroke="#13253a"/>
   <ellipse cx="48" cy="12" rx="12" ry="6" fill="#061726" stroke="#ffd274"/>
+  </g>
   <g fill="url(#woodgun)"><circle cx="21" cy="50" r="10"/><circle cx="75" cy="50" r="10"/></g>
   <g fill="#1d4762" stroke="#ffe28e"><circle cx="21" cy="50" r="5"/><circle cx="75" cy="50" r="5"/></g>
  </g>
@@ -45,7 +47,6 @@ function forgetShotFX(side,settle=false){
  const f=shotFX[side];if(!f)return;shotFX[side]=null;clearTimeout(f.timer);
  for(const a of f.animations)a.cancel();
  const layer=visualLayer(side);layer.hidden=true;layer.replaceChildren();
- cannon(side).classList.remove('recoil');
  if(settle&&screen==='play'){
   renderPlay();
   if(side==='rival')resumeAttackView();
@@ -59,17 +60,35 @@ function beginShotFX(side,n){
  const f={side,n,started:performance.now(),duration:SHOT_FX_MS[side],previous:side==='own'?lastOwn:lastRival,animations:[],mounted:false,timer:null,after:null};
  shotFX[side]=f;f.timer=setTimeout(()=>{if(shotFX[side]===f)forgetShotFX(side,true)},f.duration)
 }
+function cannonAim(side,n){
+ const gun=cannon(side),board=visualBoard(side);
+ const cell=n===null?null:board.querySelector('[data-cell="'+n+'"]');
+ const mount=gun.getBoundingClientRect();
+ const x=mount.left+mount.width/2,y=mount.top+mount.height/2;
+ const base=side==='own'?0:180;
+ let angle=base,targetX=x,targetY=y;
+ if(cell&&board.offsetParent&&mount.width){
+  // Use layout coordinates so the turning board does not skew the destination.
+  const pane=board.offsetParent.getBoundingClientRect();
+  targetX=pane.left+board.offsetLeft+board.clientLeft+cell.offsetLeft+cell.offsetWidth/2;
+  targetY=pane.top+board.offsetTop+board.clientTop+cell.offsetTop+cell.offsetHeight/2;
+  const dx=targetX-x,dy=Math.max(1,Math.abs(targetY-y));
+  const tilt=Math.atan2(dx,dy)*180/Math.PI*.48;
+  angle=base+(side==='own'?tilt:-tilt);
+ }
+ gun.style.setProperty('--aim',angle+'deg');
+ const radians=angle*Math.PI/180,reach=mount.height/3;
+ return {fromX:x+Math.sin(radians)*reach,fromY:y-Math.cos(radians)*reach,toX:targetX,toY:targetY};
+}
 function mountShotFX(side){
  const f=shotFX[side];if(!f||f.mounted)return;
  const layer=visualLayer(side),board=visualBoard(side),cell=board.querySelector('[data-cell="'+f.n+'"]');
  if(!cell||!board.offsetWidth||!board.offsetHeight)return;
  const elapsed=performance.now()-f.started,remaining=f.duration-elapsed;if(remaining<=0){forgetShotFX(side,true);return}
- const gun=cannon(side),muzzle=gun.getBoundingClientRect(),target=cell.getBoundingClientRect();
- if(!muzzle.width)return;
+ if(!cannon(side).offsetWidth)return;
  f.mounted=true;
- const fromX=muzzle.left+muzzle.width/2;
- const fromY=muzzle.top+muzzle.height*(side==='own'?12/72:60/72);
- const toX=target.left+target.width/2,toY=target.top+target.height/2;
+ const {fromX,fromY,toX,toY}=cannonAim(side,f.n);
+ const windup=Math.min(85,remaining/4);
  layer.className='shot-layer '+(side==='own'?'outgoing-shot':'incoming-shot');
  Object.assign(layer.dataset,{side,cell:f.n,startY:fromY,endY:toY});
  const spark=newElement('span','cannon-flash'),ball=newElement('span','cannon-ball');
@@ -79,17 +98,18 @@ function mountShotFX(side){
  }
  layer.replaceChildren(spark,ball);
  layer.hidden=false;
- gun.classList.add('recoil');
+ spark.style.animationDelay=windup+'ms';
+ ball.style.opacity='0';
  const dx=toX-fromX,dy=toY-fromY,midX=dx*.53,midY=dy*.59;
  if(typeof ball.animate==='function'){
  f.animations.push(ball.animate([
  {transform:'translate(-50%,-50%) translate(0,0) scale(.83)',opacity:1,offset:0},
  {transform:'translate(-50%,-50%) translate('+midX+'px,'+midY+'px) scale(1.05)',opacity:1,offset:.49},
  {transform:'translate(-50%,-50%) translate('+dx+'px,'+dy+'px) scale(.78)',opacity:1,offset:1}
- ],{duration:remaining,easing:'linear',fill:'forwards'}));
+ ],{duration:remaining-windup,delay:windup,easing:'linear',fill:'forwards'}));
  clearTimeout(f.timer);
  f.animations[0].onfinish=()=>forgetShotFX(side,true);
- }else{ball.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))'}
+ }else{ball.style.opacity='1';ball.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))'}
 }
 function showWinAfterVisual(){
  const showEnd=()=>{if(over&&screen==='play'&&!attackView){show('end');persist()}};
@@ -187,7 +207,12 @@ function drawBoard(id,b,shots,onClick,selection=null,preview=null,enabled=true){
   node.dataset.focusCell=i;
  });
  button.classList.toggle('aim-line',shot===null&&(sameRow(i)||sameColumn(i)));
- button.classList.toggle('target',selection===i);if(shot!==null&&((id==='enemyBoard'&&lastOwn?.n===i)||(id==='ownBoard'&&lastRival?.n===i)))button.classList.add('recent-shot');if(id==='enemyBoard'&&shot===null)button.setAttribute('aria-pressed',String(selection===i));let result=null;if(shot!==null){result=shot===0?'aigua':Object.values(shots).filter(v=>v===shot).length===E.LENGTHS[shot-1]?'enfonsat':'tocat';button.classList.add(result==='aigua'?'shot-miss':result==='tocat'?'shot-hit':'shot-sunk');button.append(newElement('span','mark',result==='aigua'?'💧':result==='tocat'?'✹':'✕'));const fresh=id==='ownBoard'&&attackView?.n===i||id==='enemyBoard'&&lastOwn?.n===i&&turn==='rival';
+ button.classList.toggle('target',selection===i);if(shot!==null&&((id==='enemyBoard'&&lastOwn?.n===i)||(id==='ownBoard'&&lastRival?.n===i)))button.classList.add('recent-shot');if(id==='enemyBoard'&&shot===null)button.setAttribute('aria-pressed',String(selection===i));let result=null;if(shot!==null){result=shot===0?'aigua':Object.values(shots).filter(v=>v===shot).length===E.LENGTHS[shot-1]?'enfonsat':'tocat';button.classList.add(result==='aigua'?'shot-miss':result==='tocat'?'shot-hit':'shot-sunk');button.append(newElement('span','mark',result==='aigua'?'💧':result==='tocat'?'✹':'✕'));
+ const ambient=newElement('span','shot-ambient '+(shot===0?'wake':'embers'));
+ ambient.setAttribute('aria-hidden','true');
+ ambient.style.setProperty('--phase',-(i%7)*.23+'s');
+ button.append(ambient);
+ const fresh=id==='ownBoard'&&attackView?.n===i||id==='enemyBoard'&&lastOwn?.n===i&&turn==='rival';
  if(fresh){const fx=newElement('span','shot-fx '+(shot===0?'water-fx':'fire-fx'));fx.setAttribute('aria-hidden','true');
  for(let k=0;k<(shot===0?6:3);k++){const particle=newElement('i');particle.style.setProperty('--particle',k);fx.append(particle)}button.append(fx)}}if(preview?.includes(i))button.classList.add('preview');const visual=id==='enemyBoard'?shotFX.own:id==='ownBoard'?shotFX.rival:null;if(visual?.n===i)button.classList.add('flight-pending');
  button.setAttribute('aria-label',coord(i)+(shot!==null?(result==='aigua'?' · Aigua':result==='enfonsat'?' · Enfonsat '+E.LABELS[shot-1]:' · Tocat'):ship?' · '+E.LABELS[ship-1]:''));if(onClick)button.addEventListener('click',()=>onClick(i));if(id==='setupBoard'){button.addEventListener('pointerenter',()=>placementPreview(i));button.addEventListener('focus',()=>placementPreview(i));button.addEventListener('blur',clearPreview)}button.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-10,ArrowDown:10}[e.key];if(d===undefined)return;e.preventDefault();for(let j=i+d;E.cell(j);j+=d){if(Math.abs(d)===1&&Math.floor(j/10)!==Math.floor(i/10))break;const dest=node.querySelector('[data-cell="'+j+'"]');if(dest&&!dest.disabled){e.preventDefault();dest.focus();break}}});
@@ -225,15 +250,21 @@ function visibleShots(shots,side){
 function renderPlay(){persist();
  const enemyShots=visibleShots(mine,'own'),ownShots=visibleShots(theirs,'rival');
  const me=E.remaining(ownShots),opp=E.remaining(enemyShots);
- renderShotLog();$('myCount').textContent=me+' '+(me===1?'vaixell':'vaixells');$('rivalCount').textContent=opp+' '+(opp===1?'vaixell':'vaixells');$('turnText').textContent=playMessage();$('turnBanner').classList.toggle('wait',!canShoot());$('turnBanner').classList.toggle('incoming-attack',!!attackView);$('turnBanner').classList.toggle('incoming-miss',!!attackView&&!shotFX.rival&&!attackView.id);$('attackMeter').hidden=!attackView||!!shotFX.rival;if(attackView)tab='own';
- const switched=renderedTab!==tab;renderedTab=tab;
+ renderShotLog();$('myCount').textContent=me+' '+(me===1?'vaixell':'vaixells');$('rivalCount').textContent=opp+' '+(opp===1?'vaixell':'vaixells');$('turnText').textContent=playMessage();$('turnBanner').classList.toggle('wait',!canShoot());$('turnBanner').classList.toggle('incoming-attack',!!attackView);$('turnBanner').classList.toggle('incoming-miss',!!attackView&&!shotFX.rival&&!attackView.id);if(attackView)tab='own';
+ const switched=renderedTab!==null&&renderedTab!==tab;renderedTab=tab;
  $('enemyTab').disabled=!!attackView;$('ownTab').disabled=!!shotFX.own;$('ownPane').classList.toggle('under-attack',!!attackView);$('enemyPane').classList.toggle('hidden-pane',tab!=='enemy');$('ownPane').classList.toggle('hidden-pane',tab!=='own');$('enemyTab').setAttribute('aria-pressed',String(tab==='enemy'));$('ownTab').setAttribute('aria-pressed',String(tab==='own'));
  for(const [name,id] of [['enemy','enemyPane'],['own','ownPane']]){
  const pane=$(id);pane.classList.toggle('is-active',name===tab);
- if(switched&&!shotFX.rival){pane.classList.remove('board-enter');if(name===tab){void pane.offsetWidth;pane.classList.add('board-enter')}}
+ if(switched){
+  pane.classList.remove('board-enter');
+  if(name===tab){void pane.offsetWidth;pane.classList.add('board-enter')}
  }
- drawBoard('enemyBoard',null,enemyShots,n=>{if(canShoot()){aim=n;renderPlay()}},aim,null,canShoot());drawBoard('ownBoard',fleet,ownShots,null,null,null,false);if(attackView&&!shotFX.rival)$('ownBoard').querySelectorAll('[data-cell]')[attackView.n]?.classList.add('rival-impact');$('shoot').disabled=!canShoot()||aim===null||Object.hasOwn(mine,aim);$('shoot').textContent=attackView?'Observa el tret rival…':aim!==null&&canShoot()?'Dispara! · '+coord(aim):canShoot()?(tab==='enemy'?'Tria una casella':'Tria el tauler rival'):pending?'En vol…':'Torn rival';$('playRetry').hidden=mode!=='online'||connected;requestAnimationFrame(()=>{adjustBoards();mountShotFX('own');mountShotFX('rival')})}
-for(const id of ['enemyPane','ownPane'])$(id).addEventListener('animationend',e=>{if(e.animationName==='board-switch')$(id).classList.remove('board-enter')});
+ }
+ drawBoard('enemyBoard',null,enemyShots,n=>{if(canShoot()){aim=n;renderPlay()}},aim,null,canShoot());drawBoard('ownBoard',fleet,ownShots,null,null,null,false);if(attackView&&!shotFX.rival)$('ownBoard').querySelectorAll('[data-cell]')[attackView.n]?.classList.add('rival-impact');$('shoot').disabled=!canShoot()||aim===null||Object.hasOwn(mine,aim);$('shoot').textContent=attackView?'Observa el tret rival…':aim!==null&&canShoot()?'Dispara! · '+coord(aim):canShoot()?(tab==='enemy'?'Tria una casella':'Tria el tauler rival'):pending?'En vol…':'Torn rival';$('playRetry').hidden=mode!=='online'||connected;requestAnimationFrame(()=>{adjustBoards();
+ if(!shotFX.own)cannonAim('own',aim);
+ if(!shotFX.rival)cannonAim('rival',attackView?.n??null);
+ mountShotFX('own');mountShotFX('rival')})}
+for(const id of ['enemyPane','ownPane'])$(id).addEventListener('animationend',e=>{if(e.animationName==='board-turn')$(id).classList.remove('board-enter')});
 function renderShotLog(){const vals=[['El teu tret',shotFX.own?shotFX.own.previous:lastOwn],
  ['Tret rival',shotFX.rival?shotFX.rival.previous:lastRival]];
  const key=JSON.stringify(vals);
@@ -243,17 +274,20 @@ function recordShot(n,id,sunk,own){const shot={n,id,sunk:!!sunk};if(own)lastRiva
 function resultText(n,id,sunk,own){return (own?'Rival · ':'')+coord(n)+' · '+(!id?'Aigua!':sunk?'Enfonsat! '+E.LABELS[id-1]:'Tocat!')}
 function paintEnd(won){$('end').classList.toggle('victory',won);$('winner').textContent=won?'Victòria, capità!':'El rival ha guanyat';$('endSummary').textContent=(5-E.remaining(mine))+' de 5 vaixells rivals enfonsats';const stats=[['Tu',mine],['Rival',theirs]];$('endTally').replaceChildren(...stats.map(([label,shots])=>{const values=Object.values(shots),hit=values.filter(x=>x>0).length,panel=newElement('div','tally-card');panel.append(newElement('b',null,label),newElement('span',null,values.length+' trets · '+hit+' encerts'),newElement('strong',null,values.length?Math.round(hit/values.length*100)+'% precisió':'0% precisió'));return panel}));$('verification').textContent=mode==='online'?'Verificant les flotes…':'';$('rematch').disabled=mode==='online';}
 function finish(won,observe=false,beforeReveal=null){if(over)return;over=true;clearTimeout(timer);if(mode!=='online')stat('finish');paintEnd(won);if(!observe)show('end');persist();beforeReveal?.();if(mode==='online'){reveal();verifyFinal()}}
-function clearAttackTimers(){clearTimeout(attackTimer);clearInterval(attackTick);attackTimer=attackTick=null}
-function clearAttackView(){clearAttackTimers();attackView=null;const m=$('attackMeter');if(m)m.hidden=true}
-function freezeAttackView(){if(!attackView)return;if(attackView.deadline!==null){attackView.remaining=Math.max(0,attackView.deadline-performance.now());attackView.deadline=null}clearAttackTimers();updateAttackMeter()}
-function updateAttackMeter(){if(!attackView)return;const ms=attackView.deadline===null?attackView.remaining:Math.max(0,attackView.deadline-performance.now());$('attackFill').style.transform='scaleX('+Math.min(1,ms/RIVAL_VIEW_MS)+')'}
-function resumeAttackView(){if(!attackView||shotFX.rival||paused||document.hidden||screen!=='play'||attackView.deadline!==null||(mode==='online'&&(!connected||syncing)))return;const a=attackView;a.deadline=performance.now()+a.remaining;updateAttackMeter();attackTick=setInterval(updateAttackMeter,80);attackTimer=setTimeout(()=>{if(attackView!==a)return;if(paused||document.hidden||(mode==='online'&&(!connected||syncing))){freezeAttackView();persist();return}const lost=a.won;clearAttackView();if(lost){show('end');persist();return}tab='enemy';renderPlay();
+function clearAttackTimer(){clearTimeout(attackTimer);attackTimer=null}
+function clearAttackView(){clearAttackTimer();attackView=null}
+function freezeAttackView(){if(!attackView)return;if(attackView.deadline!==null){attackView.remaining=Math.max(0,attackView.deadline-performance.now());attackView.deadline=null}clearAttackTimer()}
+function resumeAttackView(){if(!attackView||shotFX.rival||paused||document.hidden||screen!=='play'||attackView.deadline!==null||(mode==='online'&&(!connected||syncing)))return;const a=attackView;a.deadline=performance.now()+a.remaining;attackTimer=setTimeout(()=>{if(attackView!==a)return;if(paused||document.hidden||(mode==='online'&&(!connected||syncing))){freezeAttackView();persist();return}const lost=a.won;clearAttackView();if(lost){show('end');persist();return}tab='enemy';renderPlay();
  if(focusAfterTurn&&document.activeElement===document.body)
   $('enemyBoard').querySelector('.cell[tabindex="0"]')?.focus({preventScroll:true});
  focusAfterTurn=false;
  },a.remaining)}
-function observeRivalShot(n,r,beforeReveal=null){clearAttackView();beginShotFX('rival',n);recordShot(n,r.id,r.sunk,true);attackView={n,id:r.id,sunk:r.sunk,won:r.won,remaining:RIVAL_VIEW_MS,deadline:null};tab='own';aim=null;turn='me';if(r.won)finish(false,true,beforeReveal);else{persist();beforeReveal?.()}renderPlay();updateAttackMeter();resumeAttackView()}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){forgetShotFX('own',true);forgetShotFX('rival',true);freezeAttackView();persist()}else{if(mode==='online'&&!stopped&&!connected&&!relay?.open)connect();resumeAttackView()}});
+function observeRivalShot(n,r,beforeReveal=null){clearAttackView();beginShotFX('rival',n);recordShot(n,r.id,r.sunk,true);attackView={n,id:r.id,sunk:r.sunk,won:r.won,remaining:RIVAL_VIEW_MS,deadline:null};tab='own';aim=null;turn='me';if(r.won)finish(false,true,beforeReveal);else{persist();beforeReveal?.()}renderPlay();resumeAttackView()}
+function syncEffectVisibility(){
+ $('play').classList.toggle('effects-paused',document.hidden);
+}
+syncEffectVisibility();
+document.addEventListener('visibilitychange',()=>{syncEffectVisibility();if(document.hidden){forgetShotFX('own',true);forgetShotFX('rival',true);freezeAttackView();persist()}else{if(mode==='online'&&!stopped&&!connected&&!relay?.open)connect();resumeAttackView()}});
 window.addEventListener('offline',()=>{if(mode==='online'&&!stopped){connected=false;syncing=true;relay?.close();freezeAttackView();persist();status('Sense connexió · Esperant que torni internet…')}});
 window.addEventListener('online',()=>{if(mode==='online'&&!stopped&&!connected)connect()});
 function localFire(){if(!canShoot()||aim===null)return;focusAfterTurn=document.activeElement===$('shoot')&&$('shoot').matches(':focus-visible');const n=aim;if(mode==='online'){beginShotFX('own',n);pending={seq,n};emit({type:'shot',seq,n});renderPlay();return}const result=E.fire(rival,mine,n);if(!result)return;beginShotFX('own',n);mine=result.shots;aim=null;recordShot(n,result.id,result.sunk,false);turn='rival';tab='enemy';if(result.won){finish(true,true);renderPlay();showWinAfterVisual();return}renderPlay();schedule()}
@@ -261,7 +295,7 @@ function schedule(){clearTimeout(timer);if(mode!=='solo'||over||paused||screen!=
 function clean(){clearShotFX();renderedTab=null;clearAttackView();generation++;clearTimeout(timer);clearTimeout(retryTimer);clearTimeout(syncTimer);syncing=false;stopped=true;paused=false;relay?.close();relay=null;connected=false;commitment=null;remoteHashes=[];remoteReveal=[];round=null;transcript=[];results.clear();pending=null;seq=0;role=null;room=null;key=null;secret=null;over=false;readyPending=false;stat('abandon')}
 const hash=new URLSearchParams(location.hash.slice(1));const invited=hash.get('game')==='flota'&&P.key(hash.get('room'))&&P.key(hash.get('key'));
 const peerRole=()=>role==='host'?'guest':'host';
-function invitation(){const u=new URL('./',location.href);u.searchParams.set('v','54');u.searchParams.set('joc','flota-online');u.hash=new URLSearchParams({game:'flota',room,key}).toString();return u.href}
+function invitation(){const u=new URL('./',location.href);u.searchParams.set('v','55');u.searchParams.set('joc','flota-online');u.hash=new URLSearchParams({game:'flota',room,key}).toString();return u.href}
 function send(m){return !!(connected&&relay?.send({gameCode:'flota',version:1,round,...m}))}
 function emit(m){transcript.push(m);persist();send(m)}
 function emitBatch(messages){transcript.push(...messages);persist();for(const m of messages)send(m)}
@@ -295,7 +329,7 @@ function lobby(){show('lobby');$('retry').hidden=true;$('lobbyStatus').textConte
 function status(msg){if(screen==='lobby'){$('lobbyStatus').textContent=msg;$('retry').hidden=!!relay?.open;inviteControls()}else if(screen==='setup'){renderSetup();if(!connected)$('setupTip').textContent=msg}else if(screen==='play')renderPlay();else if(screen==='end'){$('rematch').disabled=!connected||syncing||!finalVerified||rematchMe||invalidRound;if(!invalidRound)$('verification').textContent=finalVerified?(connected?'Flotes verificades ✓':'Flotes verificades ✓ · Connexió en pausa'):msg}}
 function saved(){try{const d=Recovery?.load(recoveryId);if(!d||d.version!==1||!roles.includes(d.role)||!P.key(d.room)||!P.key(d.key)||(d.role==='host'&&!P.key(d.secret))||!['lobby','setup','play','end'].includes(d.screen)||!Array.isArray(d.fleet)||d.fleet.length!==100)return null;return d}catch{return null}}
 function persist(){if(mode!=='online'||!role||!room||!key||invalidRound||!['lobby','setup','play','end'].includes(screen))return;const view=attackView?{...attackView,remaining:attackView.deadline===null?attackView.remaining:Math.max(0,attackView.deadline-performance.now()),deadline:null}:null;try{Recovery?.save(recoveryId,{version:1,role,room,key,secret,round,screen,fleet,selectedShip,vertical,anchor,placementHistory,aim,tab,mine,theirs,turn,over,commitment,remoteHashes,remoteReveal,seq,pending,transcript,results:[...results],sentReveal,rematchMe,rematchPeer,finalVerified,peerFinalVerified,finished:over&&finalVerified&&peerFinalVerified,attackView:view,lastOwn,lastRival})}catch{}}
-function restore(d){clean();mode='online';({role,room,key,secret,round,fleet,selectedShip,vertical,anchor,placementHistory,aim,tab,mine,theirs,turn,over,commitment,seq,pending,transcript,sentReveal,rematchMe,rematchPeer,finalVerified,peerFinalVerified,attackView,lastOwn,lastRival}=d);if(attackView)attackView.remaining=Math.min(RIVAL_VIEW_MS,Math.max(0,Number(attackView.remaining)||0));remoteHashes=(d.remoteHashes||[]).map(x=>x===null?undefined:x);remoteReveal=(d.remoteReveal||[]).map(x=>x===null?undefined:x);results=new Map(d.results||[]);stopped=false;connected=false;readyPending=false;paused=false;syncing=true;retries=0;invalidRound=false;renderShotLog();if(d.screen==='lobby'||!round){lobby()}else if(d.screen==='setup'){show('setup');renderSetup()}else{if(over)paintEnd(E.remaining(mine)===0);show(d.screen==='play'&&over&&!attackView?'end':d.screen);if(screen==='play'){renderPlay();updateAttackMeter()}else status('Partida recuperada · Reconnectant…')}connect()}
+function restore(d){clean();mode='online';({role,room,key,secret,round,fleet,selectedShip,vertical,anchor,placementHistory,aim,tab,mine,theirs,turn,over,commitment,seq,pending,transcript,sentReveal,rematchMe,rematchPeer,finalVerified,peerFinalVerified,attackView,lastOwn,lastRival}=d);if(attackView)attackView.remaining=Math.min(RIVAL_VIEW_MS,Math.max(0,Number(attackView.remaining)||0));remoteHashes=(d.remoteHashes||[]).map(x=>x===null?undefined:x);remoteReveal=(d.remoteReveal||[]).map(x=>x===null?undefined:x);results=new Map(d.results||[]);stopped=false;connected=false;readyPending=false;paused=false;syncing=true;retries=0;invalidRound=false;renderShotLog();if(d.screen==='lobby'||!round){lobby()}else if(d.screen==='setup'){show('setup');renderSetup()}else{if(over)paintEnd(E.remaining(mine)===0);show(d.screen==='play'&&over&&!attackView?'end':d.screen);if(screen==='play'){renderPlay()}else status('Partida recuperada · Reconnectant…')}connect()}
 function menuState(){const d=saved(),meta=Recovery?.hasMetadata?.(recoveryId);$('forgetSaved').hidden=!d&&!meta;$('online').querySelector('b').textContent=d?'Continua la partida':meta?'Recupera la partida':'Juga amb un amic';$('online').querySelector('small').textContent=d?'Partida desada · Reconnexió automàtica':meta?'Torna a provar la recuperació':'En línia · Enllaç o QR'}
 function failedRestore(){show('menu');menuState();notify('No s’ha pogut recuperar la còpia. Torna-ho a provar o oblida-la.')}
 async function onlineStart(as){let d=saved();if(!d&&Recovery?.hasMetadata?.(recoveryId)){$('online').disabled=true;try{await Recovery.restore(recoveryId);d=saved()}catch{}$('online').disabled=false;if(!d){failedRestore();return}}if(d){if(as==='host'||(d.role==='guest'&&d.room===hash.get('room')&&d.key===hash.get('key'))){restore(d);return}if(!confirm('Tens una partida desada. Vols oblidar-la i entrar a la nova invitació?')){restore(d);return}Recovery?.clear(recoveryId)}clean();mode='online';role=as;stopped=false;retries=0;if(as==='host'){room=P.salt();key=P.salt();secret=P.salt()}else{room=hash.get('room');key=hash.get('key')}lobby();connect()}
