@@ -444,49 +444,53 @@ dialog::backdrop{backdrop-filter:blur(4px);background:#012639bb}
  }
 }
 
-/* Two small animated shapes per shot, behind the permanent result marker. */
-.shot-ambient{
- position:absolute;inset:0;overflow:hidden;pointer-events:none;
+/* The overlay has the same tracks as the board and sits above the ship art. */
+.shot-effects{
+ position:absolute;inset:0;padding:inherit;display:grid;
+ grid-template-columns:repeat(11,minmax(0,1fr));
+ grid-template-rows:repeat(11,minmax(0,1fr));
+ z-index:6;pointer-events:none;
 }
-.shot-ambient::before,.shot-ambient::after{
- content:"";position:absolute;animation-delay:var(--phase,0s);
-}
+.shot-ambient{position:relative;overflow:hidden}
+.shot-ambient::before,.shot-ambient::after{content:"";position:absolute}
 .wake::before,.wake::after{
- inset:24% 8% 16%;border:1px solid #e5faff;border-radius:50%;
- animation:surface-ripple 2.5s ease-out infinite;
+ inset:16% 5%;border:2px solid #e5faff;border-radius:50%;
+ box-shadow:0 0 1px #042f56,inset 0 0 1px #042f56;
+ animation:surface-ripple 2.3s ease-out infinite;
  animation-delay:var(--phase,0s);
 }
-.wake::after{animation-delay:calc(var(--phase,0s) - 1.25s)}
+.wake::after{border-color:#73efff;animation-delay:calc(var(--phase,0s) - 1.15s)}
 .embers::before{
- inset:12% 21% 9%;border-radius:62% 38% 49% 51% / 78% 71% 29% 22%;
- background:radial-gradient(ellipse at 50% 78%,#fff293 7%,#ffac2d 34%,#ff571e 56%,transparent 75%);
- animation:ember-flame 1.1s ease-in-out infinite alternate;
- animation-delay:var(--phase,0s);transform-origin:center bottom;
+ inset:24% 4% 6% 60%;
+ border-radius:70% 35% 55% 50% / 90% 68% 34% 28%;
+ background:radial-gradient(ellipse at 48% 78%,#fff7b4 10%,#ffba24 37%,#ff6a1d 65%,#c42a10 86%);
+ box-shadow:0 0 2px #682013;
+ transform-origin:center bottom;
+ animation:ember-flame .83s ease-in-out infinite alternate;
+ animation-delay:var(--phase,0s);
 }
 .embers::after{
- inset:3% 31% 49%;border-radius:50%;
- background:radial-gradient(ellipse,#fff2d695 8%,#585560b0 46%,transparent 74%);
- animation:ember-smoke 2.8s ease-out infinite;
+ inset:5% 13% 50% 68%;border-radius:50%;
+ background:radial-gradient(ellipse,#fff3da 6%,#c2b6aa 40%,#63576b 66%,transparent 78%);
+ animation:ember-smoke 1.91s ease-out infinite;
  animation-delay:var(--phase,0s);
 }
 @keyframes surface-ripple{
- 0%{transform:scale(.36,.3);opacity:.82}
- 100%{transform:scale(1.16,.94);opacity:0}
+ 0%{transform:scale(.64,.54);opacity:.92}
+ 68%{opacity:.76}
+ 100%{transform:scale(1.09,1.22);opacity:0}
 }
 @keyframes ember-flame{
- from{transform:scale(.84,.73);opacity:.55}
- to{transform:scale(1,1.07);opacity:.9}
+ from{transform:scale(.73,.61) rotate(-12deg);opacity:.78}
+ to{transform:scale(1,1.05) rotate(12deg);opacity:1}
 }
 @keyframes ember-smoke{
- 0%{transform:translate(0,35%) scale(.55);opacity:0}
- 30%{opacity:.69}
- 100%{transform:translate(29%,-55%) scale(1.35);opacity:0}
+ 0%{transform:translate(-12%,76%) scale(.55);opacity:.82}
+ 55%{opacity:.92}
+ 100%{transform:translate(20%,-34%) scale(1.34);opacity:.07}
 }
 .effects-paused .shot-ambient::before,.effects-paused .shot-ambient::after{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){
- .shot-ambient,#play .shot-layer{display:none!important}
- #play #rivalCannon svg{animation:none}
-}
+@media(prefers-reduced-motion:reduce){.shot-effects{display:none!important}}
 
 #play .cannon-mount .barrel{
  transform-box:view-box;transform-origin:50% 50%;

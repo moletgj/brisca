@@ -189,6 +189,31 @@ $('setup').addEventListener('touchmove',event=>{
 $('setup').addEventListener('pointerdown',beginPointer);$('setup').addEventListener('pointermove',movePointer);$('setup').addEventListener('pointerup',e=>endPointer(e));$('setup').addEventListener('pointercancel',e=>endPointer(e,true));$('setup').addEventListener('lostpointercapture',e=>{if(gesture&&gesture.pointer===e.pointerId)endPointer(e,true)});
 $('setup').addEventListener('click',e=>{if(e.detail!==0&&Date.now()<suppressClickUntil&&e.target.closest('#setupBoard,#shipChoices')){e.preventDefault();e.stopImmediatePropagation()}},true);
 function pieces(b){return E.LENGTHS.flatMap((len,k)=>{const id=k+1,coords=b.flatMap((v,n)=>v===id?[n]:[]);if(!coords.length)return[];return[{id,len,start:coords[0],vertical:coords[1]-coords[0]===10,cells:coords}]})}
+// Keep the effects mounted while the board's interactive cells are redrawn.
+function updateShotEffects(board,shots){
+ let layer=board.querySelector('.shot-effects');
+ if(!layer){
+  layer=newElement('div','shot-effects');
+  layer.setAttribute('aria-hidden','true');
+  board.append(layer);
+ }
+ const existing=new Map([...layer.children].map(el=>[el.dataset.impact,el]));
+ for(const [key,shot] of Object.entries(shots)){
+  const type=shot===0?'wake':'embers';
+  let effect=existing.get(key);
+  existing.delete(key);
+  if(effect?.classList.contains(type))continue;
+  effect?.remove();
+  effect=newElement('span','shot-ambient '+type);
+  const cell=Number(key);
+  effect.dataset.impact=key;
+  effect.style.gridArea=(Math.floor(cell/10)+2)+'/'+(cell%10+2);
+  effect.style.setProperty('--phase',-(cell%11)*.173+'s');
+  layer.append(effect);
+ }
+ for(const effect of existing.values())effect.remove();
+ return layer;
+}
 function drawBoard(id,b,shots,onClick,selection=null,preview=null,enabled=true){
  const node=$(id);const focused=node.contains(document.activeElement)?document.activeElement?.dataset?.cell:null;
  const battle=id==='enemyBoard';
@@ -208,17 +233,19 @@ function drawBoard(id,b,shots,onClick,selection=null,preview=null,enabled=true){
  });
  button.classList.toggle('aim-line',shot===null&&(sameRow(i)||sameColumn(i)));
  button.classList.toggle('target',selection===i);if(shot!==null&&((id==='enemyBoard'&&lastOwn?.n===i)||(id==='ownBoard'&&lastRival?.n===i)))button.classList.add('recent-shot');if(id==='enemyBoard'&&shot===null)button.setAttribute('aria-pressed',String(selection===i));let result=null;if(shot!==null){result=shot===0?'aigua':Object.values(shots).filter(v=>v===shot).length===E.LENGTHS[shot-1]?'enfonsat':'tocat';button.classList.add(result==='aigua'?'shot-miss':result==='tocat'?'shot-hit':'shot-sunk');button.append(newElement('span','mark',result==='aigua'?'💧':result==='tocat'?'✹':'✕'));
- const ambient=newElement('span','shot-ambient '+(shot===0?'wake':'embers'));
- ambient.setAttribute('aria-hidden','true');
- ambient.style.setProperty('--phase',-(i%7)*.23+'s');
- button.append(ambient);
  const fresh=id==='ownBoard'&&attackView?.n===i||id==='enemyBoard'&&lastOwn?.n===i&&turn==='rival';
  if(fresh){const fx=newElement('span','shot-fx '+(shot===0?'water-fx':'fire-fx'));fx.setAttribute('aria-hidden','true');
  for(let k=0;k<(shot===0?6:3);k++){const particle=newElement('i');particle.style.setProperty('--particle',k);fx.append(particle)}button.append(fx)}}if(preview?.includes(i))button.classList.add('preview');const visual=id==='enemyBoard'?shotFX.own:id==='ownBoard'?shotFX.rival:null;if(visual?.n===i)button.classList.add('flight-pending');
  button.setAttribute('aria-label',coord(i)+(shot!==null?(result==='aigua'?' · Aigua':result==='enfonsat'?' · Enfonsat '+E.LABELS[shot-1]:' · Tocat'):ship?' · '+E.LABELS[ship-1]:''));if(onClick)button.addEventListener('click',()=>onClick(i));if(id==='setupBoard'){button.addEventListener('pointerenter',()=>placementPreview(i));button.addEventListener('focus',()=>placementPreview(i));button.addEventListener('blur',clearPreview)}button.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-10,ArrowDown:10}[e.key];if(d===undefined)return;e.preventDefault();for(let j=i+d;E.cell(j);j+=d){if(Math.abs(d)===1&&Math.floor(j/10)!==Math.floor(i/10))break;const dest=node.querySelector('[data-cell="'+j+'"]');if(dest&&!dest.disabled){e.preventDefault();dest.focus();break}}});
  fragment.append(button)}
  if(b)for(const p of pieces(b)){const y=Math.floor(p.start/10)+2,x=p.start%10+2,boat=newElement('div','boat'+(p.vertical?' vertical':'')+(p.cells.every(n=>shots[n]>0)?' hit-all':'')),img=newElement('img');boat.dataset.ship=p.id;if(id==='setupBoard'&&p.id===selectedShip)boat.classList.add('selected-boat');boat.style.gridArea=y+'/'+x+'/span '+(p.vertical?p.len:1)+'/span '+(p.vertical?1:p.len);boat.style.setProperty('--len',p.len);img.src=art[p.id-1];img.alt='';boat.append(img);fragment.append(boat)}
- node.replaceChildren(fragment);if(focused!==null&&focused!==undefined)node.querySelector('[data-cell="'+focused+'"]')?.focus({preventScroll:true});
+ if(id==='setupBoard')node.replaceChildren(fragment);
+ else{
+  const effects=updateShotEffects(node,shots);
+  for(const child of [...node.children])if(child!==effects)child.remove();
+  node.append(fragment);
+ }
+ if(focused!==null&&focused!==undefined)node.querySelector('[data-cell="'+focused+'"]')?.focus({preventScroll:true});
 }
 function setFleet(newFleet){fleet=newFleet;aim=null;const p=pieces(fleet).find(p=>p.id===selectedShip);if(p)vertical=p.vertical;anchor=0;renderSetup()}
 function renderSetup(){persist();drawBoard('setupBoard',fleet,{},placeAt,null,null,editable());$('shipChoices').replaceChildren(...E.LENGTHS.map((len,i)=>{const id=i+1,placed=fleet.includes(id),btn=newElement('button','ship-choice'+(placed?' placed':''));btn.disabled=!editable();btn.dataset.ship=id;btn.setAttribute('aria-label',E.LABELS[i]+' · '+len+' caselles'+(placed?', col·locat':''));btn.setAttribute('aria-pressed',String(selectedShip===id));const img=newElement('img');img.src=art[i];img.alt='';const indicator=newElement('span','ship-rotate-indicator','⟳');indicator.setAttribute('aria-hidden','true');btn.append(img,newElement('small',null,(placed?'✓ ':'')+len),indicator);btn.onclick=()=>tapTray(id);return btn}));updateActiveShip();$('ready').disabled=!E.valid(fleet)||readyPending||!!commitment||(mode==='online'&&(!connected||syncing));$('rotate').disabled=$('random').disabled=!editable();$('undoSetup').disabled=!placementHistory.length||!editable();$('setupRetry').hidden=mode!=='online'||connected;$('setupTip').classList.remove('flash');$('setupTip').textContent=setupMessage();$('rotate').setAttribute('aria-pressed',String(vertical));requestAnimationFrame(adjustBoards)}
@@ -295,7 +322,7 @@ function schedule(){clearTimeout(timer);if(mode!=='solo'||over||paused||screen!=
 function clean(){clearShotFX();renderedTab=null;clearAttackView();generation++;clearTimeout(timer);clearTimeout(retryTimer);clearTimeout(syncTimer);syncing=false;stopped=true;paused=false;relay?.close();relay=null;connected=false;commitment=null;remoteHashes=[];remoteReveal=[];round=null;transcript=[];results.clear();pending=null;seq=0;role=null;room=null;key=null;secret=null;over=false;readyPending=false;stat('abandon')}
 const hash=new URLSearchParams(location.hash.slice(1));const invited=hash.get('game')==='flota'&&P.key(hash.get('room'))&&P.key(hash.get('key'));
 const peerRole=()=>role==='host'?'guest':'host';
-function invitation(){const u=new URL('./',location.href);u.searchParams.set('v','55');u.searchParams.set('joc','flota-online');u.hash=new URLSearchParams({game:'flota',room,key}).toString();return u.href}
+function invitation(){const u=new URL('./',location.href);u.searchParams.set('v','56');u.searchParams.set('joc','flota-online');u.hash=new URLSearchParams({game:'flota',room,key}).toString();return u.href}
 function send(m){return !!(connected&&relay?.send({gameCode:'flota',version:1,round,...m}))}
 function emit(m){transcript.push(m);persist();send(m)}
 function emitBatch(messages){transcript.push(...messages);persist();for(const m of messages)send(m)}
