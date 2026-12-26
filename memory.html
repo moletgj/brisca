@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="ca">
 
-<head><script src="taula-entry.js?v=31"></script>
+<head><script src="taula-entry.js?v=32"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Memory Colibrí - Lliga Pro & 1vs1</title>
     
-    <link rel="stylesheet" href="taula-ui.css"><link rel="stylesheet" href="memory.css">
+    <link rel="stylesheet" href="taula-ui.css"><link rel="stylesheet" href="memory.css?v=32">
 
 <style>.portal-return,.veu-portal,#portalHome,#returnPortal,a#return,header>a.circle[href="./"],#exitBtn,#leaveLan,#leaveResult{display:none!important}</style></head>
 
-<body>
+<body data-exit-integrated>
 
     <canvas id="confetti-canvas"></canvas>
     <div id="victory-banner">
@@ -32,7 +32,7 @@
         <div id="popup-text" class="popup-text"></div>
     </div>
 
-    <div id="main-header"><a class="mem-return" href="./" aria-label="Torna a Remena">‹ <span>Remena!</span></a>
+    <div id="main-header"><button type="button" class="mem-return" data-remena-exit onclick="mcExit()" aria-label="Torna a Remena">‹ <span>Remena!</span></button>
         <div class="header-item profile-pill" onclick="openProfileModal()">
             <div class="pill-avatar" id="display-avatar">
                 🐶
@@ -57,66 +57,28 @@
     <div id="start-screen">
         <!-- PESTANYA: JUGAR -->
         <div id="tab-jugar" class="tab-content active">
-            <div class="logo-container">
-                <img src="memory-icon.webp" alt="Memory Colibrí Logo" class="logo-img">
-                <div class="game-title">MEMORY COLIBRÍ</div>
-            </div>
-
-            <div class="game-modes-grid">
-                <!-- Aventura -->
-                <div class="mode-card mode-adventure" onclick="openAdventureRoadmap()">
-                    <div class="mode-icon"><img src="mem-icon-mapa.svg" alt="Aventura"></div>
-                    <div class="mode-title">Aventura</div>
-                    <div class="mode-info" id="btn-adv-desc">Nivell 1</div>
-                    <div class="adv-progress-track">
-                        <div id="adv-bar" class="adv-progress-fill"></div>
-                    </div>
-                </div>
-
-                <!-- Lliga -->
-                <div class="mode-card mode-league" onclick="openLeagueTable()">
-                    <div class="mode-icon"><img src="mem-icon-lliga.svg" alt="Lliga"></div>
-                    <div class="mode-title">Lliga</div>
-                    <div class="mode-info" id="btn-league-text">5a Divisió</div>
-                    <div class="league-dots">
-                        <div id="seg-div5" class="league-dot"></div>
-                        <div id="seg-div4" class="league-dot"></div>
-                        <div id="seg-div3" class="league-dot"></div>
-                        <div id="seg-div2" class="league-dot"></div>
-                        <div id="seg-div1" class="league-dot"></div>
-                    </div>
-                </div>
-
-                <!-- 1vs1 -->
-                <div class="mode-card mode-1v1" onclick="openGameSetup('local')">
-                    <div class="mode-icon"><img src="mem-icon-dosjugadors.svg" alt="1 vs 1"></div>
-                    <div class="mode-title">1 vs 1</div>
-                    <div class="mode-info">Local</div>
-                </div>
-
-                <!-- Partida Ràpida -->
-                <div class="mode-card mode-quick" onclick="openGameSetup('quick')">
-                    <div class="mode-icon"><img src="mem-icon-llamp.svg" alt="Ràpida"></div>
-                    <div class="mode-title">Ràpida</div>
-                    <div class="mode-info">Entrenament</div>
-                </div>
-            </div>
-            <div style="margin-top: 25px; font-size: 0.75rem; opacity: 0.5; color: white;">Remena! · Memory Colibrí</div>
+            <div class="mc-home-logo"><img src="mc-logo-home.webp" alt="Memory Colibrí"></div>
+            <div class="game-modes-grid mc-home-tiles">
+                <button class="mode-card mode-adventure" aria-label="Aventura" onclick="openAdventureRoadmap()"><img src="mc-home-adventure.webp" alt="Aventura"><span class="mc-tile-foot"><span id="btn-adv-desc">Nivell 1/25</span><span class="adv-progress-track"><span id="adv-bar" class="adv-progress-fill"></span></span></span></button>
+                <button class="mode-card mode-league" aria-label="Lliga" onclick="openLeagueTable()"><img src="mc-home-league.webp" alt="Lliga"><span class="mc-tile-foot"><span id="btn-league-text">5a Divisió</span><span class="league-dots"><i id="seg-div5" class="league-dot"></i><i id="seg-div4" class="league-dot"></i><i id="seg-div3" class="league-dot"></i><i id="seg-div2" class="league-dot"></i><i id="seg-div1" class="league-dot"></i></span></span></button>
+                <button class="mode-card mode-1v1" aria-label="1 vs 1" onclick="openGameSetup('local')"><img src="mc-home-duel.webp" alt="1 vs 1"><span class="mc-tile-foot">Local</span></button>
+                <button class="mode-card mode-quick" aria-label="Partida ràpida" onclick="openGameSetup('quick')"><img src="mc-home-quick.webp" alt="Ràpida"><span class="mc-tile-foot">Entrenament</span></button>
+            </div><div class="mc-credit">Remena! · Memory Colibrí</div>
         </div>
 
         <!-- PESTANYA: BOTIGA -->
         <div id="tab-botiga" class="tab-content">
-            <h2 style="margin: 20px 0; font-family: 'Russo One'; color: var(--secondary);">🛒 BOTIGA</h2>
+            <img class="mc-small-logo" src="mc-logo-small.webp" alt="Memory Colibrí"><img class="mc-section-sign" src="mc-shop-title.webp" alt="Botiga"><div class="mc-shop-coins">🪙 <b id="mc-shop-coins">0</b></div>
             <div id="shop-container-tab" class="shop-grid"
                 style="width: 90%; max-height: 70vh; overflow-y: auto; padding: 10px;">
                 <!-- Dinàmic -->
-            </div>
+            </div><div id="mc-shop-preview" class="mc-paper-box"></div>
         </div>
 
         <!-- PESTANYA: RÈCORDS -->
         <div id="tab-records" class="tab-content">
-            <h2 style="margin: 20px 0; font-family: 'Russo One'; color: var(--accent);">🏆 RÈCORDS</h2>
-            <div class="rank-tabs" style="width: 90%; margin-bottom: 15px;">
+            <img class="mc-small-logo" src="mc-logo-small.webp" alt="Memory Colibrí"><img class="mc-section-sign" src="mc-records-title.webp" alt="Rècords"><div id="mc-record-summary"><img class="mc-record-trophy" src="mc-record-trophy.webp" alt=""><div class="mc-record-wood"><b>El teu progrés</b><span id="mc-record-level">Nivell 1/25</span><div class="mc-progress"><i id="mc-record-bar"></i></div></div><div class="mc-medals"><div><strong>✦</strong><b id="mc-games-count">0</b><small>partides</small></div><div><strong>★</strong><b id="mc-record-count">0</b><small>rècords</small></div><div><strong>♛</strong><b id="mc-ach-count">0</b><small>reptes</small></div></div></div>
+            <div class="mc-record-switch"><button type="button" class="selected" id="mc-overview-tab" onclick="mcShowOverview()">🏆 Rècords</button><button type="button" id="mc-challenges-tab" onclick="mcShowChallenges()">◎ Reptes</button></div><div class="rank-tabs mc-record-detail-tabs" style="width: 90%; margin-bottom: 15px;display:none">
                 <button class="rank-tab" onclick="switchHofCat('quick')">Ràpida</button>
                 <button class="rank-tab active" onclick="switchHofCat('adventure')">Aventura</button>
                 <button class="rank-tab" onclick="switchHofCat('league')">Lliga</button>
@@ -136,7 +98,7 @@
 
         <!-- PESTANYA: AJUSTOS -->
         <div id="tab-ajustos" class="tab-content">
-            <h2 style="margin: 20px 0; font-family: 'Russo One'; color: var(--primary);">⚙️ AJUSTOS</h2>
+            <img class="mc-small-logo" src="mc-logo-small.webp" alt="Memory Colibrí"><img class="mc-section-sign" src="mc-settings-title.webp" alt="Ajustos">
             <div id="settings-container-tab"
                 style="width: 90%; background: rgba(255,255,255,0.1); border-radius: 20px; padding: 20px; color: white;">
                 <!-- Moving profile/settings here -->
@@ -147,47 +109,32 @@
     <!-- NAVEGACIÓ INFERIOR -->
     <div id="bottom-nav">
         <div class="nav-item active" onclick="switchTab('jugar', this)">
-            <i><img src="mem-icon-joystick.svg" alt="Jugar"></i>
+            <i><img src="mc-nav-play.webp" alt="Jugar"></i>
             <span>Jugar</span>
         </div>
         <div class="nav-item" onclick="switchTab('botiga', this)">
-            <i><img src="mem-icon-carro.svg" alt="Botiga"></i>
+            <i><img src="mc-nav-shop.webp" alt="Botiga"></i>
             <span>Botiga</span>
         </div>
         <div class="nav-item" onclick="switchTab('records', this)">
-            <i><img src="mem-icon-trofeu.svg" alt="Rècords"></i>
+            <i><img src="mc-nav-records.webp" alt="Rècords"></i>
             <span>Rècords</span>
         </div>
         <div class="nav-item" onclick="switchTab('ajustos', this)">
-            <i><img src="mem-icon-engranatge.svg" alt="Ajustos"></i>
+            <i><img src="mc-nav-settings.webp" alt="Ajustos"></i>
             <span>Ajustos</span>
         </div>
     </div>
 
-    <div id="setup-modal" class="modal-overlay">
-        <div class="modal-box">
-            <div class="modal-mode-banner banner-quick" id="setup-modal-banner">
-                <div class="banner-icon">
-                    <img src="mem-icon-llamp.svg" alt="Partida Ràpida">
-                </div>
-            </div>
-            <h2 id="setup-title" style="color: var(--warning); margin-bottom: 10px;">PARTIDA RÀPIDA</h2>
-            <p style="color: #666; margin-bottom: 20px;">Tria la mida del tauler:</p>
-            <button class="btn-game" style="background: #2ED573; margin-bottom:10px;"
-                onclick="selectGameSize('small')">🌱 PETIT (12 Cartes)</button>
-            <button class="btn-game" style="background: #FFA502; margin-bottom:10px;"
-                onclick="selectGameSize('medium')">🔥 MITJÀ (20 Cartes)</button>
-            <button class="btn-game" style="background: #FF4757; margin-bottom:10px;"
-                onclick="selectGameSize('large')">💀 GRAN (30 Cartes)</button>
-            <button class="btn-game btn-cancel" style="background:#ccc; color:#555; margin-top:10px;"
-                onclick="closeSetupModal()">Cancel·lar</button>
-        </div>
-    </div>
-
-    <div id="quick-rules-modal" class="modal-overlay"><div class="modal-box"><h2>TRIA EL REPTE</h2><button class="btn-game btn-action" onclick="chooseQuickMode('classic')">✦ CLÀSSICA · sense pressa</button><button class="btn-game" style="background:#306ca3" onclick="chooseQuickMode('time')">⏱ CONTRARELLOTGE</button><button class="btn-game" style="background:#a04455" onclick="chooseQuickMode('survival')">♥ SUPERVIVÈNCIA</button><button class="btn-game btn-cancel" onclick="document.getElementById('quick-rules-modal').style.display='none'">Tornar</button></div></div><div id="game-interface">
+    <div id="setup-modal" class="modal-overlay mc-screen"><div class="mc-page mc-quick-page">
+        <img class="mc-small-logo" src="mc-logo-small.webp" alt="Memory Colibrí"><h2 class="mc-wood-sign" id="setup-title">PARTIDA RÀPIDA</h2>
+        <div class="mc-quick-list" role="group" aria-label="Mode de partida">
+        <button type="button" class="mc-quick-option selected" data-quick="classic" aria-pressed="true" onclick="setQuickChoice('classic')"><img src="mc-quick-classic.webp" alt="Clàssica"></button>
+        <button type="button" class="mc-quick-option" data-quick="time" aria-pressed="false" onclick="setQuickChoice('time')"><img src="mc-quick-time.webp" alt="Contrarellotge"></button>
+        <button type="button" class="mc-quick-option" data-quick="survival" aria-pressed="false" onclick="setQuickChoice('survival')"><img src="mc-quick-survival.webp" alt="Supervivència"></button></div>
+        <section class="mc-paper-box mc-size-panel"><h3>Mida del tauler</h3><div class="mc-size-options" role="group" aria-label="Mida del tauler"><button type="button" data-size="small" onclick="setQuickSize('small')" aria-pressed="false"><b>12</b> cartes</button><button type="button" class="selected" data-size="medium" onclick="setQuickSize('medium')" aria-pressed="true"><b>20</b> cartes</button><button type="button" data-size="large" onclick="setQuickSize('large')" aria-pressed="false"><b>30</b> cartes</button></div><p id="mc-quick-detail">Sense pressió · Troba totes les parelles</p><button class="mc-cta green" id="mc-quick-start" onclick="startQuickSelection()">Juga ara ▶</button></section></div></div><div id="quick-rules-modal" class="modal-overlay" hidden></div><div id="game-interface">
         <div class="mem-game-brand"><img src="memory-icon.webp" alt=""><div><i>Remena!</i><strong>MEMORY COLIBRÍ</strong></div></div><div class="hud-top">
-            <button onclick="requestExit()"
-                style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;">🏠</button>
+            <button class="mem-return mc-play-return" data-remena-exit onclick="mcExit()" type="button" aria-label="Torna a Remena">‹ Remena!</button>
             <div style="display: flex; gap: 10px; align-items: center;">
                 <div class="score-display" id="hud-score">0</div>
                 <button aria-label="Efectes de so" id="hud-music-toggle" onclick="toggleMusicFromHud()"
@@ -232,30 +179,9 @@
         </div><div class="mem-game-footer"><button onclick="requestExit()">Ⅱ Pausa</button><button onclick="showGameHelp()">? Ajuda</button></div>
     </div>
 
-    <div id="game-help-modal" class="modal-overlay"><div class="modal-box"><h2>COM ES JUGA</h2><p>Gira dues cartes. Si són iguals, guanyes una parella. Si no, memoritza-les i prova de nou.</p><p style="margin:12px 0">Amb rival, una parella et permet continuar; si falles, canvia el torn. En Contrarellotge vigila el temps i en Supervivència, les vides.</p><button class="btn-game btn-action" onclick="closeGameHelp()">Continua jugant</button></div></div><div id="adventure-roadmap-modal" class="modal-overlay">
-        <div class="modal-box">
-            <div class="modal-mode-banner banner-adventure">
-                <div class="banner-icon">
-                    <img src="mem-icon-mapa.svg" alt="Aventura">
-                </div>
-            </div>
-            <h2 style="color:var(--primary); margin-bottom:15px;">EL TEU VIATGE</h2>
-            <div id="adventure-grid" class="roadmap-grid"></div>
-            <button id="adventure-continue-btn" class="btn-game btn-action"
-                onclick="continueFromRoadmap()">CONTINUAR</button>
-            <button class="btn-game btn-cancel" style="margin-top:10px; width:auto; padding:10px;"
-                onclick="soundManager.play('ui'); document.getElementById('adventure-roadmap-modal').style.display='none'; document.getElementById('bottom-nav').style.display='flex'">Tornar</button>
-        </div>
-    </div>
+    <div id="game-help-modal" class="modal-overlay"><div class="modal-box"><h2>COM ES JUGA</h2><p>Gira dues cartes. Si són iguals, guanyes una parella. Si no, memoritza-les i prova de nou.</p><p style="margin:12px 0">Amb rival, una parella et permet continuar; si falles, canvia el torn. En Contrarellotge vigila el temps i en Supervivència, les vides.</p><button class="btn-game btn-action" onclick="closeGameHelp()">Continua jugant</button></div></div><div id="adventure-roadmap-modal" class="modal-overlay mc-screen"><div class="mc-page mc-adventure-page"><img class="mc-adventure-sign" src="mc-adventure-title.webp" alt="Aventura"><div class="mc-sub-sign" id="mc-adventure-level">Aventura · Nivell 1/25</div><div id="adventure-grid" class="roadmap-grid" aria-label="Mapa de 25 nivells"></div><button id="adventure-continue-btn" class="mc-cta" onclick="continueFromRoadmap()">▶ Juga ara</button></div></div>
 
-    <div id="league-table-modal" class="modal-overlay">
-        <div class="modal-box">
-            <div class="modal-mode-banner banner-league">
-                <div class="banner-icon">
-                    <img src="mem-icon-lliga.svg" alt="Lliga">
-                </div>
-            </div>
-            <h2 id="league-table-title" style="color:var(--accent); margin-bottom:5px;">CLASSIFICACIÓ</h2>
+    <div id="league-table-modal" class="modal-overlay mc-screen"><div class="mc-page mc-league-page"><img class="mc-league-sign" src="mc-league-title.webp" alt="Lliga"><h2 id="league-table-title" class="mc-league-ribbon">5a Divisió</h2><div class="mc-arena-art" aria-hidden="true"></div>
             <div class="league-nav">
                 <button id="tab-div5" class="league-nav-btn" onclick="viewLeagueTab('div5')">5a DIV</button>
                 <button id="tab-div4" class="league-nav-btn" onclick="viewLeagueTab('div4')">4a DIV</button>
@@ -268,8 +194,8 @@
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th style="text-align:left">Equip</th>
-                        <th>Pts</th>
+                        <th style="text-align:left">Jugador</th>
+                        <th>Punts</th>
                         <th>PJ</th>
                     </tr>
                 </thead>
@@ -278,10 +204,8 @@
             <div style="font-size:0.75rem; color:#888; margin-bottom:10px; text-align:center;"><span
                     style="color:#2ED573">●</span> Ascens (Top 2) &nbsp;&nbsp; <span style="color:#FF4757">●</span>
                 Descens (Bot 2)</div>
-            <div id="league-action-area"><button class="btn-game btn-action" onclick="playLeagueMatch()">JUGAR
-                    PARTIT</button></div>
-            <button class="btn-game btn-cancel" style="margin-top:10px; width:auto; padding:10px;"
-                onclick="closeLeagueModal()">Tornar</button>
+            <div id="league-action-area"><button class="mc-cta" onclick="playLeagueMatch()">⚔ Juga la partida</button></div>
+            
         </div>
     </div>
 
@@ -509,35 +433,10 @@
     </div>
 
     <!-- TOURNAMENT SELECTOR MODAL -->
-    <div id="tournament-selector-modal" class="modal-overlay">
-        <div class="modal-box"
-            >
-            <div class="modal-mode-banner banner-1v1">
-                <div class="banner-icon">
-                    <img src="mem-icon-dosjugadors.svg" alt="1 vs 1">
-                </div>
-            </div>
-            <h2 style="margin-bottom: 5px; color: white;">🏆 COPA 1 VS 1</h2>
-            <p style="color: #365448; margin-bottom: 15px; font-size: 0.9rem;">Millor de 5 rondes. Tria el
-                teu estil!</p>
-
-            <div class="tournament-selector-grid">
-                <div class="tournament-mode-card classic" onclick="selectTournamentMode('classic')">
-                    <div class="mode-icon">🏆</div>
-                    <div class="mode-title">Copa Clàssica</div>
-                    <div class="mode-desc">Dificultat progressiva. Demostra qui té millor memòria!</div>
-                </div>
-                <div class="tournament-mode-card crazy" onclick="selectTournamentMode('crazy')">
-                    <div class="mode-icon">🤪</div>
-                    <div class="mode-title">Copa Boja</div>
-                    <div class="mode-desc">Foscor, bombes i caos. Tot pot passar!</div>
-                </div>
-            </div>
-
-            <button class="btn-game btn-cancel" style="background:rgba(255,255,255,0.1); color:white; margin-top:10px;"
-                onclick="soundManager.play('ui'); document.getElementById('tournament-selector-modal').style.display='none'; document.getElementById('bottom-nav').style.display='flex'">Tornar</button>
-        </div>
-    </div>
+    <div id="tournament-selector-modal" class="modal-overlay mc-screen"><div class="mc-page mc-duel-page">
+      <img class="mc-duel-hero" src="mc-duel-hero.webp" alt="1 vs 1: guineu contra camaleó"><h2 class="mc-sub-sign">Selecciona un mode</h2>
+      <div class="mc-duel-list" role="group" aria-label="Tipus de torneig"><button class="mc-duel-option classic selected" data-duel="classic" aria-pressed="true" onclick="setDuelChoice('classic')"><img src="mc-duel-classic.webp" alt=""><strong>Torneig clàssic</strong><i aria-hidden="true">✓</i></button><button class="mc-duel-option crazy" data-duel="crazy" aria-pressed="false" onclick="setDuelChoice('crazy')"><img src="mc-duel-crazy.webp" alt=""><strong>Torneig boig</strong><i aria-hidden="true">✓</i></button></div>
+      <p class="mc-duel-detail" id="mc-duel-detail">Millor de 5 rondes · Dificultat progressiva</p><button class="mc-cta" id="mc-duel-start" onclick="selectTournamentMode(mcDuelChoice)">▶ Comença</button></div></div>
 
     <!-- ROUND INTERMISSION MODAL -->
     <div id="round-intermission-modal" class="modal-overlay">
@@ -619,4 +518,4 @@
         <div class="announcer-sub">EL TEU TORN</div>
     </div>
 
-    <script src="taula-ui.js?v=31"></script><script src="memory-assets.js"></script><script src="memory.js?v=30"></script></body></html>
+    <script src="taula-ui.js?v=31"></script><script src="memory-assets.js"></script><script src="memory.js?v=32"></script></body></html>
