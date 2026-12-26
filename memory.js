@@ -1191,80 +1191,88 @@
             };
         }
 
-        // Source coordinates on the illustrated footpath, ordered from temple to river.
-        // Project after cover-cropping, so stops stay on the path on rotation, too.
-        const advTrail = [[161,541],[220,540],[234,523],[246,555],[259,601],[276,622],[291,588],[310,462],[326,359],[344,325],[360,333],[374,370],[390,446],[408,540],[425,610],[443,640],[470,641],[494,614],[513,570],[531,486],[550,403],[568,342],[587,294],[608,275],[628,281],[644,305],[660,350],[677,412],[696,465],[715,495],[737,511],[759,512],[780,498],[799,467],[815,392],[834,290],[854,215],[876,168],[902,137],[930,105],[957,87],[980,77],[1000,79],[1021,95],[1040,123],[1062,174],[1082,212],[1095,249]];
-        let advChapter=0,advResize=null;
-        const advChapterCount=()=>Math.ceil(adventurePath.length/5);
+        // A single illustrated trail (724 x 2172), from the river to the summit.
+        // Each stop is positioned directly on the painted golden path.
+        const advTrailX = [360,376,302,332,425,368,246,192,269,413,617,571,335,111,178,520,325,403,258,280,555,369,405,485,520];
+        const advStages = ['La ribera','Les cascades','Les ruïnes','La muntanya','El temple daurat'];
+        let advResize=null,advScrollFrame=0,advViewportLevel=1,advSize='',advVisibleStage=-1;
+        const advMapY = level => (2080-(level-1)*1900/24)/2172;
+        const advCurrentLevel = () => Math.min(adventurePath.length,Math.max(1,currentUser.advLevel||1));
+        function updateAdventureStage(){
+            const grid=document.getElementById('adventure-grid'),map=grid.querySelector('.mc-trail-map');
+            if(!map||!grid.clientHeight)return;
+            // Keep the stage caption tied to the level closest to the centre of the viewport.
+            const centre=grid.scrollTop+grid.clientHeight/2;
+            let best=1;
+            for(let i=2;i<=adventurePath.length;i++){
+                if(Math.abs(advMapY(i)*map.offsetHeight-centre)<Math.abs(advMapY(best)*map.offsetHeight-centre))best=i;
+            }
+            advViewportLevel=best;
+            const stage=Math.floor((best-1)/5);
+            if(stage!==advVisibleStage){
+                advVisibleStage=stage;
+                document.getElementById('adv-stage-name').textContent=advStages[stage];
+                document.getElementById('mc-adventure-level').textContent='Etapa '+(stage+1)+'/'+advStages.length+' · Nivells '+(stage*5+1)+'–'+Math.min((stage+1)*5,adventurePath.length);
+            }
+        }
+        function focusAdventureLevel(level,smooth=false){
+            const grid=document.getElementById('adventure-grid'),map=grid.querySelector('.mc-trail-map');
+            if(!map||!grid.clientHeight)return;
+            // Deliberately move only the map: the navigation and play button stay still.
+            grid.scrollTo({top:advMapY(level)*map.offsetHeight-grid.clientHeight/2,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'});
+            if(!smooth)updateAdventureStage();
+        }
+        function focusAdventureCurrent(){soundManager.play('ui');focusAdventureLevel(advCurrentLevel(),true)}
         function positionAdventureStops(){
             const grid=document.getElementById('adventure-grid'),modal=document.getElementById('adventure-roadmap-modal');
             if(!grid||!modal.getClientRects().length)return;
             const nav=document.getElementById('bottom-nav'),header=document.getElementById('main-header');
             modal.style.setProperty('--adv-nav',nav.getBoundingClientRect().height+'px');
             modal.style.setProperty('--adv-header',Math.max(0,header.getBoundingClientRect().bottom)+'px');
-            const w=grid.clientWidth,h=grid.clientHeight;
-            if(!w||!h)return;
-            const s=Math.max(w/760,h/1362), ox=(w-760*s)/2,oy=(h-1362*s)*0.43;
-            const pad=h<240?24:31, top=Math.max(180,(pad-oy)/s), bottom=Math.min(1080,(h-pad-oy)/s);
-            const buttons=Array.from(grid.querySelectorAll('.level-node'));
-            const step=(bottom-top)/Math.max(1,buttons.length-1);
-            function point(y){
-                const k=advTrail.findIndex(p=>p[0]>=y);
-                const a=advTrail[Math.max(0,k-1)], z=advTrail[Math.max(0,k)];
-                const t=(y-a[0])/(z[0]-a[0]||1);
-                return {x:Math.max(pad,Math.min(w-pad,ox+s*(a[1]+(z[1]-a[1])*t))),y:oy+y*s};
+            if(!grid.clientWidth||!grid.clientHeight)return;
+            const size=grid.clientWidth+'x'+grid.clientHeight;
+            if(size!==advSize){
+                advSize=size;focusAdventureLevel(advViewportLevel);
             }
-            // On low landscape screens, move a stop along the painted trail rather than stacking touch targets.
-            const bw=buttons[0]?.offsetWidth||44,bh=buttons[0]?.offsetHeight||44;
-            function choose(j,chosen){
-                if(j===buttons.length)return chosen;
-                for(const d of (j===0||j===buttons.length-1?[0]:[0,.12,-.12,.24,-.24,.36,-.36,.47,-.47,.60,-.60,.75,-.75])){
-                    const p=point(bottom-(j+d)*step);
-                    if((j&&p.y>=chosen[j-1].y)||chosen.some(q=>Math.abs(p.x-q.x)<bw+2&&Math.abs(p.y-q.y)<bh+2))continue;
-                    const found=choose(j+1,[...chosen,p]);if(found)return found;
-                }
-                return null;
-            }
-            const positions=choose(0,[])||buttons.map((_,j)=>point(bottom-j*step));
-            buttons.forEach((b,j)=>{b.style.setProperty('--px',positions[j].x+'px');b.style.setProperty('--py',positions[j].y+'px');});
         }
-        function changeAdventureChapter(delta){
-            const next=Math.max(0,Math.min(advChapterCount()-1,advChapter+delta));
-            if(next===advChapter)return;
-            soundManager.play('ui');advChapter=next;renderAdventureChapter();
-        }
-        function renderAdventureChapter(){
+        function renderAdventureTrail(){
             const grid=document.getElementById('adventure-grid'),curr=currentUser.advLevel||1;
-            const first=advChapter*5+1,last=Math.min(first+4,adventurePath.length);
-            const names=['La ribera','Les cascades','La vall maragda','El camí del sol','El temple daurat'];
-            document.getElementById('adv-chapter-name').textContent=names[advChapter];
-            document.getElementById('mc-adventure-level').textContent='Capítol '+(advChapter+1)+'/'+advChapterCount()+' · Nivells '+first+'–'+last;
-            document.getElementById('adv-chapter-prev').disabled=advChapter===0;
-            document.getElementById('adv-chapter-next').disabled=advChapter===advChapterCount()-1;
-            grid.setAttribute('aria-label','Mapa de '+names[advChapter]+', nivells '+first+' a '+last);
-            const fragment=document.createDocumentFragment();
-            for(let i=first;i<=last;i++){
+            const map=document.createElement('div');map.className='mc-trail-map';
+            for(let i=1;i<=adventurePath.length;i++){
                 const state=i<curr?'completed':i===curr?'current':'locked';
                 const b=document.createElement('button');b.type='button';b.className='level-node '+state+(i===adventurePath.length?' final':'');
                 b.setAttribute('aria-label','Nivell '+i+(i<curr?', completat':i===curr?', disponible':', bloquejat'));
+                b.dataset.level=String(i);
                 if(i===curr)b.setAttribute('aria-current','step');
+                b.style.setProperty('--px',(advTrailX[i-1]/724*100)+'%');
+                b.style.setProperty('--py',(advMapY(i)*100)+'%');
                 b.innerHTML='<span>'+i+'</span><small aria-hidden="true">'+(i<curr?'★★★':i===curr?'★':'🔒')+'</small>';
-                b.onclick=()=>consultLevel(i);fragment.appendChild(b);
+                b.onclick=()=>consultLevel(i);map.appendChild(b);
+                if((i-1)%5===0){
+                    const stage=Math.floor((i-1)/5),sign=document.createElement('div');
+                    sign.className='mc-trail-stage '+(stage===0?'right':'left');
+                    sign.setAttribute('aria-hidden','true');
+                    sign.style.setProperty('--py',(advMapY(i)*100)+'%');
+                    const label=document.createElement('small');label.textContent='ETAPA '+(stage+1);
+                    const name=document.createElement('b');name.textContent=advStages[stage];
+                    sign.append(label,name);map.appendChild(sign);
+                }
             }
-            grid.replaceChildren(fragment);positionAdventureStops();
+            grid.replaceChildren(map);advVisibleStage=-1;
         }
         function openAdventureRoadmap(){
             soundManager.play('ui');
             const modal=document.getElementById('adventure-roadmap-modal'),grid=document.getElementById('adventure-grid'),btn=document.getElementById('adventure-continue-btn');
             document.getElementById('bottom-nav').style.display='flex';
             const curr=currentUser.advLevel||1;
-            advChapter=Math.min(advChapterCount()-1,Math.max(0,Math.floor((curr-1)/5)));
+            advViewportLevel=advCurrentLevel();advSize='';
             modal.style.display='flex';
             btn.hidden=curr>adventurePath.length;
             btn.textContent=btn.hidden?'':'▶ Juga ara · Nivell '+curr;
             document.getElementById('adv-complete').hidden=!btn.hidden;
-            renderAdventureChapter();
+            renderAdventureTrail();positionAdventureStops();
             if(!advResize){
+                grid.addEventListener('scroll',()=>{if(!advScrollFrame)advScrollFrame=requestAnimationFrame(()=>{advScrollFrame=0;updateAdventureStage()})},{passive:true});
                 if('ResizeObserver' in window){advResize=new ResizeObserver(positionAdventureStops);[grid,document.getElementById('bottom-nav'),document.getElementById('main-header')].forEach(e=>advResize.observe(e))}
                 else{window.addEventListener('resize',positionAdventureStops);advResize=true}
             }
