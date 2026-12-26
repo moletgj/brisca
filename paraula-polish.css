@@ -100,3 +100,183 @@ footer{color:#103b62}
 body:has(#setup:not([hidden])) footer,body:has(#turn:not([hidden])) footer{display:none}
 @media(orientation:portrait) and (max-height:650px){.menu-scene{height:200px}.turn-scene{height:154px}.menu-start #start,#turn #ready{min-height:59px;font-size:26px}.turn-team-banner{min-height:59px}.turn-team-banner svg{width:33px;height:33px}.turn-round-banner{margin-bottom:7px}.turn-instruction{margin:8px 0 10px;padding:8px}.menu-tagline{padding-bottom:10px}.customize summary,#setup .explain summary{min-height:52px;padding:6px 10px}}
 @media(orientation:landscape) and (max-height:540px){#setup.panel{display:grid;grid-template-columns:1fr 1fr;gap:7px 18px;align-items:center}#setup .menu-scene{grid-row:1/5;grid-column:1;height:240px;width:100%;margin:0;border-radius:18px}#setup .menu-tagline{grid-column:2;padding:0}#setup .menu-start{grid-column:2;margin:0 auto;width:100%}#setup .menu-start #start,#turn #ready{min-height:48px;font-size:24px}.customize,#setup .explain{grid-column:2;margin:0}.customize summary,#setup .explain summary{min-height:44px;padding:4px 8px}.game-medal,#setup .explain summary:before{width:32px;height:32px;font-size:20px;line-height:29px}#turn.panel{display:grid;grid-template-columns:1fr 1fr;gap:6px 15px;align-items:center}#turn .turn-scene{grid-column:1;grid-row:1/5;height:230px;width:100%;margin:0;border-radius:16px}.turn-round-banner,.turn-team-banner,.turn-instruction,#turn #ready{grid-column:2;margin:0;width:100%}.turn-team-banner{min-height:52px}.turn-team-banner svg{width:32px;height:32px}.turn-instruction{padding:7px}.turn-instruction p{font-size:13px}}
+
+/* V26 full-scene pirate setup, composed of real interactive controls. */
+#setup.panel:has(#menuHome:not([hidden])){display:block}
+#setup .config-launch{display:flex;width:100%;align-items:center;text-align:left;gap:12px;padding:10px 12px;min-height:64px;color:#16375c}
+#setup .config-launch>span:nth-child(2){flex:1}
+#setup .config-launch b{display:block;font:800 19px/1.05 RemenaDisplay,sans-serif}
+#setup .config-launch small{display:block;color:#644b31;font:700 12px/1.1 RemenaText,sans-serif;margin-top:4px}
+#setup .config-launch i{font-size:26px;font-style:normal}
+.config-scene{position:relative;display:grid;grid-template-columns:1fr;gap:9px;justify-items:stretch;isolation:isolate;padding:0 0 11px;color:#102144}
+.config-scene:before{content:'';position:absolute;inset:30% -10px -14px;z-index:-1;background:repeating-linear-gradient(86deg,transparent 0 57px,#5f321946 58px 60px,#fff0c51a 62px 64px,transparent 65px 81px),repeating-linear-gradient(0deg,#62381f22 0 2px,#e6a56c18 3px 4px,transparent 5px 13px),linear-gradient(130deg,#a16a38,#de9a5c 48%,#80502f);box-shadow:inset 0 5px 0 #f3bc75a0,inset 0 8px 8px #975b35}
+.config-mast{position:relative;display:grid;place-items:end center;height:clamp(170px,48vw,255px);isolation:isolate;margin:0 -10px;overflow:visible}
+.config-mast>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;z-index:-1;mask-image:linear-gradient(180deg,#000 0,#000 90%,#0007 100%)}
+.config-back{position:absolute;top:3px;left:8px;display:flex;align-items:center;justify-content:center;gap:3px;min-height:44px;padding:4px 11px;background:linear-gradient(#fff9e2,#ffdf9e);border:2px solid #fff9d8;box-shadow:0 4px 0 #276f8888;color:#112144;font:800 24px/1 RemenaDisplay,sans-serif;border-radius:20px;z-index:4}
+.config-back span{font-size:13px}
+.config-game-name{position:absolute;right:7px;top:6px;max-width:45%;background:repeating-linear-gradient(4deg,#fbd28d 0 8px,#ffe0a6 9px 14px,#f6c880 16px 21px);border:2px solid #fff3cc;border-radius:15px;box-shadow:0 4px #a96330,0 6px 6px #004a7e44;padding:5px 8px;color:#152644;font:800 clamp(12px,4vw,18px)/.97 RemenaDisplay,sans-serif;transform:rotate(3deg);text-align:center}
+.ship-sign{position:relative;z-index:1;margin:0 0 -2px;padding:8px 22px 10px;text-align:center;min-width:76%;max-width:92%;font:800 clamp(24px,8vw,42px)/.96 RemenaDisplay,sans-serif;letter-spacing:-.03em;color:#142249;background:radial-gradient(ellipse at 50% 30%,#fff8df,#ffdfad 70%,#dfb173);border:6px solid #966034;border-radius:25px;box-shadow:0 6px #6b3b20,0 9px 13px #10425d72,inset 0 1px 5px #fff9d5;text-shadow:0 1px #fff2d6}
+.ship-sign:before,.ship-sign:after{content:'';position:absolute;inset:-6px auto -6px -9px;width:13px;border-radius:18px;background:repeating-linear-gradient(35deg,#9b552a 0 3px,#ffd48b 4px 6px,#c88e54 7px 9px);box-shadow:1px 2px 2px #603617}
+.ship-sign:after{left:auto;right:-9px;transform:rotate(-4deg)}
+.teams-board{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:end;position:relative;margin:0 3px}
+.team-emblem{position:relative;min-width:0;display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;isolation:isolate;min-height:117px;padding:0 4px 6px}
+.team-emblem .flag-art{width:100%;height:96px;display:grid;place-items:center;position:relative;overflow:visible}
+.flag-art img{height:100%;width:100%;object-fit:contain;filter:drop-shadow(0 3px 4px #57382266)}
+.flag-art .art-fallback{display:none}
+.flag-art.art-missing img{display:none}
+.flag-art.art-missing .art-fallback{display:grid;place-items:center;width:90%;height:74px;border-radius:40% 15% 30% 16%;background:linear-gradient(150deg,#1d91e5,#054aac);border:3px solid #f5cb6b;font-size:44px;box-shadow:0 5px 6px #663e25;transform:rotate(-5deg)}
+.team-taronja .flag-art.art-missing .art-fallback{background:linear-gradient(150deg,#ff9b27,#c75905)}
+.name-ribbon{position:relative;display:flex;width:100%;background:linear-gradient(#fff8df,#f3ce99);border:2px solid #fff0c5;border-radius:16px;box-shadow:0 4px 0 #a3673b,0 5px 7px #613a2744;align-items:center;gap:0;margin:-16px 0 0;z-index:2;min-height:44px}
+.name-ribbon input{border:0;background:transparent;min-height:44px;padding:7px 1px 7px 6px;box-shadow:none;text-align:center;font:800 clamp(13px,4.6vw,22px)/1 RemenaDisplay,sans-serif;color:#142249;width:100%;min-width:0;letter-spacing:-.04em}
+.name-ribbon input[readonly]{cursor:default}
+.name-ribbon input:not([readonly]){background:#fffaf0;outline:2px solid #ffbd24}
+.name-ribbon .edit-name{display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;background:transparent;box-shadow:none;border:0;padding:5px;color:#183150;border-radius:50%}
+.name-ribbon .edit-name svg{width:20px;height:20px}
+.config-choices{display:grid;gap:8px}
+.parchment{position:relative;background:radial-gradient(ellipse at 45% 45%,#fff3d4,#ffdfa5 82%,#eac48b);border:2px solid #fff0ce;border-radius:16px;box-shadow:0 4px #9a6037,0 7px 8px #58391f66,inset 0 1px 4px #fff9de;color:#102144;padding:6px}
+.choice-strip{display:grid;grid-template-columns:minmax(83px,1fr) minmax(0,1.9fr);align-items:center;gap:5px;min-height:58px}
+.strip-title{display:flex;align-items:center;gap:3px;min-width:0;font:800 clamp(13px,4vw,18px)/1 RemenaDisplay,sans-serif}
+.strip-title .config-art{flex:none;width:32px;height:38px}
+.strip-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.config-option{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;font:800 clamp(15px,4.8vw,21px)/1 RemenaDisplay,sans-serif;color:#122248;padding:4px 3px;background:linear-gradient(#fff9e4,#f5d6a0);border:1.5px solid #f8e9c4;border-radius:16px;box-shadow:0 3px 0 #b37a42,0 4px 6px #97623945,inset 0 1px #fff;letter-spacing:-.035em}
+.config-option[aria-pressed=true]{background:linear-gradient(170deg,#ffec6e,#ffc41c 63%,#f2a313);border-color:#fff8ba;box-shadow:0 0 0 2px #fff9ce,0 0 10px #ffe560ba,0 4px 0 #a86a1d,inset 0 2px #fff3aa;color:#132147}
+.config-option[aria-pressed=true] span{font-weight:800}
+.config-art{display:grid;place-items:center;flex:none;width:100%;height:44px;position:relative}
+.config-art img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #7f542e35)}
+.config-art .art-fallback{display:none}
+.config-art.art-missing img{display:none}
+.config-art.art-missing .art-fallback{display:block;font:30px/1 system-ui,sans-serif}
+.category-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:7px 5px}
+.category-strip .config-option{flex-direction:column;justify-content:flex-end;gap:2px;min-height:82px;padding:4px 1px 6px;border-radius:12px;font-size:clamp(10px,2.9vw,15px)}
+.category-strip .config-option .config-art{height:clamp(42px,12vw,65px)}
+.category-strip .config-option span:last-child{line-height:.98;white-space:nowrap;letter-spacing:-.04em}
+.difficulty-strip{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:7px 6px}
+.difficulty-strip .config-option{gap:4px;justify-content:center;min-height:55px;font-size:clamp(13px,4.1vw,20px)}
+.difficulty-strip .config-art{width:39px;height:43px;flex-shrink:0}
+.difficulty-strip .config-option span:last-child{white-space:nowrap}
+.config-start{display:flex;justify-content:center;align-items:center;gap:10px;border:3px solid #fff3a5;background:linear-gradient(#ffeb60,#ffbf19 55%,#e99708);box-shadow:0 6px #ab6812,0 10px 22px #63371680,inset 0 2px #fff8cc;color:#14264c;text-shadow:0 1px #fff8;margin:2px auto 5px;width:min(100%,500px);min-height:60px;font:800 clamp(25px,8vw,37px)/1 RemenaDisplay,sans-serif;border-radius:25px;padding:10px}
+.config-start span{display:inline-block;color:#fff9e6;filter:drop-shadow(0 2px 1px #8f5703)}
+.config-open #setup.panel{display:block}
+.config-open header{margin-bottom:5px}
+.config-open footer{display:none}
+@media(orientation:portrait) and (max-width:355px){
+ .config-mast{height:149px}.config-mast>img{object-position:center 38%}.ship-sign{font-size:25px;padding:6px 17px}
+ .teams-board{gap:5px;margin:0}.team-emblem{min-height:99px;padding-inline:0}.team-emblem .flag-art{height:81px}
+ .name-ribbon input{font-size:13px;padding-left:4px}.name-ribbon .edit-name{width:44px;min-width:44px}
+ .choice-strip{grid-template-columns:minmax(74px,.8fr) minmax(0,1.5fr);gap:3px;padding:5px}
+ .strip-title{font-size:12px;gap:2px}.strip-title .config-art{width:27px;height:34px}.strip-options{gap:4px}
+ .config-option{font-size:16px;padding:4px 2px}.category-strip{gap:3px;padding:6px 4px}.category-strip .config-option{font-size:10px;min-height:70px}.category-strip .config-art{height:38px}
+ .difficulty-strip .config-option{font-size:12px;min-height:48px;gap:2px}.difficulty-strip .config-art{width:30px;height:34px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #setup.panel:has(#menuHome:not([hidden])){display:block}
+ #setup #menuHome{display:grid;grid-template-columns:1fr 1fr;gap:7px 18px;align-items:center}
+ #setup #menuHome .menu-scene{grid-row:1/5;grid-column:1;height:240px;width:100%;margin:0;border-radius:18px}
+ #setup #menuHome .menu-tagline,#setup #menuHome .menu-start,#setup #menuHome .config-launch,#setup #menuHome .explain{grid-column:2;margin:0}
+ .config-scene{grid-template-columns:minmax(0,.82fr) minmax(0,1.35fr);grid-template-areas:'mast choices' 'teams choices' 'start start';gap:7px 12px;padding:0 0 7px}
+ .config-scene:before{inset:26% -10px -14px}
+ .config-mast{grid-area:mast;height:128px;margin:0;border-radius:18px}
+ .config-back{left:3px;top:3px;min-height:44px}.config-game-name{font-size:12px;right:4px;top:5px}.ship-sign{font-size:25px;border-width:4px;padding:5px 13px}
+ .teams-board{grid-area:teams;gap:5px;margin:0}.team-emblem{min-height:100px;padding:0}.team-emblem .flag-art{height:80px}.name-ribbon input{font-size:14px;padding-left:5px}
+ .config-choices{grid-area:choices;gap:6px}.config-start{grid-area:start;min-height:47px;font-size:26px;margin:1px auto 4px}
+ .choice-strip{min-height:48px;padding:4px 5px}.strip-title{font-size:14px}.strip-title .config-art{height:30px}
+ .category-strip{padding:5px 4px}.category-strip .config-option{min-height:68px;font-size:11px}.category-strip .config-art{height:36px}
+ .difficulty-strip{padding:4px 5px}.difficulty-strip .config-option{min-height:44px;font-size:14px}.difficulty-strip .config-art{width:32px;height:35px}
+}
+@media(min-width:900px) and (min-height:541px){
+ body.config-open .wrap{max-width:940px}
+ .config-scene{grid-template-columns:1fr 1.2fr;grid-template-areas:'mast choices' 'teams choices' 'start start';gap:12px 18px}
+ .config-mast{grid-area:mast;height:230px;margin:0;border-radius:20px}.teams-board{grid-area:teams}.team-emblem .flag-art{height:140px}.team-emblem{min-height:163px}
+ .config-choices{grid-area:choices;align-content:center;gap:13px}
+ .config-start{grid-area:start}
+ .category-strip .config-option .config-art{height:65px}
+ .category-strip .config-option{min-height:105px;font-size:15px}
+ .choice-strip{min-height:69px}.difficulty-strip .config-option{min-height:65px}
+}
+/* Retain original game mechanics while adding tactile, recognisable game controls. */
+.score{box-shadow:0 4px 0 #07527d60,inset 0 2px 4px #fff,0 7px 12px #194a7955}
+.score.a{border-color:#3ba7ef}.score.b{border-color:#fb9a39}
+.score span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score span:before{content:'';display:inline-block;vertical-align:middle;width:19px;height:19px;margin-right:5px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='9' r='6'/%3E%3Ccircle cx='23' cy='11' r='5'/%3E%3Cpath d='M1 30v-6a10 10 0 0 1 20 0v6zM22 30v-6q0-5-3-7a8 8 0 0 1 12 7v6z'/%3E%3C/svg%3E") center/contain no-repeat}
+.score b{background:#123d70;color:#fff6e3}.score.b b{background:#8c431b}
+.btnrow #pause:before,.btnrow #undo:before{display:inline-block;margin-right:5px;color:#173860;font-weight:800}
+.btnrow #pause:before{content:'Ⅱ'}#playing:has(#word[hidden]) .btnrow #pause:before{content:'▶'}
+.btnrow #undo:before{content:'↶'}
+#summary.panel,#final.panel{background:linear-gradient(#fff9e5,#ffe1ad);border:3px solid #fff2d6;border-radius:24px;box-shadow:0 6px #996130,0 12px 18px #12547b66}
+#summary .badge,#final .badge{background:linear-gradient(#ffdc7f,#f7b82b);color:#13264b;border:2px solid #fff0c2}
+#summary .countergrid .counter{border:2px solid #edc58a;color:#153754;box-shadow:0 4px #b67a46;background:linear-gradient(#fff9e1,#f8d9a1)}
+#summary .counter b{font:800 clamp(26px,8vw,40px)/1 RemenaDisplay,sans-serif}
+#summary #next,#final #rematch{background:linear-gradient(#fff091,#ffc82c 60%,#e59a10);border:2px solid #fff1a7;box-shadow:0 4px #b47720;color:#172447}
+.play-mark{display:inline-block;width:clamp(23px,7vw,35px);height:clamp(23px,7vw,35px);flex:none;vertical-align:-.15em;margin-right:5px;filter:drop-shadow(0 3px 1px #754b20aa)}
+.config-start .play-mark{margin-right:1px}
+@media(orientation:portrait) and (max-height:650px){
+ body.config-open{padding-top:5px;padding-bottom:7px}
+ .config-open header{margin-bottom:3px}
+ .config-open header strong{padding:5px 9px;font-size:23px}
+ .config-open .icon{min-height:44px;width:44px}
+ .config-scene{gap:5px;padding-bottom:7px}
+ .config-mast{height:111px}
+ .config-back{top:0;left:5px;padding:4px 8px;min-height:44px}
+ .config-game-name{top:3px;right:5px;font-size:11px;padding:4px 6px}
+ .ship-sign{font-size:23px;border-width:4px;padding:5px 14px;min-width:76%}
+ .team-emblem{min-height:76px;padding-bottom:2px}
+ .team-emblem .flag-art{height:60px}
+ .name-ribbon{margin-top:-13px;min-height:44px}
+ .name-ribbon input,.name-ribbon .edit-name{min-height:44px}
+ .config-choices{gap:5px}
+ .choice-strip{min-height:50px;padding:2px 4px;gap:4px}
+ .strip-title .config-art{height:29px;width:26px}
+ .category-strip{padding:4px 3px;gap:3px}
+ .category-strip .config-option{min-height:57px;padding:3px 1px 5px}
+ .category-strip .config-option .config-art{height:33px}
+ .difficulty-strip{padding:4px 5px;gap:5px}
+ .difficulty-strip .config-option{min-height:44px}
+ .difficulty-strip .config-art{height:29px;width:29px}
+ .config-start{min-height:49px;font-size:26px;margin:0 auto 2px;padding:5px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .config-scene{gap:6px 12px}
+ .config-mast{height:121px}
+ .category-strip .config-option .config-art{height:37px}
+ .category-strip .config-option{min-height:68px}
+ .choice-strip{min-height:48px;padding:3px 5px}
+ .team-emblem .flag-art{height:73px}
+ .team-emblem{min-height:91px}
+ .config-start{min-height:46px;font-size:25px;padding:5px}
+ .config-start .play-mark{width:24px;height:24px}
+}
+/* Explicitly constrain the raster sprites: labels never disappear under tall art. */
+.config-art,.flag-art{display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;min-height:0}
+.config-art img,.flag-art img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;flex:0 1 auto}
+.category-strip .config-option .config-art{flex:0 0 auto;overflow:hidden}
+.category-strip .config-option>span:last-child{display:block;position:relative;z-index:2;flex:0 0 auto;line-height:1.04;min-height:12px}
+.difficulty-strip .config-art,.strip-title .config-art{overflow:hidden}
+.team-emblem .flag-art{overflow:visible}
+.team-emblem .flag-art img{max-height:100%;max-width:100%}
+@media(orientation:portrait) and (min-height:651px) and (max-height:780px){
+ .config-scene{gap:6px;padding-bottom:7px}
+ .config-mast{height:143px}
+ .ship-sign{font-size:27px;padding:6px 17px;border-width:5px}
+ .team-emblem{min-height:100px;padding-bottom:2px}.team-emblem .flag-art{height:80px}
+ .name-ribbon{margin-top:-10px}
+ .config-choices{gap:6px}
+ .choice-strip{min-height:52px;padding:3px 4px}.strip-title .config-art{height:33px;width:29px}
+ .category-strip{padding:5px 4px;gap:3px}.category-strip .config-option{min-height:72px}.category-strip .config-option .config-art{height:41px}
+ .difficulty-strip{padding:5px}.difficulty-strip .config-option{min-height:48px}.difficulty-strip .config-art{height:34px;width:34px}
+ .config-start{min-height:53px;padding:6px}
+}
+@media(orientation:portrait) and (max-height:650px){
+ body.config-open{padding-bottom:4px}
+ .config-scene{gap:4px;padding-bottom:4px}
+ .config-mast{height:104px}
+ .team-emblem{min-height:69px}.team-emblem .flag-art{height:54px}.name-ribbon{margin-top:-7px}
+ .config-choices{gap:4px}
+ .category-strip .config-option{min-height:54px;padding:2px 1px 4px}
+ .category-strip .config-option .config-art{height:31px}
+ .config-start{min-height:44px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .config-mast{height:116px}.team-emblem .flag-art{height:69px}.team-emblem{min-height:87px}
+ .category-strip .config-option .config-art{height:37px}.category-strip .config-option{min-height:68px}
+ .name-ribbon{margin-top:-8px}
+}
