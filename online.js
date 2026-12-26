@@ -13,6 +13,13 @@ const urlHash=new URLSearchParams(location.hash.slice(1)),incomingRoom=urlHash.g
 const guestLink=valid(incomingRoom)&&valid(incomingKey);
 function name(p){return p===0?'Tu':'Rival'}
 function imagePath(c){return window.DECK_ART[B.id(c)]}
+function trumpArtwork(s){
+ const view={oros:'42 100 216 230',copes:'56 84 190 265',espases:'86 82 128 267',bastos:'100 82 100 267'}[s];
+ const href=window.DECK_ART?.[s+'-1'];
+ if(!view||!href)return '<span aria-hidden="true">✦</span>';
+ const [x,y,w,h]=view.split(' ');
+ return '<svg class="trump-art" viewBox="'+view+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><clipPath id="trumpCrop"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5"/></clipPath></defs><image clip-path="url(#trumpCrop)" href="'+href+'" x="0" y="0" width="300" height="432"/></svg>';
+}
 function card(c,cls='',button=false){const e=document.createElement(button?'button':'div');e.className='card '+cls;if(button)e.type='button';const img=document.createElement('img');img.className='card-art';img.src=imagePath(c);img.alt='';img.draggable=false;e.append(img);e.setAttribute('aria-label',c.n+' de '+B.LABEL[c.s].toLowerCase());return e}
 function text(id,str){$(id).textContent=str}
 function state(){return g}
@@ -115,7 +122,7 @@ function render(showResult=true){
  $('table').classList.add('duel','online-table');$('seat1').classList.add('hidden');$('seat3').classList.add('hidden');
  if(!g)return;
  text('usLabel','TU');text('themLabel','RIVAL');text('scoreUs',g.totals[0]);text('scoreThem',g.totals[1]);$('barUs').style.width=g.totals[0]/120*100+'%';$('barThem').style.width=g.totals[1]/120*100+'%';
- text('roundLabel','Mà '+g.round);text('trumpLabel',B.LABEL[g.trump]);$('trumpIcon').replaceChildren();const ti=document.createElement('img');ti.src=imagePath({s:g.trump,n:1});ti.alt='';$('trumpIcon').append(ti);
+ text('roundLabel','Mà '+g.round);text('trumpLabel',B.LABEL[g.trump]);$('trumpIcon').innerHTML=trumpArtwork(g.trump);
  text('trickLabel','Basa '+g.trickNo+' de 20');text('variantLabel','En línia');$('recent').disabled=!g.lastTrick.length;
  $('seat2').querySelector('.player-name').textContent='Rival';$('seat2').classList.toggle('turn',g.turn===1&&g.phase==='play');
  const backs=$('seat2').querySelector('.back-hand');backs.replaceChildren();for(let i=0;i<g.hands[1].length;i++){let b=document.createElement('div');b.className='back-card';backs.append(b)}

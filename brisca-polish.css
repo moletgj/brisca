@@ -294,3 +294,68 @@ box-shadow:0 3px 0 #b8a174,0 5px 9px #001b1c88}
 #game .hud-actions .icon-btn svg{display:block;width:23px;height:23px;pointer-events:none}
 /* Re-evaluate the derived height on the game element when responsive width changes. */
 #game{--card-h:calc(var(--card-w)*1.44)}
+
+/* V22: Remena typography, authentic card artwork for trump, turn badges.
+   Reuses the two local brand fonts and the ace images already in deck.js. */
+@font-face{font-family:"Mena Rounded";font-weight:400 800;src:url(mena-display.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Mena Text";font-weight:400 1000;src:url(mena-text.woff2) format("woff2");font-display:swap}
+#game{--menu-display:"Mena Rounded","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;--menu-text:"Mena Text","Trebuchet MS",system-ui,sans-serif}
+#game .modal-card{border:2px solid #ffdc91;box-shadow:0 3px 0 #a55f20,0 13px 28px #002c35a0,inset 0 1px 0 #fffffa26}
+#game .modal-card h2{font:800 clamp(23px,5.6vw,36px)/1.07 var(--menu-display);letter-spacing:-.03em;color:#fff4d5;text-shadow:0 2px 0 #002f37; margin-bottom:8px}
+#game .modal-card p,#game .modal-card label,#game .modal-card select,#game .online-status,#game #connCode{font-family:var(--menu-text)}
+#game .modal-card label{font-weight:700;color:#fff0d0}
+#game .modal-card select{border:1.5px solid #dcb875;border-radius:11px;box-shadow:inset 0 1px 3px #001c}
+#game .modal-card .action-btn{font-family:var(--menu-display);font-weight:800;letter-spacing:-.01em;line-height:1.1}
+#game .modal-card .mode-hint{font-family:var(--menu-text);font-size:11px;color:#cce7dc}
+#game .trump-pill{min-height:53px;gap:7px;padding:3px 11px;background:linear-gradient(180deg,#fff9e6,#f3e3b8 75%,#e0c58c)}
+#game .trump-pill>span{width:44px;height:44px;min-width:44px;display:grid;place-items:center;overflow:hidden;background:none;border-radius:0}
+#game .trump-pill .trump-art{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 1px #71502522)}
+#game .trump-pill>div{align-items:flex-start;justify-content:center;flex-direction:column;gap:1px}
+#game .trump-pill small{font:800 10px/1 var(--menu-text);letter-spacing:.10em;color:#596c49}
+#game .trump-pill small::after{content:none}
+#game .trump-pill strong{font:800 clamp(15px,2.1vw,25px)/1 var(--menu-display);letter-spacing:-.3px;color:#154238}
+#game .hud-actions .round{font-family:var(--menu-display);font-weight:800}
+#game .seat-label{font-family:var(--menu-display);font-weight:800;letter-spacing:-.015em}
+#game .turn-line strong{font-family:var(--menu-display);font-weight:800;font-size:clamp(13px,3.8vw,23px);line-height:1.12;letter-spacing:-.01em;gap:6px;min-height:37px;padding:6px 11px}
+#game .turn-line strong::before{content:'';flex:none;width:15px;height:15px;background-size:contain;background-repeat:no-repeat;background-position:center}
+#game[data-turn-state=human] .turn-line strong{background:linear-gradient(180deg,#fff9c8 0%,#ffe191 43%,#ffc554 100%);color:#163d34;border-color:#fff6c1;text-shadow:0 1px #fff3b3;box-shadow:0 3px 0 #a86e26,inset 0 2px 0 #fffdde,0 0 13px #ffda7c65}
+#game[data-turn-state=human] .turn-line strong::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231a5d48' d='M9 4.7l11 6.4a1 1 0 0 1 0 1.8L9 19.3A1.3 1.3 0 0 1 7 18V6a1.3 1.3 0 0 1 2-1.3z'/%3E%3C/svg%3E")}
+#game[data-turn-state=other] .turn-line strong{background:linear-gradient(180deg,#126a72,#034852 57%,#003540);color:#fff3dc;border:2px solid #ffd47c;box-shadow:0 3px 0 #914f20,0 4px 8px #002126b0,inset 0 1px 0 #61a7a4;text-shadow:0 1px #003031}
+#game[data-turn-state=other] .turn-line strong::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='7.4' r='4.4' fill='%23ffdf95'/%3E%3Cpath d='M4 20.5v-2.2a8 8 0 0 1 16 0v2.2z' fill='%23ffdf95'/%3E%3C/svg%3E")}
+#game[data-turn-state=won] .turn-line strong::before,#game[data-turn-state=resolved] .turn-line strong::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%231a5d48' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='M4 12l5 5L20 6'/%3E%3C/svg%3E")}
+#game[data-turn-state=paused] .turn-line strong::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffebbb' d='M5 4h5v16H5zm9 0h5v16h-5z'/%3E%3C/svg%3E")}
+#game .turn-line strong:empty::before,#game[data-turn-state=neutral] .turn-line strong::before{display:none}
+#game .trick-pill,#game .variant{font-family:var(--menu-text);font-weight:800;letter-spacing:-.03em}
+@media(orientation:portrait){
+ #game .hud{grid-template-rows:35px 48px 52px}
+ #game .trump-pill{height:52px;min-height:52px;padding:3px 7px;gap:5px}
+ #game .trump-pill>span{width:43px;height:43px;min-width:43px}
+ #game .trump-pill small{font-size:9px}
+ #game .trump-pill strong{font-size:19px}
+ #game .table{top:155px}
+ #game .turn-line strong{font-size:clamp(13px,3.75vw,16px);min-height:37px;padding:5px 7px;gap:4px}
+ #game .turn-line strong::before{width:14px;height:14px}
+ #game .trick-pill{font-size:clamp(9px,2.6vw,11px);padding:5px}
+}
+@media(orientation:portrait) and (max-width:355px){
+ #game .trump-pill>span{width:36px;height:39px;min-width:36px}
+ #game .trump-pill strong{font-size:15px}
+ #game .trump-pill small{font-size:8px}
+ #game .trump-pill{padding:3px 4px;gap:3px}
+ #game .turn-line strong{font-size:12px;padding:4px 5px}
+}
+@media(orientation:portrait) and (max-height:680px){
+ #game .hud{grid-template-rows:27px 44px 48px}
+ #game .trump-pill{height:48px;min-height:48px}
+ #game .trump-pill>span{height:38px}
+ #game .table{top:136px}
+ #game .turn-line strong{min-height:32px;font-size:12px;padding:4px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #game .trump-pill{height:47px;min-height:47px;padding:2px 7px}
+ #game .trump-pill>span{width:37px;height:37px;min-width:37px}
+ #game .trump-pill small{font-size:8px}
+ #game .trump-pill strong{font-size:15px}
+ #game .turn-line strong{min-height:33px;font-size:13px;padding:4px 6px}
+}
+@media(orientation:portrait) and (max-height:680px){#game .score-group,#game .score-group .score{min-height:44px}}

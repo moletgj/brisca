@@ -22,14 +22,20 @@ function icon(s){
  if(s==='espases')return '<path d="M50 5L69 60 50 73 31 60Z" fill="#dbe5e1" stroke="'+outline+'" stroke-width="4"/><path d="M50 9V65" stroke="#60989e" stroke-width="4"/><path d="M23 65Q50 57 77 65l-2 10H25Z" fill="#dfb54e" stroke="'+outline+'" stroke-width="3"/><path d="M44 74h12v17H44Z" fill="#a64037" stroke="'+outline+'" stroke-width="3"/><circle cx="50" cy="94" r="5" fill="#d8a53b" stroke="'+outline+'" stroke-width="2"/>';
  return '<path d="M48 91 40 56C19 42 21 18 42 8 64-1 80 20 72 38 68 48 58 54 59 65l8 24Z" fill="#568348" stroke="'+outline+'" stroke-width="4"/><path d="M43 18q-12 15 4 25m13-25q10 10-3 25m-2 19 6 22" stroke="#b1ba64" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M47 64q-19-3-19-18 17 2 19 18m10-25q15 0 17-11-15-1-17 11" fill="#997a35" stroke="'+outline+'" stroke-width="2"/>';
 }
-function suitSVG(s){return B.SUITS.includes(s)?'<svg viewBox="0 0 100 100" aria-hidden="true">'+icon(s)+'</svg>':'<span aria-hidden="true">✦</span>'}
+function trumpArtwork(s){
+ const view={oros:'42 100 216 230',copes:'56 84 190 265',espases:'86 82 128 267',bastos:'100 82 100 267'}[s];
+ const href=window.DECK_ART?.[s+'-1'];
+ if(!view||!href)return '<span aria-hidden="true">✦</span>';
+ const [x,y,w,h]=view.split(' ');
+ return '<svg class="trump-art" viewBox="'+view+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><clipPath id="trumpCrop"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5"/></clipPath></defs><image clip-path="url(#trumpCrop)" href="'+href+'" x="0" y="0" width="300" height="432"/></svg>';
+}
 function cardName(c){return (c.n===1?'As':c.n===3?'Tres':c.n===10?'Sota':c.n===11?'Cavall':c.n===12?'Rei':c.n)+' de '+B.LABEL[c.s].toLowerCase()}
 function card(c,cls='',button=false){const key=B.id(c),tag=button?'button':'div';return '<'+tag+' class="card '+cls+'" '+(button?'type="button" data-card="'+key+'"':'')+' aria-label="'+cardName(c)+'"><img class="card-art" src="'+window.DECK_ART[key]+'" alt="" draggable="false"></'+tag+'>'}
 function render(){
  if(g.phase==='gameEnd')statFinish();
  $('table').classList.toggle('duel',g.players===2);$('usLabel').textContent=label(0).toUpperCase();$('themLabel').textContent=label(1).toUpperCase();
  for(let i=0;i<2;i++){let s=i===0?'Us':'Them';$('score'+s).textContent=prefs.visiblePoints?g.totals[i]:g.wins[i];$('bar'+s).style.width=Math.min(100,(prefs.visiblePoints?g.totals[i]/120:g.wins[i]/g.target)*100)+'%'}
- $('roundLabel').textContent='Mà '+g.round;$('trumpLabel').textContent=B.LABEL[g.trump];$('trumpIcon').innerHTML=suitSVG(g.trump);
+ $('roundLabel').textContent='Mà '+g.round;$('trumpLabel').textContent=B.LABEL[g.trump];$('trumpIcon').innerHTML=trumpArtwork(g.trump);
  $('trickLabel').textContent='Basa '+g.trickNo+' de '+40/g.players;$('variantLabel').textContent=g.players===2?'Individual':'Parelles';$('recent').disabled=!g.lastTrick.length;
  for(let s=1;s<=3;s++){$('seat'+s).classList.add('hidden');$('slot'+s).innerHTML=''}
  for(let p=1;p<g.players;p++){let elem=$('seat'+slot(p));elem.classList.remove('hidden');elem.querySelector('.player-name').textContent=names(p);let n=g.hands[p].length;elem.querySelector('.back-hand').innerHTML=Array.from({length:n},()=>'<div class="back-card"></div>').join('');elem.classList.toggle('turn',g.turn===p&&g.phase==='play')}
