@@ -3456,3 +3456,22 @@ button:focus-visible,.mode-card:focus-visible{outline:3px solid #ffe370;outline-
 .mc-trail-hint b{font:900 23px/1 Georgia,serif}
 .mc-trail-hint small{font:800 9px/1 MenaText,system-ui}
 @media (orientation:landscape) and (max-width:680px){.mc-trail-stage{width:26%;padding:4px 3px 5px}.mc-trail-stage b{font-size:11.5px}}
+
+/* Shop: the selected deck and purchase button stay visible, even on a short phone. */
+#tab-botiga.active{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto auto;align-content:stretch;align-items:center;width:100%;max-width:550px;height:100%;max-height:100%;gap:7px;overflow:hidden;padding:5px 9px 18px}
+#tab-botiga>.mc-small-logo{display:none}
+#tab-botiga>.mc-section-sign{grid-area:1/1;justify-self:start;margin:0;width:min(100%,230px);height:clamp(43px,8vh,64px)}
+#tab-botiga>.mc-shop-coins{grid-area:1/2;font-size:clamp(16px,4.2vw,22px);padding:6px 12px;margin:0;white-space:nowrap;justify-self:end}
+#tab-botiga #shop-container-tab{grid-area:2/1/3/3;width:100%!important;height:100%;max-height:360px!important;align-self:center;justify-self:center;grid-template-rows:repeat(2,minmax(0,1fr));gap:7px;min-height:0;margin:0;overflow:visible!important}
+#tab-botiga .mc-shop-card{height:100%;min-height:0;align-items:stretch;justify-content:stretch}
+#tab-botiga .mc-shop-art{aspect-ratio:auto;min-height:0;height:auto;flex:1}
+#tab-botiga .mc-shop-art img{height:100%;width:100%;object-fit:cover}
+#tab-botiga .mc-shop-price{flex:none;padding:5px 2px}
+#tab-botiga #mc-shop-goal{grid-area:3/1/4/3;width:100%;max-width:470px;justify-self:center;padding:6px 9px;margin:0;gap:3px}
+#tab-botiga #mc-shop-preview{grid-area:4/1/5/3;max-width:470px;justify-self:center;width:100%;margin:0;min-height:66px;grid-template-columns:48px minmax(0,1fr) auto;gap:7px;padding:6px 7px}
+#tab-botiga #mc-shop-preview>img{width:48px;height:48px}
+#tab-botiga #mc-shop-preview .mc-cta{min-height:44px;min-width:100px;font-size:clamp(12px,3.8vw,16px)!important;padding:5px 7px;white-space:nowrap}
+#tab-botiga #mc-shop-preview .mc-cta:disabled{background:linear-gradient(#c0ac7d,#9b8b68)!important;color:#3e341e!important;text-shadow:none;box-shadow:none}
+#tab-botiga #mc-shop-preview .mc-details{min-height:25px;padding:2px 0}
+@media (orientation:portrait) and (max-height:650px){#tab-botiga.active{gap:4px;padding:4px 8px 14px}#tab-botiga>.mc-section-sign{height:40px}#tab-botiga #shop-container-tab{gap:5px}#tab-botiga .mc-shop-price{padding:3px 1px}#tab-botiga #mc-shop-goal{padding:5px 6px}#tab-botiga #mc-shop-preview{padding:4px;gap:5px;grid-template-columns:37px minmax(0,1fr) auto;min-height:60px}#tab-botiga #mc-shop-preview>img{width:37px;height:37px}#tab-botiga #mc-shop-preview .mc-cta{min-width:85px}}
+@media (orientation:landscape) and (max-height:600px){#tab-botiga.active{max-width:900px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(145px,.8fr) minmax(0,1.3fr) auto;gap:5px;padding:4px 10px 12px}#tab-botiga>.mc-section-sign{grid-area:1/1;height:37px}#tab-botiga>.mc-shop-coins{grid-area:1/3;padding:4px 9px}#tab-botiga #shop-container-tab{grid-area:2/1/3/4;max-width:none;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:5px;max-height:160px!important}#tab-botiga #mc-shop-goal{grid-area:3/1;min-width:0;height:100%;align-content:center;padding:5px 6px}#tab-botiga #mc-shop-preview{grid-area:3/2/4/4;max-width:none;padding:4px 6px;min-height:58px}#tab-botiga #mc-shop-preview .mc-cta{min-width:100px}}

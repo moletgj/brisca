@@ -49,7 +49,9 @@
               el.onclick=()=>{soundManager.play('ui');mcShopSelected=deck.id;renderShopTab()};container.append(el)
             });
             const d=DECKS[mcShopSelected],owned=currentUser.inventory.decks.includes(d.id),equipped=currentUser.inventory.activeDeck===d.id,firstGift=currentUser.starterProgress&&currentUser.completedGames===0&&d.id==='movies'&&!owned,preview=document.getElementById('mc-shop-preview');
-            preview.innerHTML='<img src="mc-shop-'+mcShopArt[d.id]+'.webp" alt=""><div><b>'+d.name+'</b><small>'+d.desc+'</small><button class="mc-details" onclick="openDeckDetails(mcShopSelected)">Veure cartes i poder</button></div><button class="mc-cta green" '+(equipped||firstGift?'disabled':!owned&&currentUser.coins<d.price?'disabled':'')+' onclick="mcShopAction()">'+(equipped?'Equipada ✓':owned?'Selecciona ✓':firstGift?'Premi inicial 🎁':'Compra · '+d.price)+'</button>';
+            const missing=Math.max(0,d.price-currentUser.coins);
+            const reason=firstGift?'Completa la primera partida per guanyar-la.':!owned&&missing?'Et falten '+missing.toLocaleString('ca-ES')+' monedes.':d.desc;
+            preview.innerHTML='<img src="mc-shop-'+mcShopArt[d.id]+'.webp" alt=""><div><b>'+d.name+'</b><small>'+reason+'</small><button class="mc-details" onclick="openDeckDetails(mcShopSelected)">Veure cartes i poder</button></div><button class="mc-cta green" '+(equipped||firstGift||(!owned&&missing)?'disabled':'')+' onclick="mcShopAction()">'+(equipped?'Equipada ✓':owned?'Equipa ✓':firstGift?'Premi 🎁':missing?'Falten '+missing.toLocaleString('ca-ES'):'Compra · '+d.price.toLocaleString('ca-ES'))+'</button>';
         }
         function mcShopAction(){const d=DECKS[mcShopSelected];if(!d)return;if(currentUser.inventory.decks.includes(d.id))equipDeck(d.id);else buyDeck(d.id);renderShopTab()}
         function renderRecordsTab(){mcShowOverview()}
@@ -691,7 +693,7 @@
             else {
                 if(currentUser.starterProgress&&currentUser.completedGames===0&&deckId==='movies')actionBtn='<button disabled class="btn-game">PREMI DE LA PRIMERA PARTIDA 🎁</button>';
                 else if (currentUser.coins >= deck.price) actionBtn = `<button class="btn-game" style="background:var(--warning)" onclick="buyDeck('${deckId}'); document.getElementById('deck-details-modal').style.display='none'">COMPRAR PER ${deck.price} 💰</button>`;
-                else actionBtn = `<button class="btn-game" style="background:#ccc; cursor:not-allowed">ET FALTEN ${(deck.price - currentUser.coins)} 💰</button>`;
+                else actionBtn = `<button disabled class="btn-game" style="background:#ccc; cursor:not-allowed">ET FALTEN ${(deck.price - currentUser.coins)} 💰</button>`;
             }
 
             let previewHtml = "";
@@ -1194,33 +1196,27 @@
         // A single illustrated trail (724 x 2172), from the river to the summit.
         // Each stop is positioned directly on the painted golden path.
         const advTrailX = [360,376,302,332,425,368,246,192,269,413,617,571,335,111,178,520,325,403,258,280,555,369,405,485,520];
-        const advStages = ['La ribera','Les cascades','Les ruïnes','La muntanya','El temple daurat'];
-        let advResize=null,advScrollFrame=0,advViewportLevel=1,advSize='',advVisibleStage=-1;
+        let advResize=null,advScrollFrame=0,advViewportLevel=1,advSize='';
         const advMapY = level => (2080-(level-1)*1900/24)/2172;
         const advCurrentLevel = () => Math.min(adventurePath.length,Math.max(1,currentUser.advLevel||1));
-        function updateAdventureStage(){
+        function updateAdventureViewport(){
             const grid=document.getElementById('adventure-grid'),map=grid.querySelector('.mc-trail-map');
             if(!map||!grid.clientHeight)return;
-            // Keep the stage caption tied to the level closest to the centre of the viewport.
+            // Keep the level closest to the centre when resizing the viewport.
             const centre=grid.scrollTop+grid.clientHeight/2;
             let best=1;
             for(let i=2;i<=adventurePath.length;i++){
                 if(Math.abs(advMapY(i)*map.offsetHeight-centre)<Math.abs(advMapY(best)*map.offsetHeight-centre))best=i;
             }
             advViewportLevel=best;
-            const stage=Math.floor((best-1)/5);
-            if(stage!==advVisibleStage){
-                advVisibleStage=stage;
-                document.getElementById('adv-stage-name').textContent=advStages[stage];
-                document.getElementById('mc-adventure-level').textContent='Etapa '+(stage+1)+'/'+advStages.length+' · Nivells '+(stage*5+1)+'–'+Math.min((stage+1)*5,adventurePath.length);
-            }
+
         }
         function focusAdventureLevel(level,smooth=false){
             const grid=document.getElementById('adventure-grid'),map=grid.querySelector('.mc-trail-map');
             if(!map||!grid.clientHeight)return;
             // Deliberately move only the map: the navigation and play button stay still.
             grid.scrollTo({top:advMapY(level)*map.offsetHeight-grid.clientHeight/2,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'});
-            if(!smooth)updateAdventureStage();
+            if(!smooth)updateAdventureViewport();
         }
         function focusAdventureCurrent(){soundManager.play('ui');focusAdventureLevel(advCurrentLevel(),true)}
         function positionAdventureStops(){
@@ -1248,23 +1244,16 @@
                 b.style.setProperty('--py',(advMapY(i)*100)+'%');
                 b.innerHTML='<span>'+i+'</span><small aria-hidden="true">'+(i<curr?'★★★':i===curr?'★':'🔒')+'</small>';
                 b.onclick=()=>consultLevel(i);map.appendChild(b);
-                if((i-1)%5===0){
-                    const stage=Math.floor((i-1)/5),sign=document.createElement('div');
-                    sign.className='mc-trail-stage '+(stage===0?'right':'left');
-                    sign.setAttribute('aria-hidden','true');
-                    sign.style.setProperty('--py',(advMapY(i)*100)+'%');
-                    const label=document.createElement('small');label.textContent='ETAPA '+(stage+1);
-                    const name=document.createElement('b');name.textContent=advStages[stage];
-                    sign.append(label,name);map.appendChild(sign);
-                }
+
             }
-            grid.replaceChildren(map);advVisibleStage=-1;
+            grid.replaceChildren(map);
         }
         function openAdventureRoadmap(){
             soundManager.play('ui');
             const modal=document.getElementById('adventure-roadmap-modal'),grid=document.getElementById('adventure-grid'),btn=document.getElementById('adventure-continue-btn');
             document.getElementById('bottom-nav').style.display='flex';
             const curr=currentUser.advLevel||1;
+            document.getElementById('mc-adventure-level').textContent=Math.min(adventurePath.length,Math.max(0,curr-1))+' de '+adventurePath.length+' nivells superats';
             advViewportLevel=advCurrentLevel();advSize='';
             modal.style.display='flex';
             btn.hidden=curr>adventurePath.length;
@@ -1272,7 +1261,7 @@
             document.getElementById('adv-complete').hidden=!btn.hidden;
             renderAdventureTrail();positionAdventureStops();
             if(!advResize){
-                grid.addEventListener('scroll',()=>{if(!advScrollFrame)advScrollFrame=requestAnimationFrame(()=>{advScrollFrame=0;updateAdventureStage()})},{passive:true});
+                grid.addEventListener('scroll',()=>{if(!advScrollFrame)advScrollFrame=requestAnimationFrame(()=>{advScrollFrame=0;updateAdventureViewport()})},{passive:true});
                 if('ResizeObserver' in window){advResize=new ResizeObserver(positionAdventureStops);[grid,document.getElementById('bottom-nav'),document.getElementById('main-header')].forEach(e=>advResize.observe(e))}
                 else{window.addEventListener('resize',positionAdventureStops);advResize=true}
             }
