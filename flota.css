@@ -26,3 +26,43 @@ dialog{max-width:min(92vw,460px);max-height:90dvh;overflow:auto;border:4px ridge
 #app:has(#menu:not([hidden])) #headerTitle{visibility:hidden}
 .cover{mask-image:none}
 .cover img{width:auto;height:auto;max-width:100%;max-height:100%;mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
+
+/* Game Studio pass: durable turn feedback, placement affordance and accessibility. */
+.setup-actions{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.35fr);gap:4px}
+.setup-actions button{padding:5px 2px;font-size:clamp(11px,3vw,16px);min-height:44px}
+.setup-actions #ready{font-size:clamp(13px,3.8vw,20px)}
+.setup-actions button span{font-size:20px}
+.cell.preview{background:radial-gradient(#91e6be,#369b83);outline:2px solid #e6ffae;outline-offset:-2px;z-index:2}
+.cell.invalid{background:radial-gradient(#f49359,#9d3425);outline:2px solid #ffd1a2;outline-offset:-2px;z-index:2}
+.cell:focus-visible{outline:2px solid #fff4ad;outline-offset:-2px;z-index:5}
+.cell.recent-shot{outline:2px solid #fff2a1;outline-offset:-2px;z-index:4}
+.cell.shot-sunk .mark{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Ccircle cx='21' cy='21' r='19' fill='%23772a20' stroke='%23f8cf82' stroke-width='3'/%3E%3Cpath d='M11 11l20 20M31 11 11 31' stroke='%23fff2ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E")}
+.result-banner{width:min(100%,620px);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px 5px}
+.shot-log{min-width:0;padding:2px 6px;border-radius:6px;background:#69371975;display:flex;flex-direction:column;text-align:left;gap:1px}
+.shot-log small{font:800 10px var(--text);color:#ffe0a6}
+.shot-log strong{font:900 clamp(10px,2.7vw,15px) var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff4d8}
+.shot-log.hit{background:#a83c2385}.shot-log.miss{background:#185d7695}.shot-log.sunk{background:#8c3022}
+.end-tally{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+.tally-card{background:#fff1c8b3;border:1px solid #bb8553;border-radius:10px;padding:6px;display:grid;gap:4px;color:#56290e}
+.tally-card span{font-size:12px}.tally-card strong{font-size:14px;color:#1b6453}
+@media (orientation:landscape),(max-height:610px){.setup-actions button{min-height:42px;padding:3px 2px}.setup-actions button span{font-size:16px}.result-banner{padding:2px 4px}.shot-log{flex-direction:row;align-items:center;padding:1px 5px;gap:5px}.shot-log small{white-space:nowrap;font-size:9px}.shot-log strong{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
+
+#setupTip.flash{color:#fff3c8;text-shadow:0 1px 2px #551f10;background:#883d27;border-radius:6px;padding:2px 6px}
+/* Short landscape: place turn controls beside the two boards, not above and below them. */
+@media(orientation:landscape) and (max-height:520px){
+ #play{display:grid;grid-template-columns:minmax(0,1fr) clamp(160px,24vw,240px);grid-template-rows:auto auto 1fr auto;align-content:stretch;align-items:stretch;gap:6px;max-width:1280px;width:100%;align-self:center;overflow:hidden}
+ #play[hidden]{display:none}
+ #play .play-boards{grid-column:1;grid-row:1/5;min-height:0;height:100%;align-self:stretch;place-items:stretch;gap:4px}
+ #play .play-pane{height:100%;min-height:0;justify-content:center}
+ #play .scores{grid-column:2;grid-row:1;display:grid;grid-template-columns:1fr;gap:4px;max-width:none}
+ #play .score{padding:3px 4px;justify-content:flex-start;font-size:11px;text-align:left}
+ #play .score strong{font-size:13px}
+ #play .turn-banner{grid-column:2;grid-row:2;align-self:stretch;font-size:16px;padding:3px}
+ #play .result-banner{grid-column:2;grid-row:3;align-self:center;display:grid;grid-template-columns:1fr;gap:4px;padding:3px}
+ #play .shot-log{flex-direction:column;align-items:start;gap:1px;padding:4px}
+ #play .shot-log small{font-size:11px}
+ #play .shot-log strong{font-size:13px;max-width:100%}
+ #play .battle-dock{grid-column:2;grid-row:4;align-self:end;width:100%;display:grid;gap:3px}
+ #play .battle-dock #shoot{min-height:44px;font-size:17px}
+}
