@@ -114,7 +114,7 @@ function controls(container,required,onSave,onCancel){
  title.textContent=required?'Com et dius?':'El teu perfil';
  label.textContent='Àlies';input.type='text';input.placeholder='El teu àlies';input.maxLength=24;input.required=true;input.autocomplete='off';input.value=alias;label.append(input);
  opt.type='checkbox';opt.checked=Boolean(profile);choice.append(opt,document.createTextNode(' Mostra’m a l’activitat de Remena! (opcional)'));
- notice.textContent='Només si ho actives, l’administrador veurà l’àlies, les hores, els jocs i el tipus de dispositiu durant 30 dies. Pots desactivar-ho i esborrar les dades des del perfil.';
+ notice.textContent=(required?'':'Recomptes globals anònims per dia, joc, modalitat i tipus de dispositiu. L’àlies es desa al navegador. ')+ 'Només si ho actives, l’administrador veurà l’àlies, les hores, els jocs i el tipus de dispositiu durant 30 dies. Pots desactivar-ho i esborrar les dades des del perfil.';
  save.type='submit';save.textContent=required?'Comença a jugar':'Desa';remove.type='button';remove.textContent=required?'Torna al menú':'Esborra el perfil';msg.setAttribute('role','status');
  input.addEventListener('input',()=>{input.setCustomValidity(validAlias(input.value)&&input.value.trim()?'':'Escriu un àlies: lletres, números, espais o _.-.');msg.textContent=''});
  form.addEventListener('submit',e=>{e.preventDefault();if(!validAlias(input.value)||!input.value.trim()){msg.textContent='Escriu un nom o àlies vàlid.';return}persist(input.value,opt.checked);onSave()});
