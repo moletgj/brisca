@@ -127,7 +127,7 @@ function action(a){
   case 'daily':daily();break;case 'play-daily':start(E.daily(today()));break;case 'back':case 'victory-back':back();break;
   case 'rules':rules();break;case 'close':closeDialog();break;case 'collection':collection();break;
   case 'fullscreen':window.LaTaula?.toggleFullscreen();break;
-  case 'portal':window.LaTaula?.goHome();break;
+  case 'portal':if(window.parent===window){location.assign('./?v=69')}else{window.LaTaula?.goHome()}break;
   case 'start-free':{const seed=Date.now().toString(36)+Math.random().toString(36).slice(2,7);start(E.free(freeN,freeD,seed),{n:freeN,d:freeD});break}
   case 'continue':{const id=p.recent,item=p.runs[id];if(item&&!item.done){const g=reconstruct(id,item);if(g)start(g)}break}
   case 'erase':place(0);break;case 'undo':undo();break;case 'hint':requestHint();break;
