@@ -659,3 +659,124 @@ box-shadow:0 3px 0 #b8a174,0 5px 9px #001b1c88}
  #game .hand:has(>.card:nth-child(8):last-child)>.card:nth-child(7),#game .hand:has(>.card:nth-child(2):last-child)>.card:first-child{grid-column:5/span 2}
  #game .hand:has(>.card:nth-child(7):last-child)>.card:nth-child(7),#game .hand:has(>.card:only-child)>.card:first-child{grid-column:6/span 2}
 }
+
+
+/* v79 — rètol integrat: decoració sense aparença de control. */
+#game .hud .game-title{
+ display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;overflow:visible;
+ background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0 2px!important;
+ color:#f9d88b;text-shadow:0 1px #fff0ab55,0 2px 2px #351a09,0 4px 5px #27120799;cursor:default;
+ font:900 clamp(14px,4.35vw,22px)/1 Georgia,'Times New Roman',serif;letter-spacing:-.018em;
+}
+#game .hud .game-title::before,#game .hud .game-title::after{
+ content:'';position:static;transform:none;display:block;flex:0 1 23px;min-width:9px;width:23px;height:12px;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 14'%3E%3Cpath d='M1 7h30' stroke='%23e3b55c' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M27 7q6-10 14 0-8 10-14 0Z' fill='%23f6cc7a'/%3E%3Cpath d='M29 7h11' stroke='%23976326' stroke-width='.7'/%3E%3C/svg%3E") center/contain no-repeat;
+ filter:drop-shadow(0 1px 1px #321906);
+}
+#game .hud .game-title::after{transform:scaleX(-1)}
+@media(max-width:350px){#game .hud .game-title{font-size:12px;gap:1px}#game .hud .game-title::before,#game .hud .game-title::after{min-width:5px;flex-basis:7px;height:8px}}
+@media(orientation:landscape) and (max-height:525px){#game .hud .game-title{font-size:12px;gap:2px;letter-spacing:-.025em}#game .hud .game-title::before,#game .hud .game-title::after{min-width:8px;flex-basis:15px;height:8px}}
+/* v79 · approved two-row card fan. CSS only; all cards retain their original buttons and engine. */
+@media (orientation:portrait){
+ #game{
+  --fan-step:clamp(44px,calc((100vw - 70px)/6),76px);
+  --card-w:calc(var(--fan-step) + 15px);
+  --card-h:calc(var(--card-w)*1.44);
+  --fan-row:calc(var(--card-h)*.79);
+ }
+ body[data-remena-medal-path="botifarra.html"] #game header.hud:has(.brisca-brand[data-remena-medallo]),#game header.hud{
+  grid-template-rows:44px 44px 44px!important;gap:4px;
+ }
+ #game .hud .score-group,#game .hud .score-group .score,#game .hud .trump-pill{height:44px;min-height:44px}
+ #game .table{top:calc(max(5px,env(safe-area-inset-top)) + 148px)}
+ #game .bottom-zone{left:2%;right:2%;gap:3px;bottom:2%}
+ #game .turn-line{margin-bottom:5px}
+ #game .hand{
+  display:grid;grid-template-columns:repeat(12,calc(var(--fan-step)/2));grid-auto-rows:var(--fan-row);
+  justify-content:center;justify-items:center;align-content:start;align-items:start;
+  width:100%;max-width:none;gap:0;box-sizing:border-box;
+  padding:6px 12px calc(var(--card-h) - var(--fan-row) + 7px);
+  overflow:visible;isolation:isolate;
+ }
+ #game .hand .card{
+  width:var(--card-w);height:var(--card-h);grid-column:span 2;flex:none;
+  position:relative;transform-origin:center 85%;rotate:var(--fan-tilt,0deg);
+ }
+ #game .hand .card:nth-child(6n+1){--fan-tilt:-4deg}
+ #game .hand .card:nth-child(6n+2){--fan-tilt:-2.5deg}
+ #game .hand .card:nth-child(6n+3){--fan-tilt:-.8deg}
+ #game .hand .card:nth-child(6n+4){--fan-tilt:.8deg}
+ #game .hand .card:nth-child(6n+5){--fan-tilt:2.5deg}
+ #game .hand .card:nth-child(6n+6){--fan-tilt:4deg}
+ #game .hand .card:nth-child(n+7){z-index:2}
+ #game .hand .card:focus-visible{z-index:3;outline:3px solid #fff4ac;outline-offset:1px}
+ #game .hand .card:only-child{--fan-tilt:0deg}
+ #game[data-phase=declare],#game[data-phase=double]{--card-w:calc(var(--fan-step) + 7px);--fan-row:calc(var(--card-h)*.75)}
+}
+@media (orientation:portrait) and (max-height:620px){
+ #game{--fan-step:clamp(41px,calc((100vw - 57px)/6),54px);--card-w:calc(var(--fan-step) + 10px);--fan-row:calc(var(--card-h)*.69)}
+ #game[data-phase=declare],#game[data-phase=double]{--card-w:calc(var(--fan-step) + 3px);--fan-row:calc(var(--card-h)*.67)}
+ #game .hand{padding-top:4px;padding-bottom:calc(var(--card-h) - var(--fan-row) + 4px)}
+ #game .seat.top{top:1%;flex-direction:row;align-items:center;gap:4px}
+ #game .seat.top .seat-label{padding:3px 4px;gap:3px}
+ #game .seat.top .seat-call{display:none}
+ #game .seat.left,#game .seat.right{top:15%}
+ #game .trick{top:34%;width:56%}
+ #game .turn-line{margin-bottom:3px}
+}
+@media (orientation:landscape) and (max-height:500px){
+ #game{--card-w:clamp(43px,min(calc((100vw - 115px)/12),15.1vh),66px);--card-h:calc(var(--card-w)*1.44)}
+ #game .hand{gap:3px;flex-wrap:nowrap}
+ #game .seat.top{flex-direction:row;align-items:center;gap:4px}
+ #game .seat.top .seat-call{display:none}
+}
+@media (orientation:landscape) and (max-height:500px){
+ #game .trick{top:29.5%}
+ #game .seat.left,#game .seat.right{top:16%}
+}
+/* Approved larger, distinctly curved tabletop fan on taller portrait phones. */
+@media (orientation:portrait) and (min-height:621px){
+ #game{
+  --fan-step:clamp(44px,calc((100vw - 120px)/5.5),70px);
+  --card-w:clamp(72px,min(23vw,10.8vh),102px);
+  --card-h:calc(var(--card-w)*1.44);
+  --fan-row:calc(var(--card-h)*.87);
+  --trick-card:clamp(54px,min(18.5vw,9vh),78px);
+ }
+ #game .hand{padding-top:10px;padding-bottom:calc(var(--card-h) - var(--fan-row) + 15px);gap:0}
+ #game .hand .card{border-radius:8px;transform-origin:center 85%;rotate:var(--fan-tilt,0deg);translate:0 var(--fan-drop,0px)}
+ #game .hand .card:nth-child(6n+1){--fan-tilt:-9deg;--fan-drop:8px}
+ #game .hand .card:nth-child(6n+2){--fan-tilt:-5.5deg;--fan-drop:2px}
+ #game .hand .card:nth-child(6n+3){--fan-tilt:-1.6deg;--fan-drop:0px}
+ #game .hand .card:nth-child(6n+4){--fan-tilt:1.6deg;--fan-drop:0px}
+ #game .hand .card:nth-child(6n+5){--fan-tilt:5.5deg;--fan-drop:2px}
+ #game .hand .card:nth-child(6n+6){--fan-tilt:9deg;--fan-drop:8px}
+ #game .hand .card:only-child{--fan-tilt:0deg;--fan-drop:0px}
+ #game .seat.top{top:2%;gap:5px}
+ #game .seat.top .back-hand{height:40px}
+ #game .seat.top .back-card{width:28px;height:40px}
+ #game .seat.top .back-card:not(:first-child){margin-left:-17px}
+ #game .seat.left,#game .seat.right{top:23%}
+ #game .seat.left .back-card,#game .seat.right .back-card{width:29px;height:42px}
+ #game .seat.left .back-card:not(:first-child),#game .seat.right .back-card:not(:first-child){margin-top:-33px}
+ #game .seat.left .seat-label,#game .seat.right .seat-label{font-size:clamp(10px,2.7vw,12px);padding:3px 4px;gap:2px}
+ #game .trick{top:32.5%;width:57%;height:calc(2 * var(--trick-card)*1.44 + 3px)}
+ #game .bottom-zone{bottom:1.8%;gap:3px}
+ #game .turn-line{margin-bottom:3px}
+ #game[data-phase=declare],#game[data-phase=double]{
+  --card-w:clamp(56px,min(19.2vw,9vh),78px);
+  --fan-row:calc(var(--card-h)*.76);
+ }
+ #game[data-phase=declare] .hand,#game[data-phase=double] .hand{padding-top:4px;padding-bottom:calc(var(--card-h) - var(--fan-row) + 8px)}
+}
+@media (orientation:portrait) and (min-height:621px) and (max-height:740px){
+ #game{--card-w:clamp(63px,min(21vw,10.5vh),88px);--fan-row:calc(var(--card-h)*.79);--trick-card:clamp(44px,min(15.7vw,7.5vh),61px)}
+ #game .trick{top:31%}
+ #game .seat.top .back-hand,#game .seat.top .back-card{height:33px}
+ #game .seat.top .back-card{width:24px}
+ #game .seat.left,#game .seat.right{top:20%}
+}
+@media (orientation:portrait) and (min-height:621px){
+ #game{--fan-step:clamp(44px,calc((100vw - 137px)/5.5),70px)}
+ #game .trick{width:59%}
+}

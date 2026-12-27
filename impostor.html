@@ -1027,7 +1027,7 @@ html=`<div class="hero">${btn('help','?','help','Com es juga?')}${mascot}<h1><sp
 <div class="players">${ids().map(i=>`<div class="player">${btn('a'+i,av(i),'','Tria l’avatar del jugador '+(i+1))}<input id="p${i}" data-i="${i}" aria-label="Nom del jugador ${i+1}" value="${esc(players[i])}" placeholder="${names[order[i]]}" maxlength="18" autocapitalize="words" autocomplete="off" spellcheck="false" enterkeyhint="${i===n-1?'done':'next'}"><label for="p${i}" aria-label="Edita el nom"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 16L15 4l5 5L8 21l-6 1zM16 3l2-2q1-1 2 0l3 3q1 1 0 2l-2 2z"/></svg></label></div>`).join('')}</div>
 
 ${btn('roster',icon('team')+'Jugadors recents'+icon('next'),'recentBtn')}</div>${btn('modes',tile(mode)+'<span class="categoryField"><span>Categoria</span><b>'+(cats[mode]||'Sorpresa')+'</b></span>'+icon('next'),'mode')}
-<div class="launch">${go('start','Juguem!','play')}${btn('cupSetup',trophy+'Torneig','cupBtn')}</div>
+<div class="launch">${go('start','Comença a jugar','play')}${btn('cupSetup',trophy+'Torneig','cupBtn')}</div>
 `
 break
 case 'roster':{

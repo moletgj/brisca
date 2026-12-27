@@ -132,7 +132,7 @@
         <button type="button" class="mc-quick-option selected" data-quick="classic" aria-pressed="true" onclick="setQuickChoice('classic')"><img src="mc-quick-classic.webp" alt="Clàssica"></button>
         <button type="button" class="mc-quick-option" data-quick="time" aria-pressed="false" onclick="setQuickChoice('time')"><img src="mc-quick-time.webp" alt="Contrarellotge"></button>
         <button type="button" class="mc-quick-option" data-quick="survival" aria-pressed="false" onclick="setQuickChoice('survival')"><img src="mc-quick-survival.webp" alt="Supervivència"></button></div>
-        <section class="mc-paper-box mc-size-panel"><h3>Mida del tauler</h3><div class="mc-size-options" role="group" aria-label="Mida del tauler"><button type="button" data-size="small" onclick="setQuickSize('small')" aria-pressed="false"><b>12</b> cartes</button><button type="button" class="selected" data-size="medium" onclick="setQuickSize('medium')" aria-pressed="true"><b>20</b> cartes</button><button type="button" data-size="large" onclick="setQuickSize('large')" aria-pressed="false"><b>30</b> cartes</button></div><p id="mc-quick-detail">Sense pressió · Troba totes les parelles</p><button class="mc-cta green" id="mc-quick-start" onclick="startQuickSelection()">Juga ara ▶</button></section></div></div><div id="quick-rules-modal" class="modal-overlay" hidden></div><div id="game-interface">
+        <section class="mc-paper-box mc-size-panel"><h3>Mida del tauler</h3><div class="mc-size-options" role="group" aria-label="Mida del tauler"><button type="button" data-size="small" onclick="setQuickSize('small')" aria-pressed="false"><b>12</b> cartes</button><button type="button" class="selected" data-size="medium" onclick="setQuickSize('medium')" aria-pressed="true"><b>20</b> cartes</button><button type="button" data-size="large" onclick="setQuickSize('large')" aria-pressed="false"><b>30</b> cartes</button></div><p id="mc-quick-detail">Sense pressió · Troba totes les parelles</p><button class="mc-cta green" id="mc-quick-start" onclick="startQuickSelection()" aria-label="Comença a jugar">Comença a jugar <span aria-hidden="true">▶</span></button></section></div></div><div id="quick-rules-modal" class="modal-overlay" hidden></div><div id="game-interface">
         <div class="mem-game-brand"><img src="memory-icon.webp" alt=""><div><strong>MEMORY COLIBRÍ</strong></div></div><div class="hud-top">
             <button class="mem-return mc-play-return" data-remena-exit onclick="mcExit()" type="button" aria-label="Torna a Remena">‹ Remena!</button>
             <div style="display: flex; gap: 10px; align-items: center;">
@@ -254,7 +254,7 @@
                 <div class="briefing-stat" id="briefing-extra-row"><span>⏳ Condició:</span> <strong id="briefing-extra"
                         class="briefing-val" style="color:#ff4757;">...</strong></div>
             </div>
-            <button class="btn-game btn-action" onclick="startGameFromBriefing()">COMENÇAR</button>
+            <button class="btn-game btn-action" onclick="startGameFromBriefing()">Comença a jugar</button>
             <button class="btn-game btn-cancel" style="background:#ccc; color:#555;"
                 onclick="closeBriefing()">Cancel·lar</button>
         </div>
@@ -447,7 +447,7 @@
                 </button>
             </div>
 
-            <button class="btn-game" style="background: #8E2DE2; margin-top: 10px;" id="p2-confirm" onclick="confirmP2Setup()">▶ Comença el duel!</button>
+            <button class="btn-game" style="background: #8E2DE2; margin-top: 10px;" id="p2-confirm" onclick="confirmP2Setup()" aria-label="Comença a jugar"><span aria-hidden="true">▶</span> Comença a jugar</button>
             <button class="btn-game btn-cancel" style="background:#ccc; color:#555; margin-top:8px;"
                 onclick="soundManager.play('ui'); document.getElementById('p2-setup-modal').style.display='none'; resetTournament(); document.getElementById('bottom-nav').style.display='flex'; tournamentState.active=false;">‹ Tornar</button>
         </div>

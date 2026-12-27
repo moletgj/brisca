@@ -707,7 +707,7 @@ function setup(){
  (!quick&&mode!=='life'?'<div class="block"><h2>Rondes</h2><div class="line">'+[3,5,10].map(n=>btn(n,'rounds='+n+';setup()',n===rounds?'on':'')).join('')+'<input type="number" aria-label="Altres rondes" placeholder="Altres" min="1" max="99" id="rounds" value="'+([3,5,10].includes(rounds)?'':rounds)+'" oninput="if(this.value){rounds=Math.max(1,Math.min(99,Math.floor(+this.value)||1));this.parentNode.querySelectorAll(\'.on\').forEach(b=>b.classList.remove(\'on\'))}" onchange="this.value=rounds"></div></div>':'')+
  (!quick&&mode!=='kids'?'<div class="block"><h2>Dificultat</h2><div class="line">'+['Infantil','Fàcil','Normal','Difícil'].map((l,i)=>i===0&&(chain||mode==='life')?'':btn(l,'difficulty('+i+')',level===i?'on':'')).join('')+'</div></div>'+(!chain&&level?'<label class="setting">Resposta escrita<input type="checkbox" '+(blind?'checked':'')+' onchange="blind=this.checked;setup()"></label>':''):'')+
  (!quick?btn('Categories<span>'+selected.size+' de '+ids.length+'</span>'+icon('right'),'categories()','setting topics'):'')+
- '</div><div class="start"><button class="primary" id="start" onclick="begin()">Comença '+icon('back','forward')+'</button></div>');
+ '</div><div class="start"><button class="primary" id="start" onclick="begin()">Comença a jugar '+icon('back','forward')+'</button></div>');
  $('start').disabled=!selected.size;window.scrollTo(0,y)
 }
 function difficulty(i){
