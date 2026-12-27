@@ -1,7 +1,7 @@
 'use strict';
 
 const E = window.Conquesta, maps = window.ConquestaWorld;
-let W=maps.terra;
+let W=maps.classic;
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 const COLORS = ['#399de4', '#e7a139', '#77b747', '#b86bd0'];
@@ -778,12 +778,12 @@ $('atlas').onchange=()=>{
  $('previewGoal').textContent=next.goal+' de les '+next.regions.length+' regions';
 };
 
-// The picker previews the very same geometry used by both playable maps.
-for(const [id,key] of [['miniTerra','terra'],['miniEstels','estels']]){
+// The picker previews the very same geometry used by all playable maps.
+for(const [id,key] of [['miniClassic','classic'],['miniTerra','terra'],['miniEstels','estels']]){
  const mini=$(id), world=maps[key], colors=['#f5c35f','#67c862','#643aa2','#f39455','#eeda8b','#63bce9'];
  mini.setAttribute('viewBox','0 25 '+world.width+' '+(world.height-47));
  mini.append(svg('path',{d:world.land,fill:'#f2db99',stroke:'#c4f7e5','stroke-width':12,'stroke-linejoin':'round'}));
- if(key==='estels')for(const [i,r] of world.regions.entries())mini.append(svg('path',{d:r.d,fill:colors[Math.floor(i/7)%colors.length],stroke:'#f8e0a099','stroke-width':3}));
+ if(key==='estels'||key==='classic') {const continents=[...new Set(world.regions.map(r=>r.continent))];for(const r of world.regions)mini.append(svg('path',{d:r.d,fill:colors[continents.indexOf(r.continent)%colors.length],stroke:'#f8e0a0cc','stroke-width':2.8}));}
  for(const lane of world.lanes)mini.append(svg('path',{d:lane.d,fill:'none',stroke:'#fff8d0','stroke-width':4,'stroke-dasharray':'9 8',opacity:'.72'}));
 }
 const atlasInput=$('atlas');

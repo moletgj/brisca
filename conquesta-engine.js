@@ -19,8 +19,8 @@ function reinforce(s){
  for(const ids of groups.values())if(ids.every(i=>s.board[i].owner===s.turn))bonus+=Math.ceil(ids.length/3);
  return Math.max(3,base)+bonus;
 }
-function create(n=4,humans=1,rng=Math.random,mapId='terra'){
- if(![2,3,4].includes(n)||!Number.isInteger(humans)||humans<1||humans>n||!['terra','estels'].includes(mapId))throw Error('Configuració no vàlida');
+function create(n=4,humans=1,rng=Math.random,mapId='classic'){
+ if(![2,3,4].includes(n)||!Number.isInteger(humans)||humans<1||humans>n||!['classic','terra','estels'].includes(mapId))throw Error('Configuració no vàlida');
  const slots=W[mapId].regions.map(r=>r.id);
  for(let i=slots.length-1;i>0;i--){let j=Math.floor(rng()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]]}
  const s={version:3,mapId,n,humans,board:[],turn:0,round:1,phase:'reinforce',pool:0,winner:null,last:null,history:[]};
@@ -43,6 +43,6 @@ function legalMove(s,a,b,num=1){return s.winner===null&&s.phase==='move'&&s.boar
 function move(s,a,b,num=1){if(!legalMove(s,a,b,num))return false;s.board[a].units-=num;s.board[b].units+=num;s.phase='end';return true}
 function end(s){if(s.winner!==null||s.phase==='reinforce')return false;let old=s.turn;do{s.turn=(s.turn+1)%s.n}while(!count(s,s.turn));if(s.turn<=old)s.round++;s.phase='reinforce';s.pool=reinforce(s);s.last=null;return true}
 function ai(s,rng=Math.random){if(s.winner!==null)return false;const own=s.board.map((r,i)=>r.owner===s.turn?i:-1).filter(i=>i>=0);if(s.phase==='reinforce'){let best=own.filter(i=>graphFor(s)[i].some(j=>s.board[j].owner!==s.turn)).sort((a,b)=>s.board[b].units-s.board[a].units)[0]??own[0];return deploy(s,best,s.pool)}if(s.phase==='attack'){let choices=own.flatMap(a=>graphFor(s)[a].filter(b=>legalAttack(s,a,b)).map(b=>({a,b,value:s.board[a].units-s.board[b].units}))).sort((a,b)=>b.value-a.value);const c=choices[0];if(c&&c.value>=2)return attack(s,c.a,c.b,rng);return beginMove(s)}if(s.phase==='move'){let options=own.flatMap(a=>graphFor(s)[a].filter(b=>legalMove(s,a,b)&&graphFor(s)[b].some(j=>s.board[j].owner!==s.turn)&&graphFor(s)[a].every(j=>s.board[j].owner===s.turn)).map(b=>({a,b,num:s.board[a].units-1}))).sort((a,b)=>b.num-a.num);if(options[0]){let c=options[0];return move(s,c.a,c.b,c.num)}return end(s)}return end(s)}
-function valid(s){return !!(s&&([1,2].includes(s.version)||s.version===3&&['terra','estels'].includes(s.mapId))&&[2,3,4].includes(s.n)&&Number.isInteger(s.humans)&&s.humans>=1&&s.humans<=s.n&&Array.isArray(s.board)&&s.board.length===mapFor(s).regions.length&&s.board.every(r=>Number.isInteger(r.owner)&&r.owner>=0&&r.owner<s.n&&Number.isInteger(r.units)&&r.units>0)&&Number.isInteger(s.turn)&&s.turn>=0&&s.turn<s.n&&['reinforce','attack','move','end','won'].includes(s.phase)&&Number.isInteger(s.pool)&&s.pool>=0)}
+function valid(s){return !!(s&&([1,2].includes(s.version)||s.version===3&&['classic','terra','estels'].includes(s.mapId))&&[2,3,4].includes(s.n)&&Number.isInteger(s.humans)&&s.humans>=1&&s.humans<=s.n&&Array.isArray(s.board)&&s.board.length===mapFor(s).regions.length&&s.board.every(r=>Number.isInteger(r.owner)&&r.owner>=0&&r.owner<s.n&&Number.isInteger(r.units)&&r.units>0)&&Number.isInteger(s.turn)&&s.turn>=0&&s.turn<s.n&&['reinforce','attack','move','end','won'].includes(s.phase)&&Number.isInteger(s.pool)&&s.pool>=0)}
 return{names:namesFor({version:3,mapId:"terra"}),graph:W.terra.graph,mapFor,goal,namesFor,graphFor,count,troops,create,deploy,attack,legalAttack,beginMove,move,legalMove,end,ai,valid,reinforce}
 })

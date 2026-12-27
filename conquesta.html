@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Conquesta · Remena!</title>
-  <script src="taula-entry.js?v=58"></script>
+  <script src="taula-entry.js?v=59"></script>
   <link rel="stylesheet" href="taula-ui.css">
-  <link rel="stylesheet" href="conquesta.css?v=58">
+  <link rel="stylesheet" href="conquesta.css?v=59">
   <script defer src="taula-ui.js?v=31"></script>
-  <script defer src="conquesta-world.js?v=57"></script>
-  <script defer src="conquesta-engine.js?v=58"></script>
-  <script defer src="conquesta.js?v=58"></script>
+  <script defer src="conquesta-world.js?v=59"></script>
+  <script defer src="conquesta-engine.js?v=59"></script>
+  <script defer src="conquesta.js?v=59"></script>
 </head>
 <body>
   <header class="masthead">
@@ -123,9 +123,10 @@
       <button id="archive" type="button" hidden>Reprèn el mapa antic</button>
       <fieldset class="atlas-picks"><legend>Tria el mapa</legend>
         <div class="atlas-tiles">
-          <label><input type="radio" name="map-choice" value="terra" checked><span class="atlas-tile"><svg id="miniTerra" aria-hidden="true"></svg><b>Mapamundi</b></span></label>
+          <label><input type="radio" name="map-choice" value="classic" checked><span class="atlas-tile"><svg id="miniClassic" aria-hidden="true"></svg><b>Món clàssic</b></span></label>
+          <label><input type="radio" name="map-choice" value="terra"><span class="atlas-tile"><svg id="miniTerra" aria-hidden="true"></svg><b>Mapamundi</b></span></label>
           <label><input type="radio" name="map-choice" value="estels"><span class="atlas-tile"><svg id="miniEstels" aria-hidden="true"></svg><b>Arxipèlag</b></span></label>
-        </div><select id="atlas" hidden aria-label="Mapa"><option value="terra">Mapamundi</option><option value="estels">Arxipèlag</option></select></fieldset>
+        </div><select id="atlas" hidden aria-label="Mapa"><option value="classic">Món clàssic</option><option value="terra">Mapamundi</option><option value="estels">Arxipèlag</option></select></fieldset>
       <fieldset><legend>Amb qui jugues?</legend>
         <div class="mode-picks">
           <label class="solo-card"><input type="radio" name="mode" value="solo" checked autofocus><span class="mode-card"><span class="mode-art" aria-hidden="true"><img src="cq-castle.webp" alt=""><img src="cq-blue.webp" alt=""></span><b>Contra la màquina</b><small>Desafia els rivals IA</small></span></label>

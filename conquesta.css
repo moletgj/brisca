@@ -576,3 +576,7 @@ body{background:linear-gradient(180deg,#055a72,#0a8796 48%,#104358)}
  .masthead .turn b{font-size:10px}
  .masthead .turn #round{font-size:8px}
 }
+
+/* Three compact atlas alternatives. */
+.atlas-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:480px){.atlas-tile b{font-size:clamp(11px,3vw,13px);padding:4px 1px}.atlas-tiles{gap:5px}}
