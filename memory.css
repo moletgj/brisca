@@ -3100,7 +3100,7 @@ button:focus-visible,.mode-card:focus-visible{outline:3px solid #ffe370;outline-
 .mc-record-row i{font:800 24px/1 system-ui;font-style:normal;text-align:center}.mc-record-row span{display:grid;font:800 14px/1.1 MenaText,system-ui}.mc-record-row span small{font:600 10px/1 MenaText,system-ui;color:#5d4429}
 .mc-record-row strong{font:800 14px/1 MenaDisplay,Georgia,serif;background:#e1c38c;border-radius:10px;padding:6px 8px;white-space:nowrap}
 .mc-league-page #league-action-area{position:sticky;bottom:0;background:#175e43bb;padding:3px 0;z-index:3}
-@media(max-height:600px) and (orientation:portrait){.mc-record-row{padding:3px;min-height:31px;grid-template-columns:25px minmax(0,1fr) auto}.mc-record-row i{font-size:20px}.mc-record-row span{font-size:12px}.mc-record-row strong{font-size:12px;padding:4px 5px}.mc-record-switch button{min-height:31px;font-size:12px}.mc-league-page .mc-arena-art{height:60px}.mc-league-page .league-table td{padding:3px 3px!important;font-size:10px}.mc-league-page .league-table td span{width:20px!important;height:20px!important}.mc-league-page .league-table th{padding:3px}.mc-league-page>div[style*="font-size"]{display:none}.mc-league-page #league-action-area button{min-height:38px;font-size:17px!important;padding:4px}}
+@media(max-height:600px) and (orientation:portrait){.mc-record-row{padding:3px;min-height:31px;grid-template-columns:25px minmax(0,1fr) auto}.mc-record-row i{font-size:20px}.mc-record-row span{font-size:12px}.mc-record-row strong{font-size:12px;padding:4px 5px}.mc-record-switch button{min-height:31px;font-size:12px}.mc-league-page .mc-arena-art{height:60px}.mc-league-page .league-table td{padding:3px 3px!important;font-size:10px}.mc-league-page .league-table td .mc-league-avatar{width:20px;height:20px}.mc-league-page .league-table th{padding:3px}.mc-league-page>div[style*="font-size"]{display:none}.mc-league-page #league-action-area button{min-height:38px;font-size:17px!important;padding:4px}}
 @media(orientation:landscape) and (max-height:600px){#adventure-grid .mc-map-segment .level-node{width:44px;height:40px;font-size:19px;border-width:2px}.mc-map-segment{flex-basis:470px}}
 @media(orientation:landscape) and (max-height:600px){.mc-map-segment{flex-basis:540px}}
 
@@ -3711,3 +3711,138 @@ button:focus-visible,.mode-card:focus-visible{outline:3px solid #ffe370;outline-
 #mc-shop-preview>img,.mc-deck-cover img,.mc-help-chapter summary img,.mc-help-entry img,.mc-record-row>img,.mc-side-card h3 img{object-fit:contain;background:#e8c68a}
 .card-front img{object-fit:contain}
 @media(orientation:landscape) and (max-height:600px){.mc-home-tiles{max-height:205px}.mc-home-tiles .mode-card>img{object-fit:contain}.mc-quick-option>img{object-fit:contain}}
+
+/* v76 · Keep the scene continuous across the header and the playing area. */
+#league-table-modal.mc-screen{
+ inset:0!important;padding:var(--mc-header) 0 var(--mc-nav);z-index:25!important
+}
+#league-table-modal::before{
+ inset:0;
+ background:linear-gradient(#0b826d11,#06574b22),url('memory-bg.webp') center/cover no-repeat,#22564b
+}
+#main-header .profile-pill{text-align:left;min-width:0}
+#main-header .pill-info{min-width:0}
+#main-header .profile-pill:last-child{max-width:none}
+#main-header #display-coins{font-size:clamp(12px,3.8vw,18px)!important;font-variant-numeric:tabular-nums}
+#main-header button:focus-visible,#tab-botiga button:focus-visible,.mc-record-switch button:focus-visible{outline:3px solid white;outline-offset:1px}
+#rival-detail-name,.mc-record-row span,.mc-profile-card .mc-name-ribbon,#ranking-list-tab .rank-name{overflow-wrap:anywhere;min-width:0}
+.mc-profile-card .mc-name-ribbon{width:fit-content;max-width:95%;line-height:1.15}
+#settings-container-tab .mc-profile-card{min-width:0;grid-template-columns:minmax(0,1fr)}
+
+/* League */
+.mc-league-page{gap:6px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.mc-league-page .mc-arena-art{
+ height:clamp(72px,calc(100dvh - 740px),130px);
+ background:url('mem-league-arena.webp') center/contain no-repeat;
+ mask-image:radial-gradient(ellipse closest-side,#000 65%,transparent 100%);
+ mask-composite:add
+}
+.mc-league-page .league-nav-btn{min-height:36px;font-size:12px}
+.mc-league-page #league-msg{padding:3px 12px;border-radius:20px;background:#103c33eb;font-size:12px!important}
+.mc-league-page .league-table{table-layout:fixed;font-variant-numeric:tabular-nums}
+.mc-league-page .league-table :is(th,td){text-align:center;vertical-align:middle}
+.mc-league-page .league-table th:first-child{width:30px}
+.mc-league-page .league-table th:nth-child(3){width:56px}
+.mc-league-page .league-table th:last-child{width:36px}
+.mc-league-page .mc-league-player{min-height:26px;font-size:clamp(12px,3.5vw,15px)}
+.mc-league-page .row-promo td:first-child{box-shadow:inset 4px 0 #20854a}
+.mc-league-page .row-relegate td:first-child{box-shadow:inset 4px 0 #b33a32}
+.mc-league-page #league-action-area{position:static;background:none;padding:0}
+.mc-league-page .mc-league-legend{flex-shrink:0}
+@media (orientation:portrait) and (max-height:740px){
+ .mc-league-page{gap:3px}
+ .mc-league-page .mc-arena-art{display:none}
+ .mc-league-page .mc-league-sign{height:44px}
+ .mc-league-page .mc-league-ribbon{font-size:16px;padding:3px 6px}
+ .mc-league-page .mc-league-player{min-height:22px}
+}
+@media (orientation:landscape) and (max-height:600px){
+ .mc-league-page{width:min(100%,850px);grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:auto auto 1fr auto auto;gap:3px;justify-items:center}
+ .mc-league-page .mc-arena-art{grid-row:3;height:clamp(54px,22dvh,104px);align-self:center}
+ .mc-league-page .mc-league-legend{grid-column:1;grid-row:4}
+ .mc-league-page .mc-league-player{min-height:22px}
+ .mc-league-page .league-table td{padding:2px 3px}
+ .mc-league-page .mc-league-avatar{width:21px;height:21px}
+ .mc-league-page .league-table{align-self:start}
+ .mc-league-page{padding-bottom:5px}
+ .mc-league-page .league-nav-btn{min-height:32px}
+}
+
+/* Shop · Size cards from their artwork, keeping selection and action together. */
+#tab-botiga.active{overflow-y:auto;overflow-x:hidden;align-content:start;gap:10px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+#tab-botiga>.mc-section-sign{justify-self:center}
+#tab-botiga #shop-container-tab{max-height:none!important;margin:0}
+#tab-botiga .mc-shop-card.selected{border-color:#fff8bc;box-shadow:0 0 0 2px #ffbd23,0 4px 10px #143f30}
+#tab-botiga .mc-shop-card.selected .mc-shop-art b{background:#ffcf5a;color:#40270d;text-shadow:none}
+#tab-botiga .mc-shop-price{font-size:clamp(10px,2.9vw,14px)}
+#tab-botiga #mc-shop-preview .mc-details{min-height:32px;text-align:left}
+#tab-botiga #mc-shop-preview>img{object-fit:contain}
+@media (orientation:portrait),(min-height:601px){
+ #tab-botiga.active{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto}
+ #tab-botiga.active>:is(.mc-section-sign,#shop-container-tab,#mc-shop-preview,#mc-shop-goal){grid-column:1}
+ #tab-botiga #shop-container-tab{height:auto;grid-template-rows:auto auto}
+ #tab-botiga .mc-shop-card{height:auto}
+ #tab-botiga .mc-shop-art{flex:none}
+ #tab-botiga .mc-shop-art img{height:auto;aspect-ratio:120/88;flex:none}
+ #tab-botiga #mc-shop-preview{grid-row:3}
+ #tab-botiga #mc-shop-goal{grid-row:4}
+}
+@media (orientation:landscape) and (max-height:600px){
+ #tab-botiga.active{grid-template-rows:auto minmax(133px,1fr) auto;gap:6px}
+ #tab-botiga>.mc-section-sign{grid-column:1/-1}
+}
+@media (orientation:portrait) and (min-height:760px){
+ #tab-botiga.active{gap:14px}
+ #tab-botiga .mc-shop-art b,#tab-botiga .mc-shop-price{padding:7px 2px;font-size:clamp(12px,3.55vw,16px)}
+ #tab-botiga #mc-shop-preview{grid-template-columns:24% minmax(0,1fr) auto;padding:10px;gap:8px}
+ #tab-botiga #mc-shop-preview>img{width:100%;height:auto;aspect-ratio:120/88}
+ #tab-botiga #mc-shop-preview>div small{font-size:13px}
+ #tab-botiga #mc-shop-goal{padding:12px;gap:6px}
+}
+@media (max-width:360px){
+ #tab-botiga.active{gap:6px}
+ #tab-botiga #mc-shop-preview{grid-template-columns:minmax(0,1fr) auto}
+ #tab-botiga #mc-shop-preview>img{display:none}
+}
+
+/* Records and challenges */
+#tab-records.active{overflow-y:auto;padding-bottom:max(22px,env(safe-area-inset-bottom));scroll-padding-bottom:18px}
+#tab-records:has(#mc-challenges-tab.selected) :is(.mc-small-logo,#mc-record-summary){display:none}
+#tab-records #ranking-list-tab{max-width:470px;margin-bottom:8px!important}
+#ranking-list-tab .mc-reward-tile{grid-template-columns:46px minmax(0,1fr);gap:10px;padding:8px}
+#ranking-list-tab .mc-reward-tile .achievement-icon{width:46px;height:40px;min-width:0;border-radius:9px;object-fit:contain;background:#214c38}
+#ranking-list-tab .mc-reward-tile .achievement-info{min-width:0;overflow-wrap:anywhere}
+#ranking-list-tab .mc-reward-tile :is(.achievement-desc,.achievement-reward){font-size:12px;line-height:1.25}
+@media (orientation:landscape) and (max-height:600px){
+ #tab-records #ranking-list-tab{max-width:810px}
+}
+
+/* El portal afegeix el text del menú amb ::after mentre hi ha partida. */
+#game-interface .mc-play-return[data-remena-game-menu]{font-size:0!important;gap:0}
+#game-interface #hud-score{white-space:nowrap;font-variant-numeric:tabular-nums}
+#victory-banner .victory-subtext{overflow-wrap:anywhere}
+@media(max-width:370px){
+ #game-interface .hud-top{gap:3px;padding-inline:3px}
+ #game-interface .hud-top>div:has(#hud-score){gap:2px!important}
+ #game-interface .hud-top #hud-score{font-size:13px!important}
+ #game-interface #hud-music-toggle{width:32px!important}
+ #game-interface #hud-timer{font-size:14px}
+}
+@media(max-height:610px){
+ #modal-overlay .mc-scene-art{height:44px;margin:0 auto}
+ #modal-overlay .modal-box{gap:5px}
+ #modal-overlay .modal-box>*{flex-shrink:0}
+}
+
+/* Include borders and padding in the space reserved by --mc-nav. */
+#bottom-nav{box-sizing:border-box}
+#bottom-nav .nav-item{padding-block:0}
+@media(orientation:landscape) and (min-width:680px) and (max-height:520px){
+ #modal-overlay .modal-box:has(#mem-result-progress:not([hidden])){
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;justify-items:center;gap:6px 16px;
+ }
+ #modal-overlay .mc-scene-nav{grid-column:1/-1}
+ #modal-overlay .modal-box:has(#mem-result-progress:not([hidden]))>:is(.mc-scene-art,#modal-title,#modal-msg,#mem-result-stats){grid-column:1;width:100%;margin:0!important}
+ #modal-overlay #mem-result-progress:not([hidden]){grid-column:2;grid-row:2/5;align-self:center;width:100%;margin:0}
+ #modal-overlay .modal-box:has(#mem-result-progress:not([hidden]))>.btn-game{grid-column:2;margin:0}
+}

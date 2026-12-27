@@ -41,12 +41,11 @@
             const container=document.getElementById('shop-container-tab');if(!container)return;
             if(!DECKS[mcShopSelected])mcShopSelected=nextDeckGoal(currentUser)?.id||currentUser.inventory.activeDeck;
             const goal=document.getElementById('mc-shop-goal');if(goal)goal.innerHTML=goalMarkup(currentUser);
-            document.getElementById('mc-shop-coins').textContent=currentUser.coins.toLocaleString('ca-ES');
             container.replaceChildren();
             Object.values(DECKS).forEach(deck=>{const owned=currentUser.inventory.decks.includes(deck.id),equipped=currentUser.inventory.activeDeck===deck.id;
               const el=document.createElement('button');el.type='button';el.className='shop-item mc-shop-card '+(owned?'owned':'locked')+(equipped?' equipped':'')+(mcShopSelected===deck.id?' selected':'');el.setAttribute('aria-pressed',String(mcShopSelected===deck.id));
-              el.innerHTML='<span class="mc-shop-art"><img src="mc-shop-'+mcShopArt[deck.id]+'.webp" alt=""><b>'+deck.name+'</b></span><span class="mc-shop-price">'+(equipped?'✓ Equipada':owned?'✓ Desbloquejat':currentUser.starterProgress&&currentUser.completedGames===0&&deck.id==='movies'?'🎁 Premi inicial':'🪙 '+deck.price.toLocaleString('ca-ES'))+'</span>';
-              el.onclick=()=>{soundManager.play('ui');mcShopSelected=deck.id;renderShopTab()};container.append(el)
+              el.innerHTML='<span class="mc-shop-art"><img src="mc-shop-'+mcShopArt[deck.id]+'.webp" alt=""><b>'+deck.name+'</b></span><span class="mc-shop-price">'+(equipped?'✓ Equipada':owned?'✓ Disponible':currentUser.starterProgress&&currentUser.completedGames===0&&deck.id==='movies'?'🎁 Premi inicial':'🪙 '+deck.price.toLocaleString('ca-ES'))+'</span>';
+              el.onclick=()=>{soundManager.play('ui');mcShopSelected=deck.id;renderShopTab();container.querySelector('[aria-pressed="true"]').focus({preventScroll:true})};container.append(el)
             });
             const d=DECKS[mcShopSelected],owned=currentUser.inventory.decks.includes(d.id),equipped=currentUser.inventory.activeDeck===d.id,firstGift=currentUser.starterProgress&&currentUser.completedGames===0&&d.id==='movies'&&!owned,preview=document.getElementById('mc-shop-preview');
             const missing=Math.max(0,d.price-currentUser.coins);
@@ -509,7 +508,10 @@
 
             // Update Coins UI
             const coinsEl = document.getElementById('display-coins');
-            if (coinsEl) coinsEl.innerText = currentUser.coins;
+            if (coinsEl) {
+                coinsEl.textContent = currentUser.coins.toLocaleString('ca-ES');
+                coinsEl.closest('button').setAttribute('aria-label', 'Botiga, ' + coinsEl.textContent + ' monedes');
+            }
         }
 
         // --- SHOP FUNCTIONS ---
@@ -719,12 +721,17 @@
             if (!container) return;
 
             const unlocked = currentUser.unlockedAchievements || [];
+            const badgeArt = {
+                first_win:'mem-icon-joystick.svg', combo_master:'mem-icon-llamp.svg', flash:'mem-special-rellotge.svg',
+                immortal:'mem-icon-mapa.svg', elephant:'mc-shop-animals.webp', champion:'mem-icon-lliga.svg',
+                big_spender:'mem-icon-carro.svg', millionaire:'mem-icon-trofeu.svg'
+            };
 
             container.innerHTML = `<div class="mc-reward-heading"><img src="mc-record-trophy.webp" alt=""><span><b>Vitrina de reptes</b><small>${unlocked.length} de ${Object.keys(ACHIEVEMENTS).length} aconseguits</small></span></div><div class="mc-reward-grid">` + Object.values(ACHIEVEMENTS).map(ach => {
                 const isUnlocked = unlocked.includes(ach.id);
                 return `
                     <article class="achievement-item mc-reward-tile ${isUnlocked ? 'achievement-unlocked' : 'achievement-locked'}">
-                        <div class="achievement-icon" aria-hidden="true">${ach.icon}</div>
+                        <img class="achievement-icon" alt="" src="${badgeArt[ach.id]}">
                         <div class="achievement-info">
                             <div class="achievement-name">${esc(ach.name)}</div>
                             <div class="achievement-desc">${esc(ach.desc)}</div>
@@ -1169,7 +1176,7 @@
             soundManager.play('ui');
             if (!leagueData[rank]) { rank = 'div5'; if (currentUser) { currentUser.leagueRank = 'div5'; saveUsers(); } }
             currentLeagueView = rank; const tier = leagueData[rank];
-            ['div5', 'div4', 'div3', 'div2', 'div1'].forEach(r => { const btn = document.getElementById(`tab-${r}`); btn.className = (r === rank) ? 'league-nav-btn active' : 'league-nav-btn'; });
+            ['div5', 'div4', 'div3', 'div2', 'div1'].forEach(r => { const btn = document.getElementById(`tab-${r}`); btn.setAttribute('aria-pressed',String(r === rank)); btn.className = (r === rank) ? 'league-nav-btn active' : 'league-nav-btn'; });
             document.getElementById('league-table-title').innerText = tier.name;
             const rivals = tier.rivals; let standings = [];
             if (rank === (currentUser.leagueRank || 'div5')) {
