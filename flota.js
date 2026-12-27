@@ -395,6 +395,7 @@ async function receive(m){if(!m||m.gameCode!=='flota'||m.version!==1||!P.key(m.r
 function back(){if(mode==='online'&&over&&finalVerified&&peerFinalVerified)Recovery?.clear(recoveryId);else persist();clean();mode=null;show('menu');menuState()}
 function openRules(){if(rulesOpen)return;rulesOpen=true;rulesPause=window.RemenaExitHooks.pause();$('rules').showModal()}
 function resumeRules(){if(!rulesOpen)return;rulesOpen=false;window.RemenaExitHooks.resume(rulesPause)}
+$('flotaFullscreen').onclick=()=>window.LaTaula?.toggleFullscreen();
 $('rules').addEventListener('close',resumeRules);$('ruleBtn').onclick=$('menuRules').onclick=openRules;$('ruleClose').onclick=()=>{$('rules').close();resumeRules()};
 $('solo').onclick=()=>show('difficulty');$('online').onclick=()=>onlineStart(invited?'guest':'host');$('forgetSaved').onclick=()=>{if(confirm('Vols oblidar aquesta partida desada?')){Recovery?.clear(recoveryId);menuState()}};document.querySelectorAll('[data-level]').forEach(x=>x.onclick=()=>startSolo(Number(x.dataset.level)));$('backMenu').onclick=back;$('lobbyBack').onclick=back;
 $('inviteLink').onclick=()=> $('inviteLink').select();

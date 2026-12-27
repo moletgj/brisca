@@ -502,3 +502,10 @@ dialog::backdrop{backdrop-filter:blur(4px);background:#012639bb}
 @media(prefers-reduced-motion:reduce){
  #play .cannon-mount .barrel{transition:none!important}
 }
+
+/* A permanent brass-framed fullscreen control, without taking space from the board. */
+.top #headerTitle{flex:1;min-width:0;text-align:center}
+.top #flotaFullscreen{flex:none;display:grid;place-items:center;min-width:42px;width:42px;min-height:42px;height:42px;padding:4px;background:var(--planks);color:#fff3c9;border:2px solid #ffc76c;border-radius:50%;box-shadow:var(--brass)}
+.top #flotaFullscreen svg{width:21px;height:21px}
+.top #flotaFullscreen[aria-pressed=true]{background:var(--navy);color:#ffe49d}
+@media (orientation:landscape){.top #flotaFullscreen{width:36px;height:36px;min-width:36px;min-height:36px}}
