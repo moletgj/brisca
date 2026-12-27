@@ -6,9 +6,9 @@ if(!container||!landing||window!==window.top||!window.LaTaula)return;
 const base=new URL('./',location.href),routes={
  'brisca-online':'online.html?v=63','brisca-ia':'solo.html?v=63',
  'botifarra-online':'botifarra.html?v=41','botifarra-ia':'botifarra.html?mode=solo&v=41',
- impostor:'impostor.html?v=31',veu:'veu.html?v=31',paraula:'paraula.html?v=48',conquesta:'conquesta.html?v=64',farkle:'farkle.html?v=60',memory:'memory.html?v=67','memory-online':'memory-online.html?v=41',flota:'flota.html?v=56','flota-online':'flota.html?mode=online&v=56',qui:'qui.html?v=67','qui-online':'qui.html?mode=online&v=67'
+ impostor:'impostor.html?v=31',veu:'veu.html?v=31',paraula:'paraula.html?v=48',conquesta:'conquesta.html?v=64',farkle:'farkle.html?v=60',sudoku:'sudoku.html?v=68',memory:'memory.html?v=67','memory-online':'memory-online.html?v=41',flota:'flota.html?v=56','flota-online':'flota.html?mode=online&v=56',qui:'qui.html?v=67','qui-online':'qui.html?mode=online&v=67'
 };
-const names={'brisca-online':'Brisca en línia','brisca-ia':'Brisca contra la màquina','botifarra-online':'Botifarra en línia','botifarra-ia':'Botifarra contra la màquina',impostor:'L’Impostor',veu:'La Veu al Revés',paraula:'Paraula prohibida',conquesta:'Conquesta',farkle:'Farkle',memory:'Memory Colibrí','memory-online':'Memory Colibrí en línia',flota:'Enfonsa la flota!','flota-online':'Enfonsa la flota! en línia',qui:'Qui s’amaga?','qui-online':'Qui s’amaga? en línia'};
+const names={'brisca-online':'Brisca en línia','brisca-ia':'Brisca contra la màquina','botifarra-online':'Botifarra en línia','botifarra-ia':'Botifarra contra la màquina',impostor:'L’Impostor',veu:'La Veu al Revés',paraula:'Paraula prohibida',conquesta:'Conquesta',farkle:'Farkle',sudoku:'Sudoku de fruites',memory:'Memory Colibrí','memory-online':'Memory Colibrí en línia',flota:'Enfonsa la flota!','flota-online':'Enfonsa la flota! en línia',qui:'Qui s’amaga?','qui-online':'Qui s’amaga? en línia'};
 let frame=null,activeRoute=null,exitPending=null;
 // Common, game-themed pause/menu sheet. Hosted in the persistent outer document,
 // while its trigger replaces the existing header control in each playable child.
@@ -38,7 +38,7 @@ const family=r=>r.split('-')[0];
 const visible=e=>!!e&&!e.hidden&&e.getClientRects().length>0;
 const menuSelector={
  'brisca-ia':'#settings','brisca-online':'#settings','botifarra-ia':'#settings','botifarra-online':'#settings',
- flota:'#return','flota-online':'#return',farkle:'#reset',paraula:'#reset',memory:'.mc-play-return','memory-online':'#remena',
+ flota:'#return','flota-online':'#return',farkle:'#reset',sudoku:'[data-a=settings]',paraula:'#reset',memory:'.mc-play-return','memory-online':'#remena',
  impostor:'main .line.top .remena-impostor-exit',veu:'#screen .remena-veu-exit'
 };
 const isActive=(r,d)=>{
@@ -73,6 +73,7 @@ function renderGameMenu(view='menu'){
   add('▶ Continua la partida',()=>closeGameMenu(true),'primary');
   const nativeOptions=route.startsWith('brisca')||route.startsWith('botifarra')?'#settings':route.startsWith('flota')?'#ruleBtn':route==='farkle'?'#rules':route==='impostor'?'[data-a=help]':null;
   if(nativeOptions&&visible(f.contentDocument.querySelector(nativeOptions)))add(route.startsWith('brisca')||route.startsWith('botifarra')?'Configuració i opcions':'Com s’hi juga?',()=>{closeGameMenu(true);childClick(f,nativeOptions)});
+  if(route==='sudoku')add('Com s’hi juga?',()=>{closeGameMenu(true);childCall(f,'sudokuRules')});
   if(route==='memory')add('Ajuda de la partida',()=>{closeGameMenu(true);childCall(f,'showGameHelp')});
   if(route==='memory'&&f.contentDocument.querySelector('#hud-music-toggle'))add('Canvia el so',()=>{childClick(f,'#hud-music-toggle');renderGameMenu()});
   if(route==='impostor'&&visible(f.contentDocument.querySelector('[data-a=sound]')))add('Canvia el so',()=>{closeGameMenu(true);childClick(f,'[data-a=sound]')});
@@ -86,6 +87,7 @@ function renderGameMenu(view='menu'){
    if(route==='memory'){if(childCall(f,'requestExit'))childCall(f,'askQuitGame');return}
    if(route==='memory-online'){childClick(f,'#resultBack');return}
    if(route==='farkle')childClick(f,'#reset');
+   if(route==='sudoku')childCall(f,'sudokuMenu');
   });
   add('‹ Tots els jocs de Remena!',()=>{closeGameMenu(true);requestExit()},'leave');
  }
@@ -168,14 +170,14 @@ exitDialog.querySelector('.no').addEventListener('click',()=>settleExit(false));
 
 function identify(u){
  if(u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return null;
- const n=u.pathname.slice(base.pathname.length);if(n==='online.html')return 'brisca-online';if(n==='solo.html')return 'brisca-ia';if(n==='botifarra.html')return u.searchParams.get('mode')==='solo'?'botifarra-ia':'botifarra-online';if(n==='impostor.html')return 'impostor';if(n==='veu.html')return 'veu';if(n==='paraula.html')return 'paraula';if(n==='conquesta.html')return 'conquesta';if(n==='farkle.html')return 'farkle';if(n==='memory.html')return 'memory';if(n==='memory-online.html')return 'memory-online';if(n==='qui.html')return u.searchParams.get('mode')==='online'||u.hash.includes('game=qui')?'qui-online':'qui';if(n==='flota.html')return u.searchParams.get('mode')==='online'||u.hash.includes('game=flota')?'flota-online':'flota';return null
+ const n=u.pathname.slice(base.pathname.length);if(n==='online.html')return 'brisca-online';if(n==='solo.html')return 'brisca-ia';if(n==='botifarra.html')return u.searchParams.get('mode')==='solo'?'botifarra-ia':'botifarra-online';if(n==='impostor.html')return 'impostor';if(n==='veu.html')return 'veu';if(n==='paraula.html')return 'paraula';if(n==='conquesta.html')return 'conquesta';if(n==='farkle.html')return 'farkle';if(n==='sudoku.html')return 'sudoku';if(n==='memory.html')return 'memory';if(n==='memory-online.html')return 'memory-online';if(n==='qui.html')return u.searchParams.get('mode')==='online'||u.hash.includes('game=qui')?'qui-online':'qui';if(n==='flota.html')return u.searchParams.get('mode')==='online'||u.hash.includes('game=flota')?'flota-online':'flota';return null
 }
 function releaseFrame(f){if(!f)return;if(menuState?.f===f)closeGameMenu(false);try{f.contentWindow?.pauseAudio?.()}catch{}f.remove();window.RemenaTelemetry?.abandonAll()}
 function showPortal(change=true){
  if(exitPending){exitPending=null;exitDialog.close()}
  const old=frame;frame=null;activeRoute=null;releaseFrame(old);
  container.hidden=true;landing.hidden=false;landing.inert=false;document.body.classList.remove('taula-game-open');refreshRecovery();
- if(change){const u=new URL(base);u.searchParams.set('v','67');if(new URL(location.href).searchParams.has('app'))u.searchParams.set('app','1');history.replaceState({taulaHome:true},'',u)}
+ if(change){const u=new URL(base);u.searchParams.set('v','68');if(new URL(location.href).searchParams.has('app'))u.searchParams.set('app','1');history.replaceState({taulaHome:true},'',u)}
 }
 function openGame(route,hash='',change=true,profileChecked=false){
  if(!Object.hasOwn(routes,route))return false;
@@ -188,12 +190,12 @@ function openGame(route,hash='',change=true,profileChecked=false){
  let f=frame=document.createElement('iframe');f.title=names[route];f.allowFullscreen=true;f.setAttribute('allow',route==='veu'?'microphone; fullscreen':'fullscreen');f.src=u.href;
  f.addEventListener('load',()=>{if(frame!==f)return;try{const current=new URL(f.contentWindow.location.href);if(current.origin===base.origin&&current.pathname===base.pathname){showPortal();return}f.contentWindow.LaTaula?.syncFullscreen();installGameMenu(f,route)}catch{}});
  container.append(f);
- if(change){const a=new URL(base);a.searchParams.set('v','67');a.searchParams.set('joc',route);a.hash=hash;if(new URL(location.href).searchParams.has('app'))a.searchParams.set('app','1');if(history.state?.taulaGame)history.replaceState({taulaGame:route},'',a);else history.pushState({taulaGame:route},'',a)}
+ if(change){const a=new URL(base);a.searchParams.set('v','68');a.searchParams.set('joc',route);a.hash=hash;if(new URL(location.href).searchParams.has('app'))a.searchParams.set('app','1');if(history.state?.taulaGame)history.replaceState({taulaGame:route},'',a);else history.pushState({taulaGame:route},'',a)}
  return true
 }
 function openLink(href){let u;try{u=new URL(href,base)}catch{return false}const r=identify(u);return r?openGame(r,u.hash,true):false}
 Object.assign(window.LaTaula,{isShell:true,openLink,exitGame:requestExit,requestExit});
 landing.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target==='_blank')return;if(openLink(a.href)){e.preventDefault();e.stopPropagation()}},true);
-window.addEventListener('popstate',()=>{const u=new URL(location.href),r=u.searchParams.get('joc');if(frame&&r!==activeRoute){const back=new URL(base);back.searchParams.set('v','67');back.searchParams.set('joc',activeRoute);try{const current=new URL(frame.contentWindow.location.href);back.hash=current.hash}catch{}if(u.searchParams.has('app'))back.searchParams.set('app','1');history.pushState({taulaGame:activeRoute},'',back);requestExit(()=>{if(r&&Object.hasOwn(routes,r))openGame(r,u.hash,true);else showPortal(true)});return}if(!r||!Object.hasOwn(routes,r)){showPortal(false);return}if(activeRoute!==r)openGame(r,u.hash,false)});
+window.addEventListener('popstate',()=>{const u=new URL(location.href),r=u.searchParams.get('joc');if(frame&&r!==activeRoute){const back=new URL(base);back.searchParams.set('v','68');back.searchParams.set('joc',activeRoute);try{const current=new URL(frame.contentWindow.location.href);back.hash=current.hash}catch{}if(u.searchParams.has('app'))back.searchParams.set('app','1');history.pushState({taulaGame:activeRoute},'',back);requestExit(()=>{if(r&&Object.hasOwn(routes,r))openGame(r,u.hash,true);else showPortal(true)});return}if(!r||!Object.hasOwn(routes,r)){showPortal(false);return}if(activeRoute!==r)openGame(r,u.hash,false)});
 const launch=new URL(location.href),r=launch.searchParams.get('joc');if(r&&Object.hasOwn(routes,r)){history.replaceState({taulaGame:r},'',launch);openGame(r,launch.hash,false)}else {history.replaceState({taulaHome:true},'',launch);refreshRecovery()}
 })();
