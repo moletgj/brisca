@@ -93,7 +93,7 @@
                </div>`;
             let content=tabs;
             if(isSettings){
-                content+='<div class="mc-paper-box mc-profile-card"><h3>Perfil del jugador</h3><div class="mc-avatar-choose"><button aria-label="Avatar anterior" onclick="mcCycleAvatar(-1)">‹</button><div class="mc-avatar-big" aria-label="Avatar">'+esc(currentUser.avatar)+'</div><button aria-label="Avatar següent" onclick="mcCycleAvatar(1)">›</button></div><div class="mc-name-ribbon">'+esc(currentUser.name)+'</div><div class="mc-rank-label">'+esc(getRankName(getUserRank(currentUser)))+'</div><button class="mc-cta green" onclick="openUserModal()">Canvia perfil</button></div><div class="mc-paper-box mc-audio-card"><div><b>♫ Efectes de so</b><button type="button" class="mc-switch '+(soundManager.sfxEnabled?'on':'')+'" role="switch" aria-checked="'+soundManager.sfxEnabled+'" aria-label="Efectes de so" onclick="toggleSfx();renderSettingsTab()"><i></i></button></div><label>Volum <input type="range" min="0" max="1" step="0.1" value="'+soundManager.sfxVol+'" oninput="updateSfxVolume(this.value)"></label></div>';
+                content+='<div class="mc-paper-box mc-profile-card"><h3>Perfil del jugador</h3><div class="mc-avatar-choose"><button aria-label="Avatar anterior" onclick="mcCycleAvatar(-1)">‹</button><div class="mc-avatar-big" aria-label="Avatar">'+esc(currentUser.avatar)+'</div><button aria-label="Avatar següent" onclick="mcCycleAvatar(1)">›</button></div><div class="mc-name-ribbon">'+esc(currentUser.name)+'</div><div class="mc-rank-label">'+esc(getRankName(getUserRank(currentUser)))+'</div><button type="button" class="mc-cta green" onclick="openRenameUserModal()">✎ Edita el nom</button><button type="button" class="mc-cta" onclick="openUserModal()">Canvia jugador</button></div><div class="mc-paper-box mc-audio-card"><div><b>♫ Efectes de so</b><button type="button" class="mc-switch '+(soundManager.sfxEnabled?'on':'')+'" role="switch" aria-checked="'+soundManager.sfxEnabled+'" aria-label="Efectes de so" onclick="toggleSfx();renderSettingsTab()"><i></i></button></div><label>Volum <input type="range" min="0" max="1" step="0.1" value="'+soundManager.sfxVol+'" oninput="updateSfxVolume(this.value)"></label></div>';
             } else {
                 const helpChapter=(art,title,subtitle,body,open=false)=>`<details class="mc-help-chapter" ${open?'open':''}><summary><img src="${art}" alt=""><span><b>${title}</b><small>${subtitle}</small></span><i aria-hidden="true">⌄</i></summary><div class="mc-help-copy">${body}</div></details>`;
                 const mode=(art,title,desc)=>`<div class="mc-help-entry"><img src="${art}" alt=""><div><b>${title}</b><p>${desc}</p></div></div>`;
@@ -432,7 +432,8 @@
         function memTelemetry(name,...args){try{return parent!==window&&parent.location.origin===location.origin?parent.RemenaTelemetry?.[name]?.(...args):null}catch{return null}}
         function memEnd(done){if(memoryToken){memTelemetry(done?'finish':'abandon',memoryToken);memoryToken=null}}
         window.addEventListener('pagehide',()=>{memEnd(false);clearAllTimeouts();clearInterval(gameState.timer)});
-        function loadUsers(){const stored=safeRead('mem_users_v5',[]);savedUsers=(Array.isArray(stored)?stored:[]).slice(0,40).map(normalizeUser);if(!savedUsers.length)savedUsers=[newUserProfile({name:'Jugador 1',avatar:'🐶'})];const idx=num(localStorage.getItem('mem_last_idx'),0,savedUsers.length-1,0);currentUser=savedUsers[idx];if(!currentUser.leagueRivalsData)initLeagueSeason();saveUsers();updateProfileUI();}
+        function initialMemoryName(){try{return cleanName(localStorage.getItem('remena-player-alias-v1')?.trim()||'Jugador 1')}catch{return 'Jugador 1'}}
+        function loadUsers(){const stored=safeRead('mem_users_v5',[]);savedUsers=(Array.isArray(stored)?stored:[]).slice(0,40).map(normalizeUser);if(!savedUsers.length)savedUsers=[newUserProfile({name:initialMemoryName(),avatar:'🐶'})];const idx=num(localStorage.getItem('mem_last_idx'),0,savedUsers.length-1,0);currentUser=savedUsers[idx];if(!currentUser.leagueRivalsData)initLeagueSeason();saveUsers();updateProfileUI();}
         function initLeagueSeason() {
             const rKey = currentUser.leagueRank || 'div5';
             const tier = leagueData[rKey];
@@ -1774,7 +1775,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
                 }
             }
 
-            updateHUD();if (gameState.matches === gameState.totalPairs) {gameState.locked=true;setGameTimeout(() => gameOver('win'), 500);} else {resetTurn(true, player);if(gameState.activeItems.tournamentShuffle&&gameState.shuffleTriggered&&!gameState.shuffleDone)gameState.locked=true;if(player==='cpu'&&gameState.mode==='vs'){gameState.locked=true;setGameTimeout(aiMove1,700);} }
+            updateHUD();if (gameState.matches === gameState.totalPairs) {gameState.locked=true;setGameTimeout(() => gameOver('win'), 500);} else {resetTurn(true, player);if(gameState.activeItems.tournamentShuffle&&gameState.shuffleTriggered&&!gameState.shuffleDone)gameState.locked=true;if(player==='cpu'&&gameState.mode==='vs'){gameState.locked=true;setGameTimeout(aiMove1,gameState.type==='league'?350:700);} }
         }
 
         // Earthquake shuffle for Crazy Cup Round 3
@@ -1848,30 +1849,25 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
                     }
                 }
             }
-            setGameTimeout(() => { c1.el.classList.remove('flipped', 'shake'); c2.el.classList.remove('flipped', 'shake');for(const c of [c1,c2])c.el.setAttribute('aria-label','Carta '+(c.boardIdx+1)); resetTurn(false, player); }, 1000);
+            setGameTimeout(() => { c1.el.classList.remove('flipped', 'shake'); c2.el.classList.remove('flipped', 'shake');for(const c of [c1,c2])c.el.setAttribute('aria-label','Carta '+(c.boardIdx+1)); resetTurn(false, player); }, gameState.type==='league'&&player==='cpu'?850:1000);
         }
 
         function resetTurn(matched, player) {
             gameState.flipped = [];
 
-            // Only unlock immediately if NOT switching turns (due to announcer/AI delay)
-            if (matched) {
-                gameState.locked = false;
-            }
-
+            // The ribbon is persistent and never owns the input lock.
+            // After a miss, the two cards are already face down here.
             if (gameState.mode === 'vs') {
                 if (!matched) {
                     gameState.turn = (player === 'p1') ? 'cpu' : 'p1';
-                    showTurnNotification(gameState.turn);
-                    // Announcer will handle unlocking if turn is p1
-                    // If turn is cpu, aiMove1 will follow
+                    gameState.locked = gameState.turn === 'cpu';
+                    showTurnNotification();
                     if (gameState.turn === 'cpu') {
-                        gameState.locked = true;
                         processAIMemoryDecay();
-                        setGameTimeout(aiMove1, 1500); // Wait for announcer
+                        setGameTimeout(aiMove1, gameState.type === 'league' ? 350 : 600);
                     }
                 } else {
-                    gameState.locked = false;
+                    gameState.locked = gameState.turn === 'cpu';
                 }
                 updateHUD();
             } else if (gameState.mode === 'local') {
@@ -1907,17 +1903,9 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
             announcer.style.display = 'flex';
         }
 
-        function showTurnNotification(turn) {
+        function showTurnNotification() {
             updateTurnRibbon();
-
-            // Preserve the original turn-transition timing and input locks.
-            gameState.locked = true;
-            setGameTimeout(() => soundManager.play('ui'), 50);
-            setGameTimeout(() => {
-                setGameTimeout(() => {
-                    gameState.locked = false;
-                }, 500);
-            }, 1200);
+            soundManager.play('ui');
         }
 
         function processAIMemoryDecay() { const maxMem = gameState.aiStats.mem; if (gameState.aiMemory.length > maxMem) gameState.aiMemory = gameState.aiMemory.slice(0, maxMem); gameState.aiMemory = gameState.aiMemory.filter(m => Math.random() > gameState.aiStats.forget); }
@@ -1956,7 +1944,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
                 flipCard(pick.boardIdx, 'cpu');
                 gameState.aiTargetId = null;
             }
-            setGameTimeout(aiMove2, 1000);
+            setGameTimeout(aiMove2, gameState.type === 'league' ? 650 : 1000);
         }
         function aiMove2() {
             if(!gameState.active||gameState.turn!=='cpu'||!gameState.flipped.length)return;
@@ -2111,15 +2099,14 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
             if (userPos <= 1 && currentRank !== 'div1') action = 'promote';
             if (userPos >= 4 && currentRank !== 'div5') action = 'relegate';
             let newRank = currentRank;
-            let icon = '😐';
             let title = 'PERMANÈNCIA';
-            let badgeText = "Et mantens";
+            let badgeText = "Et mantens a " + leagueData[currentRank].name;
             let badgeClass = "status-stay";
             let isGood = false;
             if (action === 'promote') {
                 newRank = divisions[currentIdx + 1];
                 currentUser.leagueRank = newRank;
-                icon = '🚀'; title = 'ASCENS!';
+                title = 'ASCENS!';
                 badgeText = `Puja a ${leagueData[newRank].name}`;
                 badgeClass = "status-up";
                 isGood = true;
@@ -2129,7 +2116,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
             } else if (action === 'relegate') {
                 newRank = divisions[currentIdx - 1];
                 currentUser.leagueRank = newRank;
-                icon = '📉'; title = 'DESCENS';
+                title = 'DESCENS';
                 badgeText = `Baixa a ${leagueData[newRank].name}`;
                 badgeClass = "status-down";
                 soundManager.play('lose');
@@ -2137,9 +2124,11 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
             initLeagueSeason(); // Reset points and rivals for NEW season
             saveUsers();
             const sModal = document.getElementById('season-end-modal');
-            document.getElementById('season-icon').innerText = icon;
+            sModal.dataset.outcome=action;
             document.getElementById('season-title').innerText = title;
-            document.getElementById('season-title').style.color = isGood ? '#2ED573' : (action === 'relegate' ? '#FF4757' : '#2F3542');
+            document.getElementById('season-user-position').textContent=(userPos+1)+' de '+standings.length;
+            document.getElementById('season-user-points').textContent=String(standings[userPos].p);
+            document.getElementById('season-icon').src=action==='promote'?'mc-record-trophy.webp':'mc-home-league.webp';
             const badge = document.getElementById('season-badge');
             badge.innerText = badgeText; badge.className = `status-badge ${badgeClass}`;
             const tbody = document.getElementById('season-standings-body');
@@ -2147,11 +2136,16 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
             standings.forEach((s, i) => {
                 const tr = document.createElement('tr');
                 if (s.isUser) tr.className = 'season-row-user';
-                tr.innerHTML = `<td class="season-pos">${i + 1}</td><td class="season-team">${esc(s.a)} ${esc(s.n)}</td><td class="season-pts">${s.p}</td>`;
+                tr.innerHTML = `<td class="season-pos"><span class="season-rank rank-place-${i+1}">${i+1}</span></td><td class="season-team"><span class="season-avatar" aria-hidden="true">${esc(s.a)}</span><span class="season-team-name">${esc(s.n)}</span>${s.isUser?'<small class="season-you">TU</small>':''}</td><td class="season-pts">${s.p}</td>`;
                 tbody.appendChild(tr);
             });
             sModal.style.display = 'flex';
-            if (isGood) { startConfetti(); startFireworks(); }
+            sModal.querySelector('.modal-box').scrollTop=0;
+            if (isGood) {
+                // A short celebration leaves the result readable afterward.
+                startConfetti();
+                setGameTimeout(()=>{if(sModal.style.display==='flex')stopConfetti()},1500);
+            }
         }
         function closeSeasonModal() { document.getElementById('season-end-modal').style.display = 'none'; stopConfetti(); openLeagueTable(); }
 
@@ -2282,6 +2276,51 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
         function openUserModalFromProfile() {
             closeProfileModal();
             openUserModal();
+        }
+
+        let renameReturnToProfile = false;
+        function openRenameUserModal() {
+            if(gameState.active)return;
+            soundManager.play('ui');
+            const profile=document.getElementById('profile-modal');
+            renameReturnToProfile=profile.style.display==='flex';
+            if(renameReturnToProfile)profile.style.display='none';
+            const input=document.getElementById('rename-user-input');
+            input.value=currentUser.name;
+            document.getElementById('rename-user-error').textContent='';
+            document.getElementById('rename-user-modal').style.display='flex';
+            input.focus();input.select();
+        }
+        function closeRenameUserModal() {
+            document.getElementById('rename-user-modal').style.display='none';
+            if(renameReturnToProfile)openProfileModal();
+            renameReturnToProfile=false;
+        }
+        function saveRenamedUser(event) {
+            event.preventDefault();
+            const input=document.getElementById('rename-user-input');
+            const error=document.getElementById('rename-user-error');
+            const value=input.value.replace(/[<>&\u0000-\u001f]/g,'').trim();
+            if(!value){error.textContent='Escriu un nom.';input.focus();return}
+            const name=cleanName(value), previous=currentUser.name;
+            if(savedUsers.some(u=>u!==currentUser&&u.name.toLocaleLowerCase()===name.toLocaleLowerCase())){error.textContent='Ja hi ha un altre jugador amb aquest nom.';input.focus();return}
+            if(name!==previous){
+                // Old records use the displayed name as their identifier. Keep every
+                // record intact apart from the name, without merging ambiguous profiles.
+                if(!savedUsers.some(u=>u!==currentUser&&u.name===previous)){
+                    for(const mode of ['classic','time','survival'])for(const size of ['small','medium','large']){
+                        const key='mem_rank_'+mode+'_'+size,list=safeRead(key,[]);
+                        if(Array.isArray(list)&&list.some(r=>r&&r.name===previous)){
+                            localStorage.setItem(key,JSON.stringify(list.map(r=>r&&r.name===previous?{...r,name}:r)));
+                        }
+                    }
+                }
+                currentUser.name=name;
+                saveUsers();
+                updateProfileUI();
+                renderSettingsTab();
+            }
+            closeRenameUserModal();
         }
 
         function renderProfileTrophies() {
@@ -2593,7 +2632,6 @@ function mcExit(){try{if(parent!==window&&parent.LaTaula?.requestExit){parent.La
 // Every secondary menu lives in the same illustrated world as the main game.
 const mcSceneArt={
  'profile-modal':'mc-record-trophy.webp',
- 'season-end-modal':'mc-record-trophy.webp',
  'modal-overlay':'mc-record-trophy.webp','exit-modal':'mc-home-quick.webp',
  'game-help-modal':'mc-home-quick.webp','ranking-overlay':'mc-records-title.webp',
  'shop-modal':'mc-shop-title.webp',

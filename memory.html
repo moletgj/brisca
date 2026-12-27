@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ca">
 
-<head><script src="taula-entry.js?v=67"></script>
+<head><script src="taula-entry.js?v=74"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Memory Colibrí - Lliga Pro & 1vs1</title>
     
-    <link rel="stylesheet" href="taula-ui.css"><link rel="stylesheet" href="memory.css?v=67">
+    <link rel="stylesheet" href="taula-ui.css"><link rel="stylesheet" href="memory.css?v=74">
 
 <style>.portal-return,.veu-portal,#portalHome,#returnPortal,a#return,header>a.circle[href="./"],#exitBtn,#leaveLan,#leaveResult{display:none!important}</style></head>
 
@@ -206,7 +206,7 @@
                 </thead>
                 <tbody id="league-tbody"></tbody>
             </table>
-            <div style="font-size:0.75rem; color:#888; margin-bottom:10px; text-align:center;"><span
+            <div class="mc-league-legend"><span
                     style="color:#2ED573">●</span> Ascens (Top 2) &nbsp;&nbsp; <span style="color:#FF4757">●</span>
                 Descens (últims 2)</div>
             <div id="league-action-area"><button class="mc-cta" onclick="playLeagueMatch()">⚔ Juga la partida</button></div>
@@ -214,19 +214,28 @@
         </div>
     </div>
 
-    <div id="season-end-modal" class="modal-overlay">
+    <div id="season-end-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="season-title">
         <div class="modal-box">
-            <div class="season-header">
-                <span id="season-icon" class="season-result-icon">🎉</span>
-                <div id="season-title" class="season-result-title">ASCENS!</div>
-                <div id="season-badge" class="status-badge status-up">Puja a 4a Div</div>
-            </div>
-            <p style="color:#666; font-size:0.9rem; margin-bottom:10px;">CLASSIFICACIÓ FINAL</p>
-            <table class="season-summary-table">
-                <tbody id="season-standings-body"></tbody>
-            </table>
-            <p id="season-desc" class="season-result-desc" style="display:none">...</p>
-            <button class="btn-game btn-action" onclick="closeSeasonModal()">NOVA TEMPORADA</button>
+            <section class="season-header" aria-label="Resultat de la temporada">
+                <img id="season-icon" src="mc-record-trophy.webp" alt="" class="season-trophy-art">
+                <div class="season-header-copy">
+                    <span class="season-kicker">Temporada completada</span>
+                    <h2 id="season-title" class="season-result-title">ASCENS!</h2>
+                    <div id="season-badge" class="status-badge status-up">Puges a 4a Divisió</div>
+                </div>
+                <div class="season-stats">
+                    <div><small>Posició final</small><strong id="season-user-position">1r de 6</strong></div>
+                    <div><small>Punts</small><strong id="season-user-points">0</strong></div>
+                </div>
+            </section>
+            <section class="season-classification" aria-labelledby="season-classification-title">
+                <h3 id="season-classification-title">Classificació final</h3>
+                <table class="season-summary-table">
+                    <thead><tr><th scope="col">Pos.</th><th scope="col">Jugador</th><th scope="col">Pts.</th></tr></thead>
+                    <tbody id="season-standings-body"></tbody>
+                </table>
+            </section>
+            <div class="season-footer"><button type="button" class="btn-game btn-action" onclick="closeSeasonModal()">Nova temporada ›</button></div>
         </div>
     </div>
 
@@ -317,6 +326,7 @@
                 <div class="mc-passport-name">
                     <div class="mc-passport-kicker">EL TEU JUGADOR</div>
                     <div id="profile-name-display" class="profile-name">Jugador</div>
+                    <button type="button" class="mc-rename-name" onclick="openRenameUserModal()">✎ Edita el nom</button>
                     <div id="profile-rank-badge" class="rank-badge-display badge-bronze">BRONZE</div>
                 </div>
             </div>
@@ -369,6 +379,21 @@
                     <button class="mc-cta green" type="button" onclick="createNewUser()">Crea el perfil</button>
                 </section>
             </div>
+        </div>
+    </div>
+
+    <div id="rename-user-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="mc-rename-title">
+        <div class="modal-box">
+            <form class="mc-side-card mc-confirm-card mc-rename-form" onsubmit="saveRenamedUser(event)">
+                <span class="mc-deck-kicker">El teu perfil</span>
+                <h2 id="mc-rename-title">Canvia el teu nom</h2>
+                <label for="rename-user-input">Nom del jugador</label>
+                <input type="text" id="rename-user-input" maxlength="32" autocomplete="off" oninput="document.getElementById('rename-user-error').textContent=''" required aria-describedby="rename-user-error">
+                <small>Conservaràs les monedes, els rècords i el progrés.</small>
+                <p id="rename-user-error" role="alert"></p>
+                <button type="submit" class="btn-game btn-action">Desa el nom</button>
+                <button type="button" class="btn-game btn-cancel" onclick="closeRenameUserModal()">Cancel·la</button>
+            </form>
         </div>
     </div>
 
@@ -491,4 +516,4 @@
         </div>
     </div>
 
-    <dialog id="online-mode-choice" aria-label="Com vols jugar el duel?"><div class="mo-choice-head"><button class="mo-choice-back" onclick="this.closest('dialog').close()" aria-label="Enrere">‹ Enrere</button><img src="mc-logo-small.webp" alt="Memory Colibrí"></div><div class="mo-choice-inner"><img class="mo-choice-hero" src="mc-duel-hero.webp" alt="Guineu contra camaleó"><h2 class="mc-sub-sign">Tria com jugar</h2><button class="mo-choice-tile" onclick="this.closest('dialog').close();openGameSetup('local')"><img src="mc-duel-classic.webp" alt=""><span><b>Mateix dispositiu</b><small>Dos jugadors, un mòbil</small></span><i>›</i></button><button class="mo-choice-tile online" onclick="this.closest('dialog').close();document.getElementById('mo-link').click()"><img src="mc-home-duel.webp" alt=""><span><b>En línia</b><small>Convida un amic per URL o QR</small></span><i>›</i></button></div></dialog><a id="mo-link" hidden href="memory-online.html?v=41">En línia</a><style>#online-mode-choice{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:8px 12px;color:#fff4d4;background:linear-gradient(#0b826d11,#06574b22),url('memory-bg.webp') center/cover no-repeat,#22564b;border:0;box-sizing:border-box;overflow:auto}#online-mode-choice::backdrop{background:#053d31bb}.mo-choice-head{display:flex;align-items:center;gap:12px;max-width:620px;margin:auto}.mo-choice-head img{height:45px;object-fit:contain;max-width:55%}.mo-choice-back{min-height:44px;background:linear-gradient(#fff0cc,#e1bc79);border:3px ridge #e4b761;color:#422b18;border-radius:12px;font-weight:bold;padding:4px 10px}.mo-choice-inner{width:min(100%,470px);margin:8px auto;display:grid;gap:10px;text-align:center}.mo-choice-hero{width:100%;height:clamp(110px,29vh,235px);object-fit:contain}.mo-choice-tile{width:100%;min-height:94px;display:grid;grid-template-columns:33% 1fr 24px;align-items:center;gap:7px;background:linear-gradient(#2c9364,#146354);border:4px ridge #f4cb83;border-radius:18px;box-shadow:0 6px #003d32aa;color:#fff4d4;padding:7px;text-align:left}.mo-choice-tile.online{background:linear-gradient(#e9c76b,#a9712e);color:#472b15}.mo-choice-tile img{width:100%;height:78px;object-fit:cover;border-radius:10px}.mo-choice-tile b{font-size:clamp(17px,5vw,25px);display:block}.mo-choice-tile small{font-size:12px;display:block;margin-top:3px}.mo-choice-tile i{font-size:28px}.mo-choice-inner h2{margin:0 auto}@media(orientation:landscape) and (max-height:540px){.mo-choice-head img{height:36px}.mo-choice-inner{width:min(100%,740px);display:grid;grid-template-columns:1fr 1.15fr;gap:6px;align-items:center}.mo-choice-hero{grid-column:1;grid-row:1/4;height:240px}.mo-choice-inner h2,.mo-choice-tile{grid-column:2}.mo-choice-tile{min-height:67px}.mo-choice-tile img{height:60px}}</style><script src="taula-ui.js?v=31"></script><script src="memory-assets.js"></script><script src="memory.js?v=67"></script></body></html>
+    <dialog id="online-mode-choice" aria-label="Com vols jugar el duel?"><div class="mo-choice-head"><button class="mo-choice-back" onclick="this.closest('dialog').close()" aria-label="Enrere">‹ Enrere</button><img src="mc-logo-small.webp" alt="Memory Colibrí"></div><div class="mo-choice-inner"><img class="mo-choice-hero" src="mc-duel-hero.webp" alt="Guineu contra camaleó"><h2 class="mc-sub-sign">Tria com jugar</h2><button class="mo-choice-tile" onclick="this.closest('dialog').close();openGameSetup('local')"><img src="mc-duel-classic.webp" alt=""><span><b>Mateix dispositiu</b><small>Dos jugadors, un mòbil</small></span><i>›</i></button><button class="mo-choice-tile online" onclick="this.closest('dialog').close();document.getElementById('mo-link').click()"><img src="mc-home-duel.webp" alt=""><span><b>En línia</b><small>Convida un amic per URL o QR</small></span><i>›</i></button></div></dialog><a id="mo-link" hidden href="memory-online.html?v=41">En línia</a><style>#online-mode-choice{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:8px 12px;color:#fff4d4;background:linear-gradient(#0b826d11,#06574b22),url('memory-bg.webp') center/cover no-repeat,#22564b;border:0;box-sizing:border-box;overflow:auto}#online-mode-choice::backdrop{background:#053d31bb}.mo-choice-head{display:flex;align-items:center;gap:12px;max-width:620px;margin:auto}.mo-choice-head img{height:45px;object-fit:contain;max-width:55%}.mo-choice-back{min-height:44px;background:linear-gradient(#fff0cc,#e1bc79);border:3px ridge #e4b761;color:#422b18;border-radius:12px;font-weight:bold;padding:4px 10px}.mo-choice-inner{width:min(100%,470px);margin:8px auto;display:grid;gap:10px;text-align:center}.mo-choice-hero{width:100%;height:clamp(110px,29vh,235px);object-fit:contain}.mo-choice-tile{width:100%;min-height:94px;display:grid;grid-template-columns:33% 1fr 24px;align-items:center;gap:7px;background:linear-gradient(#2c9364,#146354);border:4px ridge #f4cb83;border-radius:18px;box-shadow:0 6px #003d32aa;color:#fff4d4;padding:7px;text-align:left}.mo-choice-tile.online{background:linear-gradient(#e9c76b,#a9712e);color:#472b15}.mo-choice-tile img{width:100%;height:78px;object-fit:cover;border-radius:10px}.mo-choice-tile b{font-size:clamp(17px,5vw,25px);display:block}.mo-choice-tile small{font-size:12px;display:block;margin-top:3px}.mo-choice-tile i{font-size:28px}.mo-choice-inner h2{margin:0 auto}@media(orientation:landscape) and (max-height:540px){.mo-choice-head img{height:36px}.mo-choice-inner{width:min(100%,740px);display:grid;grid-template-columns:1fr 1.15fr;gap:6px;align-items:center}.mo-choice-hero{grid-column:1;grid-row:1/4;height:240px}.mo-choice-inner h2,.mo-choice-tile{grid-column:2}.mo-choice-tile{min-height:67px}.mo-choice-tile img{height:60px}}</style><script src="taula-ui.js?v=31"></script><script src="memory-assets.js"></script><script src="memory.js?v=74"></script></body></html>
