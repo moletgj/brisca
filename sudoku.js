@@ -19,17 +19,18 @@ const fruit=(d)=>d?`<span aria-hidden="true" class="fruit fruit-${d}"></span>`:'
 const small=(a,k,label)=>`<button type="button" class="stone square" data-a="${a}" aria-label="${label}" title="${label}">${icon(k)}</button>`;
 const Btn=(a,k,label,skin='cream')=>`<button type="button" class="stone big ${skin}" data-a="${a}">${icon(k,25)}<span>${label}</span></button>`;
 const statusBadge=()=>`<span class="stone badge total-stars">${star()} <b>${stars()}</b></span>`;
+const resumeId=()=>{const preferred=p.recent;if(preferred&&p.runs[preferred]&&!p.runs[preferred].done)return preferred;return Object.keys(p.runs).filter(k=>!p.runs[k].done).sort((a,b)=>(p.runs[b].updated||0)-(p.runs[a].updated||0))[0]||null};
 const home=()=>`<section class="view home" aria-label="Sudoku de fruites">
  <header class="home-top"><button class="stone back-portal" data-a="portal">${icon('back',19)} Remena!</button>${small('fullscreen','full','Pantalla completa')}</header>
  <h1 class="hero-title">Sudoku<br>de fruites</h1>
- <div class="home-actions">${Btn('adventure','compass','Aventura','gold')}${Btn('free','grid','Partida lliure')}${Btn('daily','calendar','Repte diari','coral')}${p.recent&&p.runs[p.recent]&&!p.runs[p.recent].done?Btn('continue','play','Continua la partida','cream resume'):''}</div>
+ <div class="home-actions">${Btn('adventure','compass','Aventura','gold')}${Btn('free','grid','Partida lliure')}${Btn('daily','calendar','Repte diari','coral')}${resumeId()?Btn('continue','play','Continua la partida','cream resume'):''}</div>
  <footer class="home-foot"><button class="stone badge" data-a="collection">${icon('bag',18)} <b>${shells()}</b><span>Monedes</span></button>${statusBadge()}${small('rules','help','Com s’hi juga?')}</footer>
  </section>`;
 const chapterNames=['Costa del tucà','Cor de la selva','Temple de les fruites'];
 const points=[[31,83],[46,75],[38,66],[55,58],[47,50],[40,43],[58,35],[48,27]];
 const map=()=>`<section class="view adventure"><header class="island-top">${small('home','back','Menú principal')}<h1 class="stone">L’illa dels enigmes</h1>${statusBadge()}</header><div class="map-trail" aria-label="Ruta de 24 nivells">${[2,1,0].map(ch=>`<section class="map-chapter map-${ch}" aria-label="${chapterNames[ch]}">
  <h2 class="stone map-banner">${chapterNames[ch]} <small>${[4,6,9][ch]}×${[4,6,9][ch]}</small></h2>
- ${points.map(([x,y],j)=>{const i=ch*8+j,s=p.levels['l'+i]?.stars||0,locked=i>unlocked();return `<button class="stone map-node ${s?'complete':locked?'locked':'current'}" style="--left:${x}%;--top:${y}%" data-level="${i}" aria-label="Nivell ${i+1}, ${locked?'bloquejat':s?s+' estrelles':'disponible'}" ${locked?'disabled':''}><b>${i+1}</b>${locked?icon('lock',15):s?starrow(s):icon('play',16)}</button>`}).join('')}</section>`).join('')}</div></section>`;
+ ${points.map(([x,y],j)=>{const i=ch*8+j,s=p.levels['l'+i]?.stars||0,locked=i>unlocked(),active=p.runs['l'+i]&&!p.runs['l'+i].done;return `<button class="stone map-node ${s?'complete':locked?'locked':'current'}" style="--left:${x}%;--top:${y}%" data-level="${i}" aria-label="Nivell ${i+1}, ${locked?'bloquejat':s?s+' estrelles':active?'partida desada':'disponible'}" ${locked?'disabled':''}><b>${i+1}</b>${locked?icon('lock',15):s?starrow(s):active?icon('undo',16):icon('play',16)}</button>`}).join('')}</section>`).join('')}</div></section>`;
 const free=()=>`<section class="view free"><header class="island-top">${small('home','back','Menú principal')}<h1 class="stone">Partida lliure</h1>${statusBadge()}</header><div class="paper options"><h2>Tria el teu repte</h2><p>Omple el tauler sense repetir cap fruita.</p><fieldset><legend>Mida del tauler</legend><div class="segments">${[4,6,9].map(n=>`<button class="stone" data-size="${n}" aria-pressed="${n===freeN}">${n}×${n}</button>`).join('')}</div></fieldset><fieldset><legend>Dificultat</legend><div class="segments">${['Suau','Mitjana','Valenta'].map((t,d)=>`<button class="stone" data-diff="${d}" aria-pressed="${d===freeD}">${t}</button>`).join('')}</div></fieldset>${Btn('start-free','play','Juga','gold')}</div></section>`;
 const cell=(i,n)=>{
  const d=run.values[i],given=!!game.clues[i],row=E.row(i,n),col=E.col(i,n),[h,w]=E.SIZES[n];
@@ -68,12 +69,15 @@ function start(g,opt={}){
  const old=p.runs[g.id],resume=old&&!old.done&&Array.isArray(old.values)&&old.values.length===g.n*g.n;
  run=resume?old:{values:g.clues.slice(),moves:[],hints:0,sel:g.clues.indexOf(0),updated:Date.now(),done:false,...opt};
  if(!Array.isArray(run.moves))run.moves=[];
- sel=Number.isInteger(run.sel)?run.sel:g.clues.indexOf(0);
+ run.values=run.values.map((v,i)=>g.clues[i]||(Number.isInteger(v)&&v>=0&&v<=g.n?v:0));
+ run.moves=run.moves.filter(m=>Array.isArray(m)&&Number.isInteger(m[0])&&m[0]>=0&&m[0]<g.n*g.n&&!g.clues[m[0]]&&Number.isInteger(m[1])&&m[1]>=0&&m[1]<=g.n);
+ run.hints=Number.isInteger(run.hints)&&run.hints>=0?run.hints:0;
+ sel=Number.isInteger(run.sel)&&run.sel>=0&&run.sel<g.n*g.n?run.sel:g.clues.indexOf(0);
  p.runs[g.id]=run;p.recent=g.id;trim();save();show('game')
 }
 function trim(){
- const keys=Object.keys(p.runs).sort((a,b)=>(p.runs[b].updated||0)-(p.runs[a].updated||0));
- for(const k of keys.slice(24))delete p.runs[k];
+ const keys=Object.keys(p.runs).filter(k=>!k.startsWith('l')&&k!=='d'+today()).sort((a,b)=>(p.runs[b].updated||0)-(p.runs[a].updated||0));
+ for(const k of keys.slice(12))delete p.runs[k];
  for(const d of Object.keys(p.days).sort().slice(0,-366))delete p.days[d]
 }
 function update(){run.sel=sel;run.updated=Date.now();save()}
@@ -82,21 +86,24 @@ function place(v){
  if(sel<0||run.done||!Number.isInteger(v)||v<0||v>game.n)return;
  if(game.clues[sel]){notice='No pots canviar una fruita fixa. Tria una casella buida.';render();return}
  if(run.values[sel]===v)return;
- run.moves.push([sel,run.values[sel]]);if(run.moves.length>300)run.moves.shift();run.values[sel]=v;
+ run.moves.push([sel,run.values[sel]]);if(run.moves.length>300)run.moves.shift();run.values[sel]=v;run.lastHint=null;
  notice=v&&run.values.some((d,j)=>d===v&&E.peers(j,sel,game.n))?'Aquesta fruita es repeteix a la fila, columna o requadre.':v?'Fruita col·locada.':'Casella esborrada.';
  hint=null;update();render('[data-cell="'+sel+'"]');
  if(!run.values.includes(0)&&run.values.every((d,i)=>d===game.solution[i]))finish();
 }
-function undo(){if(!run.moves.length||run.done)return;const [i,v]=run.moves.pop();run.values[i]=v;sel=i;notice='Últim moviment desfet.';hint=null;update();render('[data-cell="'+sel+'"]')}
+function undo(){if(!run.moves.length||run.done)return;const [i,v]=run.moves.pop();run.values[i]=v;run.lastHint=null;sel=i;notice='Últim moviment desfet.';hint=null;update();render('[data-cell="'+sel+'"]')}
+function exposeHint(){const n=el.querySelector('.notice');if(n&&n.getBoundingClientRect().bottom>innerHeight)n.scrollIntoView({block:'nearest',behavior:'instant'})}
 function requestHint(){
  if(run.done)return;
+ const board=run.values.join('');
+ if(run.lastHint?.board===board){sel=run.lastHint.sel;notice=run.lastHint.notice;hint=run.lastHint.hint;update();render('[data-cell="'+sel+'"]');exposeHint();return;}
  const wrong=run.values.findIndex((v,i)=>v&&v!==game.solution[i]);
- if(wrong>=0){sel=wrong;notice='Revisa la fruita marcada: no encaixa en la solució. La pots esborrar.';hint=null;update();render('[data-cell="'+sel+'"]');return;}
+ if(wrong>=0){sel=wrong;notice='Revisa la fruita marcada: no encaixa en la solució. La pots esborrar.';hint=null;update();render('[data-cell="'+sel+'"]');exposeHint();return;}
  const d=E.deduction(run.values,game.n,sel);
  if(d){sel=d.i;const why=d.kind==='single'?'És l’única fruita que no es repeteix a la fila, la columna ni el requadre.':`És l’única casella de la ${d.name} on hi cap aquesta fruita.`;
   notice=names[d.v-1]+'. '+why;hint=null;}
  else {const i=sel>=0&&!run.values[sel]?sel:run.values.indexOf(0);if(i<0)return;sel=i;notice='Mira quines fruites falten a la fila i descarta les que ja veus a la columna o al requadre. Si et cal, pots revelar-ne una.';hint={kind:'reveal',i};}
- run.hints++;update();render('[data-cell="'+sel+'"]')
+ run.hints++;run.lastHint={board,sel,notice,hint};update();render('[data-cell="'+sel+'"]');exposeHint()
 }
 function finish(){
  run.done=true;
@@ -127,9 +134,9 @@ function action(a){
   case 'daily':daily();break;case 'play-daily':start(E.daily(today()));break;case 'back':case 'victory-back':back();break;
   case 'rules':rules();break;case 'close':closeDialog();break;case 'collection':collection();break;
   case 'fullscreen':window.LaTaula?.toggleFullscreen();break;
-  case 'portal':if(window.parent===window){location.assign('./?v=69')}else{window.LaTaula?.goHome()}break;
+  case 'portal':if(window.parent===window){location.assign('./?v=70')}else{window.LaTaula?.goHome()}break;
   case 'start-free':{const seed=Date.now().toString(36)+Math.random().toString(36).slice(2,7);start(E.free(freeN,freeD,seed),{n:freeN,d:freeD});break}
-  case 'continue':{const id=p.recent,item=p.runs[id];if(item&&!item.done){const g=reconstruct(id,item);if(g)start(g)}break}
+  case 'continue':{const id=resumeId(),item=p.runs[id];if(item&&!item.done){const g=reconstruct(id,item);if(g)start(g)}break}
   case 'erase':place(0);break;case 'undo':undo();break;case 'hint':requestHint();break;
   case 'apply-hint':if(hint?.kind==='reveal'){sel=hint.i;place(game.solution[sel])}break;
   case 'next':if(game.mode==='level'&&game.level<23)start(E.level(game.level+1));break;
@@ -149,7 +156,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('keydown',e=>{
  if(page!=='game'||dlg.open||!game||run.done||e.ctrlKey||e.metaKey||e.altKey)return;
  const n=game.n,dir={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
- if(dir){const [dy,dx]=dir;choose(Math.max(0,Math.min(n-1,E.row(Math.max(0,sel),n)+dy))*n+Math.max(0,Math.min(n-1,E.col(Math.max(0,sel),n)+dx)));e.preventDefault();}
+ if(dir&&e.target.closest?.('[data-cell]')){const [dy,dx]=dir;choose(Math.max(0,Math.min(n-1,E.row(Math.max(0,sel),n)+dy))*n+Math.max(0,Math.min(n-1,E.col(Math.max(0,sel),n)+dx)));e.preventDefault();}
  else if(/^\d$/.test(e.key)&&+e.key<=n){place(+e.key);e.preventDefault();}
  else if(e.key==='Delete'||e.key==='Backspace'){place(0);e.preventDefault()}
 });

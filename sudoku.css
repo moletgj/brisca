@@ -131,3 +131,21 @@ dialog .theme-choices button:disabled{opacity:.56}
 }
 @media(max-width:350px){.island-top{padding-inline:6px;gap:5px}.island-top h1{padding-inline:5px}.island-top .square{width:36px;height:37px}.home .square{width:37px;height:37px}.play-layout{padding-inline:7px}.fruit-key{min-height:37px}.rack-large .fruit-key{min-height:30px}.tools button svg{width:16px}.tools button{gap:4px}.game-stars>.star-row svg{width:25px}}
 @media(prefers-reduced-motion:no-preference){.map-node.current{animation:glow 2s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 0 6px #ffffa379,inset 0 2px 2px #fff5b4,0 4px 0 #8f522b,0 6px 12px #00352e9e}}}
+
+/* Larger fruit targets on phones: nine symbols arranged in two clear rows. */
+.fruit-rack:not(.rack-large){max-width:min(100%,calc(var(--n) * 64px))}
+@media(orientation:portrait) and (max-width:480px){
+ .rack-large{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:345px;margin:9px auto}
+ .rack-large .fruit-key{grid-column:span 2;min-height:44px;max-height:54px;aspect-ratio:auto}
+ .rack-large .fruit-key:nth-child(6){grid-column:2 / span 2}
+ .rack-large .fruit-key .fruit{width:min(100%,44px);height:auto;max-height:44px}
+}
+@media(orientation:portrait) and (max-width:350px) and (max-height:620px){
+ .gameplay .island-top{padding-top:4px;padding-bottom:5px}
+ .gameplay .island-top h1{min-height:36px}
+ .game-stars{min-height:28px;margin-bottom:5px}
+ .game-stars>.total-stars{min-height:28px}
+ .rack-large{margin:7px auto;gap:3px}
+ .rack-large .fruit-key{height:44px;min-height:44px;max-height:44px;padding:1px}
+ .rack-large .fruit-key .fruit{width:min(100%,39px);max-height:39px}
+}
