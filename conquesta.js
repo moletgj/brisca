@@ -240,7 +240,7 @@ function info(txt) {
   clearTimeout(noticeTimer);
   noticeTimer=setTimeout(()=>$('toast').classList.remove('show'),2100);
 }
-function playable() { return !!(s && !busy && !exitPending && s.turn<s.humans && s.winner===null); }
+function playable() { return !!(s && !busy && !exitPending && !$('occupationDialog').open && s.turn<s.humans && s.winner===null); }
 function canTarget(origin,i) {
   return origin!==null && (s.phase==='attack'?E.legalAttack(s,origin,i):s.phase==='move'?E.legalMove(s,origin,i):false);
 }
@@ -256,6 +256,7 @@ function pick(i) {
   if (canOrigin(i)) { a=i; b=null; render(); return; }
   if (s.phase==='end') return;
   const t=s.board[i];
+  if(s.phase==='move'&&t.owner!==s.turn){info('Per fortificar, tria una regió teva veïna. No pots moure tropes a una regió enemiga.');return;}
   info(t.owner!==s.turn?(a===null?'Tria primer una regió teva.':'Aquesta regió no és un destí vàlid.'):(t.units<=1?'Cal deixar una tropa a la regió.':'Aquesta regió no té cap destí vàlid.'));
 }
 function paintMap() {
@@ -367,6 +368,7 @@ function paintActions() {
   $('action').disabled=!ready;
   $('action').textContent=reinforce?(a===null?'Tria una regió':'Afegeix 1 tropa'):attack?(b===null?'Tria un objectiu':'⚄ Llança els daus'):move?(b===null?'Tria un destí':'⇄ Mou tropes'):'Continua';
   $('beginMove').hidden=!human||!attack;
+  $('beginMove').textContent='Fortifica';
   $('end').hidden=!human||reinforce;
   $('end').classList.toggle('finish',end);
 }
@@ -408,7 +410,7 @@ function render() {
   if(!s) return;
   if(s.winner!==null&&!s.doneTelemetry) {s.doneTelemetry=true;telemetry('finish');}
   syncBoard();save();paintPlayers();paintMap();paintActions();paintCombat();
-  if(s.winner!==null&&!announcedWin&&!$('battleDialog').open){
+  if(s.winner!==null&&!announcedWin&&!$('battleDialog').open&&!$('occupationDialog').open){
     announcedWin=true;
     $('winPawn').src=ART[s.winner];
     $('victoryTitle').textContent='Guanya el '+NAMES[s.winner].toLowerCase()+'!';
@@ -546,7 +548,7 @@ function finishBattle(p){
   $('battleStatus').textContent='Combat complet';
   $('battleSummary').textContent=names()[p.from]+' → '+names()[p.to]+' · '+p.rounds.length+(p.rounds.length===1?' duel':' duels')+' · Baixes totals';
   battleLosses(p.lossA,p.lossD);
-  $('battleSkip').hidden=true;$('battleContinue').hidden=false;$('battleContinue').focus();
+  $('battleSkip').hidden=true;$('battleContinue').textContent=last.taken?'Distribueix les tropes':'Continua';$('battleContinue').hidden=false;$('battleContinue').focus();
 }
 function showBattleSequence(payload){
   if(battlePlayback)clearTimeout(battlePlayback.timer);
@@ -563,8 +565,61 @@ $('battleDialog').addEventListener('cancel',e=>{
   if(battlePlayback&&!battlePlayback.finished){e.preventDefault();finishBattle(battlePlayback);}
 });
 $('battleDialog').addEventListener('close',()=>{
-  if(battlePlayback)clearTimeout(battlePlayback.timer);battlePlayback=null;
+  const completed=battlePlayback;
+  if(completed)clearTimeout(completed.timer);battlePlayback=null;
+  if(completed?.rounds.at(-1)?.taken&&openOccupation(completed.from,completed.to))return;
   if(s?.winner!==null)render();
+});
+let occupation=null;
+function openOccupation(from,to){
+  // The engine has already placed its legal minimum and saved the conquest.
+  // This adjustment is optional redistribution, not a second move or attack.
+  if(!s||s.turn>=s.humans||!s.last?.taken||s.last.a!==from||s.last.b!==to)return false;
+  const x=s.board[from],y=s.board[to];
+  if(!x||!y||x.owner!==s.turn||y.owner!==s.turn||x.units<1||y.units<1)return false;
+  const min=y.units,total=x.units+y.units,max=total-1;
+  occupation={from,to,min,max,total,source:x,target:y};
+  $('occupationLabel').textContent=names()[from]+' → '+names()[to];
+  $('occupationOrigin').textContent=names()[from];$('occupationTarget').textContent=names()[to];
+  const input=$('occupationNum');
+  input.min=min;input.max=max;input.value=min;
+  $('occupationMin').textContent='Mínim ('+min+')';
+  $('occupationAll').textContent='Totes disponibles ('+max+')';
+  updateOccupation();$('occupationDialog').showModal();return true;
+}
+function updateOccupation(){
+  if(!occupation)return;
+  const {min,max,total}=occupation,n=$('occupationNum').valueAsNumber;
+  const valid=Number.isInteger(n)&&n>=min&&n<=max;
+  $('occupationConfirm').disabled=!valid;
+  $('occupationMinus').disabled=!(n>min);
+  $('occupationPlus').disabled=!(n<max);
+  $('occupationMin').setAttribute('aria-pressed',String(valid&&n===min));
+  $('occupationAll').setAttribute('aria-pressed',String(valid&&n===max));
+  $('occupationOriginCount').textContent=valid?total-n:'—';
+  $('occupationTargetCount').textContent=valid?n:'—';
+  $('occupationHint').textContent=min===max?'No pots moure més tropes: a l’origen n’hi ha de quedar una.':'Tria entre '+min+' i '+max+' tropes. A l’origen n’hi ha de quedar almenys una.';
+}
+$('occupationNum').oninput=updateOccupation;
+$('occupationMinus').onclick=()=>{$('occupationNum').stepDown();updateOccupation();};
+$('occupationPlus').onclick=()=>{$('occupationNum').stepUp();updateOccupation();};
+$('occupationMin').onclick=()=>{if(occupation){$('occupationNum').value=occupation.min;updateOccupation();}};
+$('occupationAll').onclick=()=>{if(occupation){$('occupationNum').value=occupation.max;updateOccupation();}};
+$('occupationConfirm').onclick=()=>{
+  const plan=occupation,n=$('occupationNum').valueAsNumber;
+  if(!plan||!Number.isInteger(n)||n<plan.min||n>plan.max)return;
+  const {from,to,total,source,target}=plan;
+  if(s.board[from]===source&&s.board[to]===target&&source.owner===s.turn&&target.owner===s.turn&&source.units+target.units===total&&s.last?.taken&&s.last.a===from&&s.last.b===to){
+    source.units=total-n;target.units=n;
+  }
+  occupation=null;$('occupationDialog').close();
+  a=s.winner===null&&canOrigin(to)?to:null;b=null;
+  render();
+};
+$('occupationDialog').addEventListener('cancel',e=>e.preventDefault());
+$('occupationDialog').addEventListener('close',()=>{
+  // Reload/exit retains the engine's already-saved minimum garrison.
+  if(occupation){occupation=null;render();}
 });
 function updateMove() {
   const num=$('moveNum').valueAsNumber, max=Number($('moveNum').max);

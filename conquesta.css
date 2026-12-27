@@ -631,3 +631,18 @@ body{background:linear-gradient(180deg,#055a72,#0a8796 48%,#104358)}
  .battle-stage{padding:5px 8px;margin-top:3px}.battle-roll-grid{gap:3px 6px;margin-top:4px}.battle-roll-grid .die{width:30px;height:30px;padding:3px}.battle-roll-grid .die .pip{width:4px;height:4px}.battle-roll-grid .dice-comparison{font-size:12px;min-height:12px}#battleRoundLoss.battle-round-loss{margin-top:4px;min-height:15px}.battle-losses{margin:4px 0}.battle-losses strong{padding:4px}.battle-key{margin-block:4px!important}
 }
 @media(prefers-reduced-motion:reduce){.battle-roll-grid .rolling-die,.battle-roll-grid .dice-win{animation:none!important}}
+
+.occupation-stepper{justify-content:center;align-items:center;margin-top:8px}
+.occupation-stepper input{width:80px;text-align:center;font-size:23px}
+.occupation-presets{display:grid;grid-template-columns:1fr 1.65fr;gap:6px;margin:7px 0}
+.occupation-presets button{background:linear-gradient(#fff0cc,#e1bc7d);color:#4d2d17;border-color:#c49a5e;box-shadow:none;padding:6px}
+.occupation-presets button[aria-pressed=true]{background:linear-gradient(#257968,#195649);color:#fff3d4;border-color:#8ecbb7}
+.occupation-counts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}
+.occupation-counts>div{display:grid;gap:2px;justify-items:center;min-width:0;padding:7px 5px;border:1px solid #c7995d;border-radius:10px;background:#fff0c8;color:#57361c;text-align:center}
+.occupation-counts>div:last-child{background:#d9ebcb;border-color:#77a780;color:#255a3e}
+.occupation-counts strong{font:900 27px/1.1 var(--title)}
+.occupation-counts small{font-size:10px;font-weight:800;max-width:100%;overflow-wrap:anywhere;line-height:1.15}
+#occupationHint{font-size:11px;line-height:1.25;color:#634122;margin:6px 0}
+@media (orientation:landscape) and (max-height:500px){
+ #occupationDialog{padding:9px 13px}.occupation-stepper{margin-top:4px}.occupation-stepper button{min-height:33px}.occupation-presets{margin:4px 0}.occupation-presets button{min-height:32px}.occupation-counts{margin:4px 0}.occupation-counts>div{padding:4px}.occupation-counts strong{font-size:21px}#occupationDialog .dialog-actions{margin-top:5px}
+}
