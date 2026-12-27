@@ -1,7 +1,7 @@
 /* Recovery checkpoints are private to this browser and player. Cloudflare receives only ciphertext. */
 (function(){
 'use strict';
-const GAMES=['brisca-online','botifarra-online','memory-online','flota-online'];
+const GAMES=['brisca-online','botifarra-online','memory-online','flota-online','qui-online'];
 const PREFIX='remena-recovery-v1:',TTL=24*60*60*1000,MAX=112000;
 const enc=new TextEncoder(),dec=new TextDecoder(),hexRe=/^[0-9a-f]{32}$/,secretRe=/^[0-9a-f]{64}$/;
 const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join(''),rand=n=>hex(crypto.getRandomValues(new Uint8Array(n)));

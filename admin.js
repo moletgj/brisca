@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const endpoint=window.REMENA_STATS_ENDPOINT;let token='',expiry=0,timer=0;
-const names={brisca:'Brisca',botifarra:'Botifarra',impostor:'L’Impostor',veu:'La Veu al Revés',paraula:'Paraula prohibida',conquesta:'Conquesta',farkle:'Farkle',memory:'Memory Colibrí',flota:'Enfonsa la flota!',bruna:'Les aventures de la Bruna',external:'Entrada externa',game_open:'Entrades externes',solo:'Contra IA','online-host':'En línia · amfitrió','online-guest':'En línia · convidat',local:'Un dispositiu',visit:'Visita',game_start:'Partida iniciada',game_finish:'Partida acabada'};
+const names={brisca:'Brisca',botifarra:'Botifarra',impostor:'L’Impostor',veu:'La Veu al Revés',paraula:'Paraula prohibida',conquesta:'Conquesta',farkle:'Farkle',memory:'Memory Colibrí',flota:'Enfonsa la flota!',qui:'Qui s’amaga?',bruna:'Les aventures de la Bruna',external:'Entrada externa',game_open:'Entrades externes',solo:'Contra IA','online-host':'En línia · amfitrió','online-guest':'En línia · convidat',local:'Un dispositiu',visit:'Visita',game_start:'Partida iniciada',game_finish:'Partida acabada'};
 const n=x=>names[x]||'—';
 const localTime=ts=>new Date(ts).toLocaleTimeString('ca-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit',second:'2-digit'});
 const madridDay=ms=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(ms);

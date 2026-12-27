@@ -41,7 +41,7 @@ function detailVisit(){if(!profile||detailVisited)return;detailVisited=true;deta
 // Anonymous counters contain no alias, event/session ID, or precise client time.
 // A simple request plus keepalive also works when leaving for the external game.
 // No retry or persistence: a failed request is not counted twice.
-const AGG_GAMES=new Set(['brisca','botifarra','impostor','veu','paraula','conquesta','farkle','memory','flota','bruna']);
+const AGG_GAMES=new Set(['brisca','botifarra','impostor','veu','paraula','conquesta','farkle','memory','flota','qui','bruna']);
 const AGG_MODES=new Set(['solo','online-host','online-guest','local','external']);
 function validMode(game,mode){
  if(!AGG_GAMES.has(game)||!AGG_MODES.has(mode))return false;
