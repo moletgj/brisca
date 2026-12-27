@@ -19,7 +19,7 @@ function parse(raw,base=location.href){
 }
 function link(t,base=location.href,direct=false){
  if(!token(t?.room,t?.key))throw Error('Invitació no vàlida');
- const u=new URL(direct?'qui.html':'./',base);u.searchParams.set('v','72');u.searchParams.set(direct?'mode':'joc',direct?'online':'qui-online');
+ const u=new URL(direct?'qui.html':'./',base);u.searchParams.set('v','73');u.searchParams.set(direct?'mode':'joc',direct?'online':'qui-online');
  u.hash=new URLSearchParams({game:'qui',room:t.room,key:t.key}).toString();return u.href;
 }
 const code=t=>token(t?.room,t?.key)?'qui:'+t.room+':'+t.key:'';
