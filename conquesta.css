@@ -646,3 +646,132 @@ body{background:linear-gradient(180deg,#055a72,#0a8796 48%,#104358)}
 @media (orientation:landscape) and (max-height:500px){
  #occupationDialog{padding:9px 13px}.occupation-stepper{margin-top:4px}.occupation-stepper button{min-height:33px}.occupation-presets{margin:4px 0}.occupation-presets button{min-height:32px}.occupation-counts{margin:4px 0}.occupation-counts>div{padding:4px}.occupation-counts strong{font-size:21px}#occupationDialog .dialog-actions{margin-top:5px}
 }
+
+/* Món de fantasia — la portada és el tauler i les opcions són fitxes de joc. */
+#setup[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);width:min(96vw,540px);max-width:96vw;max-height:calc(100dvh - 10px);border:3px solid #e8ab53;box-shadow:0 0 0 2px #6a4026,0 12px 40px #063141b5;overflow:hidden}
+#setup .setup-hero{padding:9px 13px 10px;background:radial-gradient(ellipse at 42% 12%,#b1e6f5 0,#63bae7 30%,transparent 50%),linear-gradient(180deg,#409ee0 0 39%,#32b9b6 40%,#087e91 83%,#076879 100%);box-shadow:inset 0 -7px 14px #025a6a}
+#setup .hero-art{height:clamp(135px,28vh,245px);margin-top:5px;margin-bottom:-20px}
+#setup .hero-art .cq-cover{width:min(91%,320px);padding:0 0 5px}
+#setup .hero-copy{z-index:1;min-width:88%;padding:8px 10px 11px;background:radial-gradient(ellipse at 45% 21%,#dc5c34,#a52b23 62%,#7b261c);border:2px solid #ffe4a0;box-shadow:0 0 0 2px #b66f29,0 4px #68401d,inset 0 0 0 2px #ec9849,0 7px 10px #0b5564}
+#setup .hero-copy::before,#setup .hero-copy::after{content:'✦';position:absolute;top:50%;transform:translateY(-50%);font:900 23px Georgia,serif;color:#ffdc7f;text-shadow:0 2px #85451b}
+#setup .hero-copy::before{left:-7px}#setup .hero-copy::after{right:-7px}
+#setup .hero-copy h2{font-size:clamp(30px,9vw,49px);letter-spacing:-.03em}
+#setup .hero-copy p{font-size:11px;line-height:1.2}
+#setup .setup-body{position:relative;display:flex;flex-direction:column;gap:7px;padding:8px 13px max(10px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 55% 0,#149ca5ba,transparent 55%),url(cq-trees.webp) left -20px bottom -18px/125px auto no-repeat,url(cq-trees.webp) right -19px bottom -10px/100px auto no-repeat,repeating-radial-gradient(ellipse at 50% 40%,#168b9618 0 18px,#b9eee323 19px 20px,#07597022 21px 37px),linear-gradient(#087d8d,#07536d);scrollbar-color:#e8c78b #076277}
+#setup fieldset{margin:0;padding:0 0 4px}
+#setup legend{position:relative;z-index:1;font-family:Georgia,serif;font-size:15px;line-height:1.1;letter-spacing:0;padding:5px 17px;border-radius:4px 4px 9px 9px;border:1px solid #ffe9ab;background:linear-gradient(#fff4d1,#dfac64);box-shadow:0 2px #a2703c,0 4px 6px #06424e}
+#setup legend::before,#setup legend::after{content:'';position:absolute;top:5px;width:10px;height:80%;background:linear-gradient(#edca8e,#b8793b);z-index:-1}
+#setup legend::before{left:-7px;clip-path:polygon(0 0,100% 12%,100% 100%,0 90%,30% 45%)}#setup legend::after{right:-7px;clip-path:polygon(0 12%,100% 0,70% 45%,100% 90%,0 100%)}
+#setup .atlas-tiles{margin-top:7px;gap:8px}
+#setup .atlas-tile{background:repeating-radial-gradient(ellipse at 40% 40%,#0b9da31a 0 14px,#a8ffed40 15px 16px,transparent 17px 26px),radial-gradient(#20a7a5,#07566d);border:2px solid #efd49a;border-radius:13px;box-shadow:0 3px #714b2d,inset 0 0 0 2px #78502d7a,0 6px 6px #065061}
+#setup .atlas-tile svg{height:clamp(58px,10.5vh,100px);padding:4px}
+#setup .atlas-tile b{padding:6px 2px;color:#472519;background:linear-gradient(#fff7df,#eabf85 65%,#d19a58);border-top:1px solid #9a6a3b;box-shadow:inset 0 1px #fff3d3;font-size:clamp(11px,3.3vw,15px)}
+#setup .atlas-tiles input:checked+.atlas-tile{border-color:#fff1a4;box-shadow:0 0 0 2px #ea9c27,0 0 10px #ffe16da8,0 3px #855126}
+#setup .atlas-tiles input:checked+.atlas-tile::after{content:'✓';position:absolute;top:5px;right:5px;width:17px;height:17px;display:grid;place-items:center;border:1px solid #fff2bd;border-radius:50%;background:#c48425;color:#fff4ce;font:900 12px system-ui}
+#setup .mode-picks{margin-top:7px;gap:8px}
+#setup .mode-picks .mode-card{min-height:69px;grid-template-columns:63px minmax(0,1fr);grid-template-rows:auto auto;gap:3px 4px;padding:7px 6px;color:#482518;border:2px solid #f7dea0;background:linear-gradient(#fff6d8,#e7bd80 72%,#cc9656);border-radius:13px;box-shadow:0 3px #795031,inset 0 0 0 1px #a2703b}
+#setup .mode-card .mode-art{height:49px;align-self:center;align-items:end}
+#setup .mode-card .mode-art img{width:39px;height:44px}
+#setup .mode-card .mode-art img:first-child{width:40px;height:46px}
+#setup .mode-card b{font:900 14px/1.05 Georgia,serif}
+#setup .mode-card small{font-size:9.5px;line-height:1.12}
+#setup .mode-picks input:checked+.mode-card{border-color:#fff1a4;box-shadow:0 0 0 2px #efa22a,0 0 9px #ffdf54aa}
+#setup .size-picks{gap:7px;margin-top:7px}
+#setup .size-picks label>span{min-height:43px;border:2px solid #eccb87;border-radius:10px;background:linear-gradient(#fff2c9,#d4a266);box-shadow:0 2px #71502f,inset 0 0 0 1px #a06d3a}
+#setup .size-art img{height:29px;width:20px}.size-art img+img{margin-left:-5px}
+#setup .size-picks input:checked+span{background:linear-gradient(#fff6da,#ffd278);border-color:#fff3bd;box-shadow:0 0 0 2px #ed9e2d}
+#setup .size-picks b{font:900 20px Georgia,serif}
+#setup .dialog-actions{margin-top:4px;position:sticky;bottom:0;z-index:3;gap:6px;padding:7px;border:1px solid #e0b36b;border-radius:15px;background:repeating-linear-gradient(4deg,#643925 0 3px,#58301e 5px 8px,#6e422b 10px 13px);box-shadow:0 3px #4e291c,inset 0 0 0 2px #93643d}
+#setup .dialog-actions #new{min-height:49px;padding:9px 7px;font:900 clamp(19px,5vw,25px)/1.04 Georgia,serif;border:2px solid #ffd885;box-shadow:0 3px #6d2c1e,0 0 0 1px #9d5a28,inset 0 0 0 2px #ed994a}
+#setup .dialog-actions #cancel{color:#4b2b17;background:linear-gradient(#fff0cc,#e1b478);border-color:#ffdf9a}
+#setup .resume,#setup #archive{min-height:43px;background:linear-gradient(#245c62,#10404b);border:2px solid #e7bd78;border-radius:11px;box-shadow:0 2px #80502e}
+#setup .resume span{font-size:14px;font-weight:850}#setup .resume small{color:#fff3cf;font-size:10px}
+/* A game-specific command panel, not a row of web-form buttons. */
+#menuDialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr);padding:0;background:linear-gradient(#128c96,#084d61);border:3px solid #e7b66b;box-shadow:0 0 0 2px #72462e,0 12px 36px #071e2fc7;overflow:auto;scrollbar-color:#e2af6c #0b6370}
+.command-hero{display:flex;align-items:end;justify-content:center;min-height:117px;position:relative;padding:11px 8px 9px;overflow:hidden;background:radial-gradient(ellipse at 46% 0,#93d7f0,#409cd1 48%,transparent 65%),linear-gradient(#52acdd 0 39%,#1da5a2 40%,#08677c 100%)}
+.command-hero::before{content:'';position:absolute;inset:auto 0 0;height:45%;background:repeating-radial-gradient(ellipse at 50% 70%,transparent 0 17px,#8de8d757 18px 19px,transparent 20px 34px);pointer-events:none}
+.command-hero>img{width:100px;height:98px;object-fit:contain;filter:drop-shadow(0 3px 3px #095973);z-index:1;flex:none;margin-right:-10px}
+.command-banner{position:relative;z-index:2;min-width:0;padding:9px 12px 10px;background:linear-gradient(#bd4c2b,#8a291c);border:2px solid #ffdc83;border-radius:10px 14px 14px 10px;box-shadow:0 3px #783c22,inset 0 0 0 2px #e4924c;flex:1}
+#menuDialog .command-banner h2{font:900 clamp(21px,6.3vw,30px)/1.05 Georgia,serif;color:#fff1c5;text-shadow:0 2px #5b2819}
+#menuDialog .command-banner p{color:#fff2d6;margin:4px 0 0;font-size:11px}
+#menuDialog .command-banner .eyebrow{color:#ffdc94;font-size:9px}
+.game-menu .menu-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px 12px 13px;background:radial-gradient(ellipse at 50% 20%,#14788a,#0b4d60)}
+.game-menu .menu-actions button,.game-menu .menu-actions a{width:100%;height:auto;min-width:0;white-space:normal;line-height:1.13}
+.game-menu .menu-actions .command-wide{grid-column:1/-1}
+.command-art{display:grid;place-items:center;min-width:43px;width:46px;height:43px;align-self:center;background:radial-gradient(#fff4cf,#d5a062);border:1px solid #e9bd7a;border-radius:11px;box-shadow:inset 0 0 0 1px #aa743b60}
+.command-art img,.command-art svg{width:41px;height:41px;object-fit:contain;filter:drop-shadow(0 2px 1px #6a4b3545)}
+.game-menu #menuContinue{display:grid;grid-template-columns:49px minmax(0,1fr) 21px;align-items:center;text-align:left;gap:7px;padding:8px;border:2px solid #ffd889;border-radius:13px;box-shadow:0 3px #71371f,inset 0 0 0 2px #eb9550;background:linear-gradient(#e46c3d,#a42e23)}
+.command-copy{display:grid;gap:4px;color:#fff1c7}
+.command-copy b{font:900 19px/1.03 Georgia,serif}.command-copy small{color:#ffe8b7;font-size:10px}
+.command-arrow{font:900 21px Georgia,serif;color:#ffe4a0;text-shadow:0 2px #753b23}
+.game-menu .menu-actions .command-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:96px;padding:7px 3px;border:2px solid #f1d59b;border-radius:12px;color:#472719;background:linear-gradient(#fff5d5,#e6bc7e 75%,#c88f56);box-shadow:0 3px #6a4328,inset 0 0 0 1px #b48048;font:900 13px/1.1 Georgia,serif;text-align:center}
+.game-menu .command-tile b,.game-menu #menuFull span{font:900 14px/1.1 Georgia,serif}
+.game-menu .command-tile small{font:650 10px/1.15 system-ui,sans-serif;color:#654422}
+.game-menu #menuFull svg{width:42px;height:42px;padding:8px;border:1px solid #d6a86a;border-radius:10px;background:radial-gradient(#fff7d9,#e3b674);color:#55341d}
+.game-menu #menuPortal{display:flex;align-items:center;justify-content:center;gap:8px;min-height:43px;border:1px solid #edc081;background:repeating-linear-gradient(4deg,#824b2e 0 4px,#673821 5px 8px,#7b4526 10px 13px);border-radius:12px;box-shadow:0 3px #442b1d;color:#fff1ca;font:900 15px Georgia,serif}
+.game-menu #menuPortal .command-arrow{font-size:23px}
+#menuDialog button:focus-visible,#menuDialog a:focus-visible{outline:2px solid #fff6cf;outline-offset:3px}
+/* Parchment plaques, embossed gold, and an actual felt table for in-game decisions. */
+.small-dialog:not(#menuDialog){background:radial-gradient(ellipse at 20% 5%,#fff5d5,transparent 58%),repeating-linear-gradient(0deg,#fff1ce0c 0 3px,#a6723910 5px 7px),linear-gradient(#fce4b5,#e4bb80);border:3px solid #f1cd80;border-radius:16px;box-shadow:0 0 0 2px #794b2a,0 12px 38px #031a29ba,inset 0 0 0 1px #9d6d3e}
+.small-dialog:not(#menuDialog)>h2{font:900 clamp(22px,6vw,32px)/1.05 Georgia,serif;color:#4b2918;text-shadow:0 1px #fff6d5}
+.small-dialog:not(#menuDialog)>.eyebrow{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(#6f3e26,#542a1c);color:#ffe9b7;border:1px solid #b87d43;border-radius:7px;padding:3px 8px;margin-bottom:7px;font-size:9px}
+.small-dialog:not(#menuDialog)>.eyebrow::before{content:'✦';font-size:10px;color:#ffd675}
+.small-dialog:not(#menuDialog):not(#victory)>button:not(.primary),.small-dialog .dialog-actions>button:not(.primary){color:#4b2a17;background:linear-gradient(#fff4d4,#dcb078);border-color:#b6864c;box-shadow:0 2px #a67542,inset 0 1px #fff5d8}
+.small-dialog .dialog-actions>.primary,.small-dialog:not(#menuDialog)>button.primary{border:2px solid #ffe0a0;border-radius:11px;background:linear-gradient(#eb693c,#a73525);color:#fff1cb;box-shadow:0 3px #79391e,inset 0 0 0 1px #e99b53;font:900 15px/1.1 Georgia,serif}
+.small-dialog .dialog-actions>.primary:disabled{opacity:.55}
+.small-dialog .stepper{align-items:center;justify-content:center;padding:7px;border:1px solid #d6aa6a;border-radius:13px;background:repeating-linear-gradient(4deg,#754329 0 4px,#633821 5px 9px,#804c2e 11px 14px);box-shadow:inset 0 0 0 1px #b5814a}
+.small-dialog .stepper button{color:#4c2c19;background:linear-gradient(#fff1c7,#dbb16e);border:1px solid #ffe3a2;box-shadow:0 2px #47291b;min-height:40px;padding:6px;min-width:39px}
+.small-dialog .stepper input{font:900 22px/1 Georgia,serif;background:linear-gradient(#fffaf0,#f8e6bf);border:2px solid #d1a063;box-shadow:inset 0 2px 3px #a5743c45;min-height:40px;color:#442617}
+.small-dialog .stepper input:focus{outline:2px solid #fff8cc;outline-offset:1px}
+.small-dialog #attackPlan,.small-dialog #occupationHint,.small-dialog #moveRemaining{border:1px solid #d8ae72;border-radius:8px;padding:7px;background:#fff0cd;color:#51331f;font-size:11px}
+.small-dialog #attackConfirm::before{content:'⚔ ';color:#ffe5a0}
+.small-dialog #occupationConfirm::before{content:'♜ ';color:#ffe5a0}
+.small-dialog #moveConfirm::before{content:'⇄ ';color:#ffe5a0}
+#ruleDialog .rules-list{list-style:none;padding:0;margin:9px 0;counter-reset:guide}
+#ruleDialog .rules-list li{position:relative;counter-increment:guide;padding:8px 8px 8px 34px;border:1px solid #dfb980;border-radius:9px;background:#fff1d2}
+#ruleDialog .rules-list li::before{content:counter(guide);position:absolute;left:8px;top:9px;border-radius:50%;display:grid;place-items:center;width:20px;height:20px;color:#fff0bd;background:#895223;border:1px solid #d5ab66;font:900 13px Georgia,serif}
+#ruleDialog .rules-list b{font:900 14px Georgia,serif;color:#55331b}
+#battleDialog .battle-stage{border:2px solid #cfa568;background:radial-gradient(ellipse at 50% 20%,#227c79,#174f5c 80%);box-shadow:inset 0 0 0 2px #d9b07390,inset 0 0 14px #072f3870}
+#battleDialog .battle-stage-head,#battleDialog .battle-roll-grid .roll-side,#battleDialog .battle-roll-grid .dice-comparison,#battleDialog .battle-roll-grid .empty-die,#battleDialog #battleRoundLoss{color:#fff1c8}
+#battleDialog .battle-losses strong{color:#513019;background:linear-gradient(#fff0cb,#e5b878);border-color:#c99556}
+#occupationDialog .occupation-counts>div{border:2px solid #cb9552;background:linear-gradient(#fff3d2,#ebc88e);border-radius:10px}
+#occupationDialog .occupation-counts>div:last-child{border-color:#73b08a;background:linear-gradient(#e6f7d8,#b8d7a4)}
+#occupationDialog .occupation-counts strong{font:900 clamp(25px,7vw,34px)/1 Georgia,serif;color:#56351d}
+#occupationDialog .occupation-counts>div:last-child strong{color:#215841}
+@media(orientation:portrait){
+ #setup[open]{height:100dvh;width:100%;max-width:100%;max-height:100dvh;margin:0;border:0;border-radius:0;box-shadow:none;padding-block-start:env(safe-area-inset-top)}
+ #setup .setup-hero .dialog-remena{top:8px;left:9px}
+ #setup .setup-body{padding-inline:13px}
+}
+@media(orientation:portrait) and (max-height:680px){
+ #setup .setup-hero{padding:4px 9px 7px}#setup .hero-art{height:clamp(83px,20vh,124px);margin-bottom:-12px}
+ #setup .hero-copy{padding:5px 8px 6px}#setup .hero-copy h2{font-size:clamp(26px,8vw,33px)}#setup .hero-copy p{font-size:9px}
+ #setup .setup-body{gap:4px;padding:6px 9px}
+ #setup legend{font-size:12px;padding:3px 12px}#setup .atlas-tiles,#setup .mode-picks,#setup .size-picks{margin-top:5px;gap:6px}
+ #setup .atlas-tile svg{height:48px}#setup .atlas-tile b{font-size:10.5px;padding:4px 2px}
+ #setup .mode-picks .mode-card{min-height:56px;grid-template-columns:42px minmax(0,1fr);padding:4px;gap:3px}#setup .mode-card .mode-art{height:34px}#setup .mode-card .mode-art img{height:32px;width:27px}#setup .mode-card .mode-art img:first-child{width:29px;height:34px}#setup .mode-card b{font-size:12px}#setup .mode-card small{font-size:8.5px}
+ #setup .size-picks label>span{min-height:35px}#setup .size-art img{height:23px;width:17px}
+ #setup .dialog-actions{padding:5px}#setup .dialog-actions #new{min-height:42px;font-size:17px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #setup[open]{grid-template-columns:minmax(0,.82fr) minmax(0,1.2fr);grid-template-rows:minmax(0,1fr);width:min(96vw,760px);max-width:96vw;height:min(95dvh,400px);max-height:95dvh}
+ #setup .setup-hero{align-content:center;align-items:center;grid-template-rows:auto auto;padding:7px 11px 10px;border-right:2px solid #e3b66b}
+ #setup .hero-art{height:clamp(120px,46vh,175px);margin-bottom:-8px}#setup .hero-copy{min-width:92%;padding:6px 6px 7px}#setup .hero-copy h2{font-size:clamp(21px,4.2vw,34px)}#setup .hero-copy p{font-size:10px}
+ #setup .setup-body{padding:6px 9px;gap:5px}#setup legend{font-size:12px;padding:3px 12px}#setup .atlas-tiles,#setup .mode-picks,#setup .size-picks{margin-top:4px;gap:6px}
+ #setup .atlas-tile svg{height:52px}#setup .atlas-tile b{font-size:11px;padding:4px 2px}
+ #setup .mode-picks .mode-card{min-height:52px;grid-template-columns:43px minmax(0,1fr);padding:4px}
+ #setup .mode-card .mode-art{height:34px}#setup .mode-card .mode-art img{height:32px;width:25px}#setup .mode-card .mode-art img:first-child{height:34px;width:29px}#setup .mode-card b{font-size:12px}#setup .mode-card small{font-size:8.5px}
+ #setup .size-picks label>span{min-height:35px}#setup .size-art img{height:22px;width:17px}
+ #setup .dialog-actions{padding:5px}#setup .dialog-actions #new{min-height:40px;font-size:17px}
+ #menuDialog[open]{width:min(94vw,600px);max-width:94vw;grid-template-columns:minmax(0,175px) minmax(0,1fr);grid-template-rows:1fr}
+ .command-hero{flex-direction:column;justify-content:center;align-items:center;border-right:1px solid #dfb473}
+ .command-hero>img{width:105px;height:110px;margin:0 0 -9px}
+ .command-banner{text-align:center;padding:7px 5px;width:100%;flex:none}#menuDialog .command-banner h2{font-size:22px}
+ .game-menu .menu-actions{gap:5px;padding:7px;align-content:center}
+ .game-menu .menu-actions .command-tile{min-height:64px;padding:4px;gap:2px}
+ .game-menu .command-art{width:30px;height:29px;min-width:29px}.game-menu .command-art img,.game-menu .command-art svg{width:29px;height:29px}
+ .game-menu #menuFull svg{width:29px;height:29px;padding:5px}
+ .game-menu #menuContinue{grid-template-columns:35px minmax(0,1fr) 17px;padding:6px;gap:5px}.command-copy b{font-size:16px}.command-copy small{font-size:9px}
+ .game-menu #menuPortal{min-height:34px}
+ .small-dialog .stepper{padding:4px}.small-dialog .stepper button,.small-dialog .stepper input{min-height:33px}
+}
