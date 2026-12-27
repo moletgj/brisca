@@ -1,14 +1,21 @@
 #taula-shell{display:block!important;box-sizing:border-box}
 #taula-shell[hidden]{display:none!important}
 #taula-shell iframe{display:block;width:100%;height:100%!important;max-height:none!important;border:0}
-#remena-exit-dialog{position:fixed;inset:0 auto auto 50%;top:50%;transform:translate(-50%,-50%);margin:0;width:min(92vw,390px);max-height:90dvh;overflow:auto;box-sizing:border-box;padding:21px 20px 19px;border:4px ridge #e7c184;border-radius:24px;color:#213e34;background:linear-gradient(145deg,#fff1ce,#e7c88f);box-shadow:0 18px 65px #0009;text-align:center;z-index:2147483647}
-#remena-exit-dialog::backdrop{background:#091e1aca;backdrop-filter:blur(4px)}
-#remena-exit-dialog .remena-exit-emblem{display:grid;place-items:center;margin:0 auto 9px;width:62px;height:62px;border-radius:50%;background:linear-gradient(#0b7464,#125247);border:4px ridge #e1b46c;box-shadow:0 3px 4px #0005;font:900 italic 32px MenaDisplay,Georgia,serif;color:#ffebbd}
-#remena-exit-dialog h2{color:#20493e;margin:0 0 7px;font:900 24px/1.17 MenaDisplay,Georgia,serif}
-#remena-exit-dialog p{color:#37584d;font:600 14px/1.45 MenaText,system-ui,sans-serif;margin:0 0 17px}
-#remena-exit-dialog .remena-exit-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-#remena-exit-dialog button{font:800 15px MenaText,system-ui,sans-serif;border:3px ridge #c9a16a;border-radius:15px;min-height:48px;padding:8px 7px;color:#fff4d3;cursor:pointer;box-shadow:0 3px 5px #0004}
-#remena-exit-dialog .no{background:linear-gradient(#428f63,#216846)}
-#remena-exit-dialog .yes{background:linear-gradient(#ad643e,#793f2a)}
+@font-face{font-family:ExitDisplay;src:url(mena-display.woff2)}@font-face{font-family:ExitText;src:url(mena-text.woff2)}
+#remena-exit-dialog{position:fixed;inset:0 auto auto 50%;top:50%;transform:translate(-50%,-50%);margin:0;width:min(354px,calc(100vw - 30px));max-height:90dvh;overflow:auto;box-sizing:border-box;padding:23px 20px 20px;border:2px solid #e7c77f;border-radius:24px;color:#fff3d4;background:linear-gradient(145deg,#163d51,#082a37);box-shadow:0 11px 0 #03192390,0 30px 60px #061724b3;text-align:center;z-index:2147483647}
+#remena-exit-dialog::backdrop{background:#071c2b9c;backdrop-filter:blur(4px)}
+#remena-exit-dialog .remena-exit-emblem{display:grid;place-items:center;margin:0 auto 15px;width:74px;height:74px;border-radius:50%;background:linear-gradient(#ffecb6,#d69b3d);border:3px solid #fff3cd;box-shadow:0 6px #916326,0 9px 18px #011b2c77;color:#14384e}
+#remena-exit-dialog svg{stroke:currentColor;fill:none;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+#remena-exit-dialog .remena-exit-emblem svg{width:39px;height:39px}
+#remena-exit-dialog .remena-exit-eyebrow{display:block;color:#a8c9d0;font:700 11px/1.2 ExitText,system-ui,sans-serif;letter-spacing:1.4px;margin:0 0 8px;text-transform:uppercase}
+#remena-exit-dialog h2{color:#fff3d4;margin:0 0 11px;font:800 27px/1.08 ExitDisplay,system-ui,sans-serif;letter-spacing:-.4px}
+#remena-exit-dialog p{color:#fff3d4;font:600 15px/1.43 ExitText,system-ui,sans-serif;margin:0 0 18px;opacity:.93}
+#remena-exit-dialog .remena-exit-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#remena-exit-dialog button{appearance:none;display:flex;align-items:center;justify-content:center;gap:7px;min-height:53px;padding:10px 6px;color:#fff4dc;cursor:pointer;font:800 15px/1.1 ExitDisplay,system-ui,sans-serif;border:2px solid #a6d9a8;border-radius:15px;box-shadow:0 4px #0e4635}
+#remena-exit-dialog button svg{flex:0 0 19px;width:19px;height:19px;stroke-width:2.6}
+#remena-exit-dialog .no{background:linear-gradient(#32906b,#126448)}
+#remena-exit-dialog .yes{color:#223744;background:linear-gradient(#fae3a8,#d6a64e);border-color:#ffecc1;box-shadow:0 4px #885b26}
 #remena-exit-dialog button:focus-visible{outline:3px solid #ffe27d;outline-offset:3px}
-@media(max-height:460px){#remena-exit-dialog{padding:10px 15px}#remena-exit-dialog .remena-exit-emblem{width:44px;height:44px;font-size:25px;margin-bottom:5px}#remena-exit-dialog h2{font-size:21px}#remena-exit-dialog p{margin-bottom:10px}}
+@media(max-width:330px){#remena-exit-dialog{padding:17px 14px}#remena-exit-dialog button{font-size:13px}}
+@media(max-height:460px){#remena-exit-dialog{padding:12px 16px}#remena-exit-dialog .remena-exit-emblem{width:48px;height:48px;margin-bottom:9px}#remena-exit-dialog .remena-exit-emblem svg{width:28px;height:28px}#remena-exit-dialog h2{font-size:23px}#remena-exit-dialog p{margin-bottom:12px}}
+@media(prefers-reduced-motion:no-preference){#remena-exit-dialog[open]{animation:remena-exit-pop .17s ease-out both}@keyframes remena-exit-pop{from{opacity:0;transform:translate(-50%,-50%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}}

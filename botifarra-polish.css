@@ -454,3 +454,208 @@ box-shadow:0 3px 0 #b8a174,0 5px 9px #001b1c88}
  #game .trick{top:35.5%}
  #game .seat.left{left:0}#game .seat.right{right:0}
 }
+
+/* v78 · cohesive table control console; the card engine and all button IDs stay intact. */
+#game .hud{isolation:isolate;align-items:center;padding:5px;border:1px solid #e8c68d;background:linear-gradient(145deg,#0d5054e8,#073c46f0);border-radius:20px;box-shadow:0 3px 0 #774b2b,0 5px 12px #00455257,inset 0 1px #fff3d14a}
+#game .hud .game-title{font:800 clamp(12px,4.2vw,18px)/1.04 var(--menu-display);letter-spacing:.045em;color:#ffe4a6;text-shadow:0 2px #092f32;background:none;border:0;box-shadow:none;padding:0;white-space:nowrap;place-items:center}
+#game .hud .score-group{min-width:0;gap:5px}
+#game .hud .score-group .score{border-width:1.5px;border-color:#e4c078;box-shadow:0 2px #87522d,inset 0 1px #fff4d334;border-radius:12px;padding:4px 8px;gap:4px}
+#game .hud .score-group .score span{font:800 clamp(10px,2.9vw,14px)/1.08 var(--menu-display);letter-spacing:.015em;text-shadow:0 1px #0036}
+#game .hud .score-group .score strong{font:800 clamp(20px,6.1vw,28px)/1 var(--menu-display);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+#game .hud .round,#game .hud .icon-btn,#game .hud .taula-fullscreen{border:1.5px solid #dfb970;border-radius:12px;box-shadow:0 2px #855629,inset 0 1px #ffffff26;background:linear-gradient(#1b6769,#0d4a50);color:#fff3d0}
+#game .hud .icon-btn:disabled{opacity:.42;box-shadow:inset 0 1px #ffffff15}
+#game .hud .icon-btn svg{width:20px;height:20px}
+#game .hud .icon-btn:focus-visible,#game .hud .score-group:focus-visible{outline:2px solid #fff4ac;outline-offset:2px}
+#game .hud #settings[data-remena-game-menu]{min-width:64px!important;min-height:44px!important;width:64px!important;padding:4px 5px!important;background:linear-gradient(#ffe3a2,#e3ae50);color:#123d3b;border-color:#fff1b7;box-shadow:0 2px #aa742e,inset 0 1px #fff9d1}
+#game .hud #settings[data-remena-game-menu]::after{font:800 13px/1 var(--menu-display)!important}
+#game .hud .trump-pill{min-width:0;max-width:none;gap:4px;padding:4px 7px;border-radius:13px;border-width:1.5px;border-color:#e6c178;box-shadow:0 2px #996733,inset 0 1px #fff6d6}
+#game .hud .trump-pill .trump-art{mix-blend-mode:multiply;filter:drop-shadow(0 1px 1px #523c191a)}
+#game .hud .trump-pill small::after{content:none}
+#game .hud .trump-pill>div{flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
+#game .hud .trump-pill strong{font-size:clamp(12px,3.8vw,16px)}
+#game .hud .trump-pill small{font-size:9px;letter-spacing:.1em}
+#game .hud .trump-pill b{padding:4px 5px;font:800 12px/1 var(--menu-display);margin-left:auto}
+#game .hud .trump-pill>span{width:31px;height:34px;min-width:31px;flex-shrink:0}
+@media(orientation:portrait){
+ body[data-remena-medal-path="botifarra.html"] #game .hud:has(.brisca-brand[data-remena-medallo]),#game .hud{grid-template-columns:repeat(5,minmax(0,1fr)) 64px!important;grid-template-rows:44px 44px 44px!important;gap:4px;left:5px;right:5px;top:max(5px,env(safe-area-inset-top));padding:5px}
+ #game .hud .brand-block,#game .hud .hud-actions{display:contents!important}
+ #game .hud .brisca-brand{grid-row:1;grid-column:1/4;justify-self:start;align-self:center}
+ #game .hud .game-title{grid-row:1;grid-column:4/6;align-self:center;justify-self:stretch;text-align:center;display:grid;font-size:clamp(12px,3.8vw,16px)}
+ #game .hud #settings{grid-row:1;grid-column:6;justify-self:stretch;width:64px;min-width:64px;height:44px}
+ #game .hud .score-group{grid-row:2;grid-column:1/6;width:100%;height:44px;min-height:44px}
+ #game .hud .score-group .score{height:44px;min-height:44px}
+ #game .hud .round{grid-row:2;grid-column:6;min-height:44px;height:44px;justify-self:stretch;font-size:13px}
+ #game .hud .trump-pill{grid-row:3;grid-column:1/4;width:100%;height:44px;min-height:44px;justify-self:stretch}
+ #game .hud #wifi{grid-row:3;grid-column:4;justify-self:center}
+ #game .hud #recent{grid-row:3;grid-column:5;justify-self:center}
+ #game .hud .taula-fullscreen{grid-row:3;grid-column:6;justify-self:stretch;width:64px}
+ #game .table{top:calc(max(5px,env(safe-area-inset-top)) + 152px);border-radius:31px}
+}
+@media(orientation:portrait) and (max-width:350px){
+ body[data-remena-medal-path="botifarra.html"] #game .hud:has(.brisca-brand[data-remena-medallo]),#game .hud{grid-template-columns:repeat(5,minmax(0,1fr)) 56px!important;gap:3px;padding:4px;left:4px;right:4px}
+ #game .hud #settings[data-remena-game-menu]{min-width:56px!important;width:56px!important;padding:3px!important}
+ #game .hud #settings[data-remena-game-menu]::after{font-size:12px!important}
+ #game .hud #settings,#game .hud .taula-fullscreen{width:56px;min-width:44px}
+ #game .hud .game-title{font-size:12px}
+ #game .hud .trump-pill{gap:3px;padding:3px 4px}
+ #game .hud .trump-pill strong{font-size:12px}
+ #game .hud .trump-pill>span{width:27px;min-width:27px;height:31px}
+ #game .hud .trump-pill b{font-size:11px;padding:3px 4px}
+}
+@media(orientation:landscape){
+ #game .hud{top:4px;left:6px;right:6px;gap:5px;grid-template-columns:auto minmax(0,1fr) auto auto;padding:4px}
+ #game .hud .brand-block{display:grid;align-self:center;gap:3px}
+ #game .hud .game-title{font-size:10px}
+ #game .hud .hud-actions{display:flex;gap:4px}
+ #game .hud .score-group .score span{font-size:clamp(10px,1.3vw,16px)}
+ #game .hud .score-group .score strong{font-size:clamp(20px,2.7vw,34px)}
+ #game .hud .trump-pill strong{font-size:clamp(13px,1.6vw,19px)}
+ #game .hud .trump-pill{min-width:100px}
+ #game .table{top:76px}
+}
+@media(orientation:landscape) and (max-height:500px){#game .hud .score-group .score{padding:3px 5px}.hud .score span{letter-spacing:0}#game .table{top:75px}}
+/* Native configuration and network lobby: visual hierarchy / consistent art. */
+#game .modal-card:has(#ruleSelect),#game .modal-card:has(.lan-options){background:radial-gradient(ellipse at 42% 0%,#1d6b66,#06474a 52%,#063538);border:2px solid #e5bf76;box-shadow:0 4px #a36629,0 15px 35px #001c,inset 0 0 0 2px #123b3d;max-width:min(560px,96%)}
+#game .modal-card .boti-menu-kicker{display:flex;gap:9px;align-items:center;color:#e5ca91;font:800 11px/1 var(--menu-display);letter-spacing:.12em;text-transform:uppercase;margin:4px 0 6px}
+#game .modal-card .boti-menu-kicker::before{content:'✦';font-size:17px;color:#ffdc91}
+#game .modal-card .boti-menu-intro{color:#d9ebe1;font-size:13px;margin:6px 0 12px}
+#game .modal-card .boti-options{display:grid;gap:9px;background:#082f385e;border:1px solid #dcb87566;border-radius:14px;padding:10px;margin:10px 0}
+#game .modal-card .boti-field{display:flex;flex-direction:column;min-width:0;gap:5px}
+#game .modal-card .boti-field label{font:800 12px/1.1 var(--menu-display);color:#ffe7b0;margin:0}
+#game .modal-card .boti-toggle{border:1px solid #cbad6b66;border-radius:10px;background:#ffffff0b;padding:8px 9px;margin:0!important;min-height:44px!important;font:700 12px/1.3 var(--menu-text)}
+#game .modal-card #close{background:linear-gradient(#ffe6a4,#e1ad4f);color:#163d34;border-color:#ffedb9;font-size:17px}
+#game .modal-card .boti-create{font:800 15px/1.1 var(--menu-display);color:#ffe5a7;margin:12px 0 6px}
+#game .modal-card .lan-choice{border:1.5px solid #dfbc74;border-radius:12px;box-shadow:0 3px #8f633b,inset 0 1px #fff3b833;background:linear-gradient(#fff0cc,#e3bb79);color:#173f39;min-height:76px}
+#game .modal-card .lan-choice b{font:800 17px/1 var(--menu-display);color:#173f39}
+#game .modal-card .lan-choice small{font:700 12px/1.22 var(--menu-text);color:#4d685a}
+#game .modal-card .lan-choice:hover{filter:brightness(1.05)}
+#game .modal-card .lan-choice:focus-visible{outline:3px solid #fff0b0;outline-offset:2px}
+@media(orientation:landscape) and (max-height:500px){#game .modal-card:has(#ruleSelect) .boti-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:7px}#game .modal-card .boti-menu-intro{margin:4px 0}#game .modal-card .boti-menu-kicker{margin:2px 0}#game .modal-card .boti-toggle{padding:5px 7px}}
+/* The portal theme installs its style after the game; this selector deliberately wins. */
+@media(orientation:portrait){body[data-remena-medal-path="botifarra.html"] #game header.hud:has(.brisca-brand[data-remena-medallo]){grid-template-rows:44px 44px 44px!important}}
+#game .modal-card:has(#ruleSelect) .modal-actions .action-btn,#game .modal-card:has(.lan-options) .modal-actions .action-btn{font-size:13px;min-height:44px;padding:7px 9px;justify-content:center;text-align:center}
+#game .modal-card:has(#ruleSelect) .modal-actions #close{font-size:17px}
+#game .hud .round{min-width:44px}
+
+/* v78 · approved walnut/brass tabletop concept. Entire UI is live HTML, not a flattened screenshot. */
+#game{
+ --boti-metal:linear-gradient(135deg,#fff1ad 0%,#a05f21 13%,#fbe09b 26%,#bd8339 41%,#ffe8a0 58%,#87501f 72%,#d89f50 85%,#ffdfa0 100%);
+ --boti-navy:linear-gradient(152deg,#254154,#0c2332 55%,#071822);
+ --boti-green:linear-gradient(150deg,#175c57,#023d3a 59%,#012c2c);
+ --boti-walnut:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 600' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='w' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018 .25' numOctaves='5' seed='27' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.02' intercept='.07'/%3E%3CfeFuncG type='linear' slope='.62' intercept='.01'/%3E%3CfeFuncB type='linear' slope='.33' intercept='.015'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3C/defs%3E%3Crect width='900' height='600' filter='url(%23w)'/%3E%3C/svg%3E");
+ background:radial-gradient(ellipse at 38% -9%,#f0a7613a,#5a261728 46%,#220b0a7d 100%),linear-gradient(90deg,#2c100f6b,transparent 16%,transparent 84%,#2c100f6b),var(--boti-walnut) center top / 100% 430px repeat-y,#512815;
+}
+#game .hud{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;isolation:isolate}
+#game .hud .game-title{position:relative;display:grid;place-items:center;justify-self:stretch;align-self:stretch;overflow:visible;padding:4px 3px 8px;white-space:nowrap;color:#ffe4a3;text-shadow:0 2px #22190c,0 1px 5px #000b;font:900 clamp(16px,4.9vw,22px)/1 Georgia,'Times New Roman',serif;letter-spacing:-.02em;background:var(--boti-green) padding-box,var(--boti-metal) border-box;border:3px solid transparent;border-radius:37% 37% 32% 32% / 28% 28% 36% 36%;box-shadow:0 2px 0 #44200d,0 4px 8px #170805a0,inset 0 0 0 1px #84551d,inset 0 0 8px #051b1bb0}
+#game .hud .game-title::after{content:'';position:absolute;display:block;bottom:0;left:50%;transform:translateX(-50%);width:29px;height:13px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23ffeab1'/%3E%3Cstop offset='.55' stop-color='%23efbd60'/%3E%3Cstop offset='1' stop-color='%23995d24'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M25 21C18 14 18 5 25 0c7 5 7 14 0 21M25 21C15 9 5 5 1 7c2 9 12 13 24 14M25 21C35 9 45 5 49 7c-2 9-12 13-24 14' fill='url(%23g)' stroke='%23a3692e' stroke-width='1.2'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 1px 1px #0009)}
+#game .hud .score-group{min-width:0;gap:8px;position:relative;background:transparent;border:0}
+#game .hud .score-group::after{content:'✦';position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);font:900 11px/1 Georgia;color:#ffe6a4;text-shadow:0 2px #5c2e0e;pointer-events:none}
+#game .hud .score-group .score{border:3px solid transparent;border-radius:999px;padding:4px 9px;min-width:0;gap:3px;box-shadow:0 3px 0 #47210d,0 5px 7px #1007038c,inset 0 0 0 1px #8f5925,inset 0 2px 3px #ffffff38,inset 0 -4px 6px #0003}
+#game .hud .score-group .score.ours{background:var(--boti-navy) padding-box,var(--boti-metal) border-box}
+#game .hud .score-group .score.rivals{background:linear-gradient(150deg,#963928,#732418 60%,#42140f) padding-box,var(--boti-metal) border-box}
+#game .hud .score-group .score span{font:800 clamp(10px,2.9vw,13px)/1 Georgia,'Times New Roman',serif;letter-spacing:.045em;color:#ffeac1;text-shadow:0 1px #0008}
+#game .hud .score-group .score strong{font:900 clamp(22px,6.6vw,29px)/.95 Georgia,'Times New Roman',serif;color:#fff4d8;text-shadow:0 2px #0008}
+#game .hud .score i{height:2px;bottom:2px;opacity:.85;border-radius:12px}
+#game .hud .round{background:var(--boti-green) padding-box,var(--boti-metal) border-box;border:2px solid transparent;border-radius:999px;box-shadow:0 2px 0 #49270e,0 3px 5px #16090380,inset 0 0 0 1px #a97638;color:#ffe9b7;font:800 12px/1 Georgia,'Times New Roman',serif;text-shadow:0 1px #001c}
+#game .hud .icon-btn,#game .hud .taula-fullscreen,#game .hud #settings[data-remena-game-menu]{background:var(--boti-navy) padding-box,var(--boti-metal) border-box;color:#ffe5a7;border:3px solid transparent;border-radius:50%;box-shadow:0 3px 0 #49250d,0 4px 6px #160903ab,inset 0 0 0 1px #82501c,inset 0 2px 3px #ffffff35}
+#game .hud .taula-fullscreen svg,#game .hud .icon-btn svg{width:21px;height:21px;filter:drop-shadow(0 1px 0 #0018)}
+#game .hud .icon-btn:disabled{opacity:.7;color:#b29c71;box-shadow:0 2px 0 #49250d,inset 0 1px 4px #0008}
+#game .hud #settings[data-remena-game-menu]{border-radius:999px;font-size:0!important;padding:4px 6px!important}
+#game .hud #settings[data-remena-game-menu]::after{font:800 clamp(12px,3.8vw,15px)/1 Georgia,'Times New Roman',serif!important;content:'☰ Menú';color:#ffe7b0;letter-spacing:0;text-shadow:0 1px #0009}
+#game .hud .trump-pill{gap:5px;border:3px solid transparent;border-radius:999px;background:linear-gradient(145deg,#fff5d9,#ebd1a2 70%,#dfb37a) padding-box,var(--boti-metal) border-box;box-shadow:0 3px 0 #4d270e,0 5px 7px #1507059c,inset 0 0 0 1px #ba8548,inset 0 1px 2px #fff8df;justify-content:center;padding:3px 7px;color:#0b453a}
+#game .hud .trump-pill>span{width:32px;height:34px;min-width:32px}
+#game .hud .trump-pill>div{flex-direction:row;align-items:center;gap:4px;justify-content:center}
+#game .hud .trump-pill small{font:800 10px/1 Georgia,'Times New Roman',serif;color:#443221;letter-spacing:.02em}
+#game .hud .trump-pill small::after{content:' ·';color:#805a30}
+#game .hud .trump-pill strong{font:800 clamp(12px,4.2vw,17px)/1 var(--menu-display);color:#14443b;min-width:0;text-overflow:ellipsis;overflow:hidden}
+#game .hud .trump-pill b{margin:0 0 0 1px;padding:5px 6px;border:1px solid #d5aa64;border-radius:50%;font:800 13px/1 var(--menu-display);background:#0b3e36;color:#ffe6a8;box-shadow:0 1px 2px #976d35}
+#game .table{
+ border:10px solid transparent;left:5px;right:5px;bottom:7px;border-radius:clamp(28px,6vw,43px);
+ background:radial-gradient(ellipse at 47% 25%,#087e71 0%,#00534d 54%,#003d3a 100%) padding-box,var(--boti-metal) border-box;
+ box-shadow:0 2px 0 #4f2c13,0 5px 10px #170804ba,0 0 0 1px #6c3817,inset 0 0 0 1px #ecc478,inset 0 0 0 3px #623713,inset 0 0 0 5px #d4a756,inset 0 0 18px 5px #002b2baa;
+}
+#game .table::after{content:'';position:absolute;z-index:2;pointer-events:none;top:-9px;left:50%;transform:translateX(-50%);width:66px;height:20px;filter:drop-shadow(0 2px 1px #49250c);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 33'%3E%3Cdefs%3E%3ClinearGradient id='m' x1='0' x2='0' y1='0' y2='1'%3E%3Cstop stop-color='%23fff2ac'/%3E%3Cstop offset='.45' stop-color='%23bf8131'/%3E%3Cstop offset='.7' stop-color='%23f8d275'/%3E%3Cstop offset='1' stop-color='%23a46222'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M60 26C49 25 43 12 32 10 20 8 15 13 21 17 26 20 29 16 26 14M60 26C71 25 77 12 88 10 100 8 105 13 99 17 94 20 91 16 94 14M60 26C50 13 53 5 60 2c7 3 10 11 0 24M60 26l-8 5m8-5 8 5M8 16c10 2 15 2 24-1m80 1c-10 2-15 2-24-1' fill='none' stroke='url(%23m)' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+#game .inner-line{inset:5px;border-color:#e7bc6c40;box-shadow:inset 0 0 0 1px #dab46d22}
+#game .inner-line::before,#game .inner-line::after{opacity:.4}
+#game .seat-label{border:2px solid transparent;border-radius:999px;background:var(--boti-navy) padding-box,var(--boti-metal) border-box;box-shadow:0 2px #653b1c,0 5px 8px #0018,inset 0 0 0 1px #85602e;color:#ffeac1;font-family:Georgia,'Times New Roman',serif;font-weight:800;letter-spacing:.005em;padding:4px 8px}
+#game .seat .avatar{background:none;font-size:0;color:#ffe4a7;display:inline-grid;width:14px;height:14px;place-items:center;flex:none}
+#game .seat .avatar::before{content:'';background:currentColor;width:14px;height:14px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='7' r='4.4'/%3E%3Cpath d='M3 21v-2a9 9 0 0 1 18 0v2z'/%3E%3C/svg%3E") center/contain no-repeat}
+#game .seat.top .seat-label{background:var(--boti-green) padding-box,var(--boti-metal) border-box}
+#game .seat-label .ai-badge{font:800 .85em Georgia,'Times New Roman',serif;color:#ffe5b6;text-transform:lowercase}
+#game .seat.turn .seat-label{background:linear-gradient(#fff3b7,#e9bd6c) padding-box,var(--boti-metal) border-box;color:#193e35;box-shadow:0 2px #9d6628,0 0 12px #fff1a280}
+#game .seat.turn .avatar,#game .seat.turn .ai-badge{color:#193e35}
+#game .back-card{background:repeating-linear-gradient(45deg,#d9ba78 0 1px,transparent 1px 7px),repeating-linear-gradient(-45deg,#d9ba78 0 1px,transparent 1px 7px),#082638;border:3px solid #ead3a5;box-shadow:0 2px 0 #ae925d,0 4px 7px #001a}
+#game .back-card::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2 38 20 20 38 2 20z' fill='%230e2c39' stroke='%23e3b861'/%3E%3Cpath d='M20 5C25 11 25 16 20 20 15 16 15 11 20 5m15 15c-6 5-11 5-15 0 4-5 9-5 15 0M20 35c-5-6-5-11 0-15 5 4 5 9 0 15M5 20c6-5 11-5 15 0-4 5-9 5-15 0' fill='%23f2cc7b'/%3E%3Ccircle cx='20' cy='20' r='2' fill='%238f622e'/%3E%3C/svg%3E") center / 63% auto no-repeat;box-shadow:none}
+#game .back-count{border:2px solid #dcad60;background:#0c3339;color:#ffe7b9;font:800 11px Georgia,serif}
+#game[data-turn-state=human] .turn-line strong,#game[data-turn-state=won] .turn-line strong,#game[data-turn-state=resolved] .turn-line strong{border:3px solid transparent;border-radius:999px;background:linear-gradient(160deg,#fff3bd,#f0c77b 73%,#d7a550) padding-box,var(--boti-metal) border-box;box-shadow:0 3px 0 #8e5925,0 5px 8px #0018,inset 0 0 0 1px #b37b32;color:#173c35;font-weight:900;text-shadow:0 1px #fff8d8}
+#game[data-turn-state=other] .turn-line strong{border-radius:999px;background:var(--boti-navy) padding-box,var(--boti-metal) border-box;border:2px solid transparent;box-shadow:0 3px #7f5227;color:#ffe6b0}
+#game .card.playable{border-color:#f1dba8;box-shadow:0 0 0 2px #f4d18c,0 4px 9px #001a}
+#game .card.locked{filter:brightness(.7) saturate(.8);opacity:.9}
+#game .hand .card,#game .slot .card{box-shadow:0 2px #aa8d59,0 4px 8px #001a}
+#game .hand .card.playable{box-shadow:0 0 0 2px #f4d18c,0 4px 9px #001a}
+#game .slot.winner>.card{box-shadow:0 0 0 5px #f4cb5760,0 0 20px #f4cb5790,0 4px 12px #0008}
+#game .modal-card:has(#ruleSelect),#game .modal-card:has(.lan-options){border:4px solid transparent;border-radius:21px;background:radial-gradient(ellipse at 44% 0%,#206c66,#06474a 58%,#063538) padding-box,var(--boti-metal) border-box;box-shadow:0 4px #6f401c,0 15px 35px #001c,inset 0 0 0 1px #ab7738}
+#game .modal-card .boti-menu-kicker{color:#f4d59a}
+#game .modal-card h2{color:#ffe4a7;font:900 clamp(22px,5.8vw,32px)/1.07 Georgia,'Times New Roman',serif;letter-spacing:0}
+#game .modal-card #close,#game .modal-card .lan-choice{border:2px solid transparent;background:linear-gradient(#fff0cc,#e1bc77) padding-box,var(--boti-metal) border-box;box-shadow:0 3px #835120,inset 0 0 0 1px #c29a55}
+@media (orientation:portrait){
+ body[data-remena-medal-path="botifarra.html"] #game header.hud:has(.brisca-brand[data-remena-medallo]),#game header.hud{grid-template-columns:44px 75px minmax(0,1fr) 44px 44px!important;grid-template-rows:59px 46px 46px!important;gap:6px;left:8px;right:8px;top:max(5px,env(safe-area-inset-top));padding:0}
+ #game .hud .brand-block,#game .hud .hud-actions{display:contents!important}
+ #game .hud .brisca-brand{grid-row:1;grid-column:1/3;justify-self:start;align-self:center}
+ body[data-remena-medal-path="botifarra.html"] #game .hud .brisca-brand[data-remena-medallo]{align-self:center!important}
+ #game .hud .game-title{grid-row:1;grid-column:3/4;max-height:59px;padding:4px 3px 9px;font-size:clamp(15px,4.85vw,21px);line-height:1}
+ #game .hud #settings,#game .hud #settings[data-remena-game-menu]{grid-row:1;grid-column:4/6;justify-self:end;width:100%!important;min-width:44px!important;height:44px!important;padding:4px 6px!important}
+ #game .hud .score-group{grid-row:2;grid-column:1/5;min-height:44px;width:100%;height:46px}
+ #game .hud .score-group .score{height:46px;min-height:44px}
+ #game .hud .round{grid-row:2;grid-column:5/6;justify-self:stretch;height:44px;min-width:44px}
+ #game .hud #wifi{grid-row:3;grid-column:1/2;width:44px;height:44px;justify-self:center}
+ #game .hud .trump-pill{grid-row:3;grid-column:2/4;height:46px;min-height:44px;min-width:0;width:100%;justify-self:stretch}
+ #game .hud #recent{grid-row:3;grid-column:4/5;width:44px;height:44px;justify-self:center}
+ #game .hud .taula-fullscreen{grid-row:3;grid-column:5/6;width:44px!important;height:44px!important;justify-self:center}
+ #game .table{top:calc(max(5px,env(safe-area-inset-top)) + 169px)}
+}
+@media (orientation:portrait) and (max-width:350px){
+ body[data-remena-medal-path="botifarra.html"] #game header.hud:has(.brisca-brand[data-remena-medallo]),#game header.hud{grid-template-columns:44px 66px minmax(0,1fr) 44px 44px!important;grid-template-rows:44px 44px 44px!important;gap:4px;left:6px;right:6px}
+ #game .hud .game-title{font-size:13px;padding:3px 2px 7px;border-width:2px;letter-spacing:-.045em}
+ #game .hud .game-title::after{width:24px;height:9px}
+ #game .hud .score-group{height:44px;gap:6px}
+ #game .hud .score-group .score{height:44px;padding:3px 5px}
+ #game .hud .score-group .score span{font-size:10px;letter-spacing:0}
+ #game .hud .score-group .score strong{font-size:24px}
+ #game .hud .trump-pill{height:44px;padding:3px 4px;gap:3px}
+ #game .hud .trump-pill>span{width:26px;height:28px;min-width:26px}
+ #game .hud .trump-pill small{font-size:8px}.hud .trump-pill strong{font-size:12px}
+ #game .hud .trump-pill b{padding:4px 5px;font-size:11px}
+ #game .table{top:calc(max(5px,env(safe-area-inset-top)) + 148px);left:4px;right:4px;border-width:8px}
+}
+@media (orientation:landscape){
+ #game .hud{grid-template-columns:auto minmax(0,1fr) auto auto;gap:5px;padding:0;left:7px;right:7px;top:5px}
+ #game .hud .brand-block{display:grid;gap:2px}
+ #game .hud .game-title{font-size:11px;line-height:1;padding:2px 5px 6px;border-width:1px;border-radius:12px;box-shadow:0 1px #43240e}
+ #game .hud .game-title::after{width:19px;height:7px}
+ #game .hud .score-group .score{border-radius:999px;padding:4px 6px;gap:3px}
+ #game .hud .score-group .score span{font-size:clamp(10px,1.3vw,16px)}
+ #game .hud .score-group .score strong{font-size:clamp(21px,2.7vw,34px)}
+ #game .hud .trump-pill>div{flex-direction:column;align-items:flex-start;gap:1px}
+ #game .hud .trump-pill small::after{content:none}
+ #game .hud .trump-pill strong{font-size:clamp(13px,1.6vw,19px)}
+ #game .hud .trump-pill{min-width:108px;padding:3px 6px;gap:4px}
+ #game .hud .hud-actions{display:flex;gap:4px}
+ #game .hud #settings[data-remena-game-menu]{min-width:64px!important;width:64px!important;max-width:64px!important}
+ #game .hud #settings[data-remena-game-menu]::after{font-size:13px!important}
+ #game .table{top:76px;border-width:9px}
+}
+
+/* Final fit: a continuous wood grain, sculpted brass rim and centred hands. */
+#game .table{background:radial-gradient(ellipse at 47% 25%,#087e71 0%,#00534d 54%,#003d3a 100%) padding-box,linear-gradient(90deg,#96501e 0%,#f6d688 .5%,#8e4a18 1.1%,#ffeaad 1.9%,#b77a2d 3%,#f4ca7a 7%,#a96527 47%,#eac071 55%,#c78738 69%,#ffe39c 96%,#8d501c 97.5%,#f9d487 98.6%,#743c15 99.3%,#eac280 100%) border-box;box-shadow:0 2px 0 #4f2c13,0 5px 10px #170804ba,0 0 0 1px #6c3817,inset 0 0 0 1px #ecc478,inset 0 0 0 3px #623713,inset 0 0 0 5px #d4a756,inset 0 0 18px 5px #002b2baa}
+@media (orientation:portrait){#game .hand{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:3px 2px}#game .hand .card{flex:0 0 var(--card-w)}#game .trick{width:57%}#game .seat.left .seat-label,#game .seat.right .seat-label{font-size:clamp(10px,3vw,13px);padding:3px 5px;gap:4px}}
+/* Exact six-card grid, with odd/incomplete rows centred without shrinking cards. */
+@media (orientation:portrait){
+ #game .hand{display:grid;grid-template-columns:repeat(12,calc(var(--card-w)/2 - 1px));justify-content:center;justify-items:center;gap:3px 2px}
+ #game .hand .card{grid-column:span 2;flex:none;width:var(--card-w);height:var(--card-h)}
+ #game .hand:has(>.card:nth-child(11):last-child)>.card:nth-child(7),#game .hand:has(>.card:nth-child(5):last-child)>.card:first-child{grid-column:2/span 2}
+ #game .hand:has(>.card:nth-child(10):last-child)>.card:nth-child(7),#game .hand:has(>.card:nth-child(4):last-child)>.card:first-child{grid-column:3/span 2}
+ #game .hand:has(>.card:nth-child(9):last-child)>.card:nth-child(7),#game .hand:has(>.card:nth-child(3):last-child)>.card:first-child{grid-column:4/span 2}
+ #game .hand:has(>.card:nth-child(8):last-child)>.card:nth-child(7),#game .hand:has(>.card:nth-child(2):last-child)>.card:first-child{grid-column:5/span 2}
+ #game .hand:has(>.card:nth-child(7):last-child)>.card:nth-child(7),#game .hand:has(>.card:only-child)>.card:first-child{grid-column:6/span 2}
+}

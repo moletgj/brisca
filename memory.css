@@ -3846,3 +3846,64 @@ button:focus-visible,.mode-card:focus-visible{outline:3px solid #ffe370;outline-
  #modal-overlay #mem-result-progress:not([hidden]){grid-column:2;grid-row:2/5;align-self:center;width:100%;margin:0}
  #modal-overlay .modal-box:has(#mem-result-progress:not([hidden]))>.btn-game{grid-column:2;margin:0}
 }
+
+/* v78 · Integrate artwork at its actual drawn edge, without rectangular
+   backplates or doubled frames. Existing illustrations and game state remain. */
+.mc-small-logo,.mc-scene-nav>img,.mo-choice-head>img{
+ width:auto;max-width:min(95%,370px);
+ object-fit:contain;object-position:center;
+ mask-image:linear-gradient(90deg,transparent 0%,#000 9%,#000 91%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 15%,#000 95%,transparent 100%);
+ mask-composite:intersect;
+}
+.mc-scene-nav>img{max-width:170px}
+.mo-choice-head>img{max-width:55%}
+.mc-home-logo>img{
+ mask-image:linear-gradient(90deg,transparent 0%,#000 8%,#000 92%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 11%,#000 96%,transparent 100%);
+ mask-composite:intersect
+}
+.mc-section-sign.mc-integrated-sign{
+ box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;
+ position:relative;width:min(78%,270px);max-width:100%;height:clamp(35px,5.9dvh,49px);
+ margin:0 auto;padding:3px 20px;white-space:nowrap;mask-image:none;
+ border:3px ridge #e9b65f;border-radius:22px;color:#fff4d2;
+ background:repeating-linear-gradient(3deg,#925a2c30 0 2px,#512b1811 3px 6px),linear-gradient(#b57436,#6b371c);
+ box-shadow:inset 0 1px 2px #f4d38b88,0 3px 4px #16453899;
+ font:900 clamp(17px,5vw,25px)/1 MenaDisplay,Georgia,serif;
+ letter-spacing:.04em;text-shadow:0 2px 2px #38200e;
+ filter:none
+}
+.mc-integrated-sign>img{width:29px;height:29px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 1px 2px #32180e88)}
+.mc-integrated-sign:before,.mc-integrated-sign:after{content:'';position:absolute;top:50%;width:7px;height:7px;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff5b4,#e7b747 45%,#966126 90%);box-shadow:0 1px 2px #3e210e;pointer-events:none}
+.mc-integrated-sign:before{left:10px}.mc-integrated-sign:after{right:10px}
+#tab-botiga>.mc-integrated-sign{width:min(78%,270px);height:clamp(35px,5.9dvh,49px)}
+#tab-botiga .mc-shop-art{isolation:isolate;background:radial-gradient(ellipse at 50% 25%,#51865a,#254c37 76%),#254c37}
+#tab-botiga .mc-shop-art img{
+ background:transparent;border-radius:0;
+ mask-image:linear-gradient(180deg,#000 0%,#000 72%,#000e 82%,transparent 100%);
+ mask-composite:add;
+}
+#tab-botiga .mc-shop-art b{position:relative;margin-top:-8px;padding-top:8px;background:transparent;text-shadow:0 1px 2px #102e1d}
+#tab-botiga .mc-shop-card.selected .mc-shop-art b{color:#ffe27d;background:transparent;text-shadow:0 1px 2px #3e2d15}
+#tab-botiga #mc-shop-preview>img{border:0;background:transparent;box-shadow:none;border-radius:0;filter:drop-shadow(0 2px 2px #56391f55)}
+.mc-quick-option{border-color:transparent;background:transparent;box-shadow:none;border-width:2px}
+.mc-quick-option>img{background:transparent;border-radius:0}
+.mc-quick-option.selected{border-color:#ffe579;box-shadow:0 0 0 1px #ffef9b,0 2px 10px #ffdf51aa}
+@media (orientation:landscape) and (max-height:600px){
+ .mc-section-sign.mc-integrated-sign,#tab-botiga>.mc-integrated-sign{height:34px;width:min(100%,240px);font-size:18px;border-width:2px}
+ .mc-integrated-sign>img{width:23px;height:23px}
+}
+@media (orientation:portrait) and (max-height:650px){
+ .mc-section-sign.mc-integrated-sign,#tab-botiga>.mc-integrated-sign{height:35px;font-size:17px}
+ .mc-integrated-sign>img{width:24px;height:24px}
+}
+/* The deck dossier uses the same original symbol without a second square frame. */
+.mc-deck-cover{aspect-ratio:auto;overflow:visible;border:0;border-radius:0;box-shadow:none;transform:none}
+.mc-deck-cover>img{width:100%;height:auto;object-fit:contain;background:none;filter:drop-shadow(0 3px 4px #102e2899)}
+/* The actual Medalló is wider than the old 92px return button. Reserve
+   enough room so the feathered brand never hides it in compact dialogs. */
+.mc-scene-nav{grid-template-columns:minmax(125px,1fr) minmax(0,170px) minmax(125px,1fr);gap:4px}
+.mc-scene-nav>img{max-width:min(100%,170px);min-width:0}
+@media (max-width:460px){
+ .mc-scene-nav{grid-template-columns:max-content minmax(0,1fr);gap:8px}
+ .mc-scene-nav>img{justify-self:center;max-width:min(100%,170px)}
+}

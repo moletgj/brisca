@@ -4,9 +4,9 @@
 const container=document.getElementById('taula-shell'),landing=document.querySelector('main.landing')||document.querySelector('main');
 if(!container||!landing||window!==window.top||!window.LaTaula)return;
 const base=new URL('./',location.href),routes={
- 'brisca-online':'online.html?v=63','brisca-ia':'solo.html?v=63',
- 'botifarra-online':'botifarra.html?v=41','botifarra-ia':'botifarra.html?mode=solo&v=41',
- impostor:'impostor.html?v=31',veu:'veu.html?v=31',paraula:'paraula.html?v=48',conquesta:'conquesta.html?v=75',farkle:'farkle.html?v=60',sudoku:'sudoku.html?v=75',memory:'memory.html?v=76','memory-online':'memory-online.html?v=41',flota:'flota.html?v=72','flota-online':'flota.html?mode=online&v=72',qui:'qui.html?v=73','qui-online':'qui.html?mode=online&v=73'
+ 'brisca-online':'online.html?v=78','brisca-ia':'solo.html?v=63',
+ 'botifarra-online':'botifarra.html?v=78','botifarra-ia':'botifarra.html?mode=solo&v=78',
+ impostor:'impostor.html?v=31',veu:'veu.html?v=31',paraula:'paraula.html?v=78',conquesta:'conquesta.html?v=75',farkle:'farkle.html?v=60',sudoku:'sudoku.html?v=75',memory:'memory.html?v=78','memory-online':'memory-online.html?v=78',flota:'flota.html?v=78','flota-online':'flota.html?mode=online&v=78',qui:'qui.html?v=78','qui-online':'qui.html?mode=online&v=78'
 };
 const names={'brisca-online':'Brisca en línia','brisca-ia':'Brisca contra la màquina','botifarra-online':'Botifarra en línia','botifarra-ia':'Botifarra contra la màquina',impostor:'L’Impostor',veu:'La Veu al Revés',paraula:'Paraula prohibida',conquesta:'Conquesta',farkle:'Farkle',sudoku:'Sudoku de fruites',memory:'Memory Colibrí','memory-online':'Memory Colibrí en línia',flota:'Enfonsa la flota!','flota-online':'Enfonsa la flota! en línia',qui:'Qui s’amaga?','qui-online':'Qui s’amaga? en línia'};
 let frame=null,activeRoute=null,exitPending=null;
@@ -32,6 +32,30 @@ const menuStyle=document.createElement('style');menuStyle.textContent=`
 #remena-game-menu[data-game="farkle"]{--rg-dark:#5c4130;--rg-accent:#9a693d}
 #remena-game-menu[data-game="memory"]{--rg-dark:#54633a;--rg-accent:#7d9a51}
 @media(max-height:460px){#remena-game-menu{max-height:92dvh;padding:9px 14px}#remena-game-menu .rg-emblem{display:none}#remena-game-menu .rg-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#remena-game-menu h2{font-size:21px}}
+/* Botifarra only · merge inside the existing common menu CSS, scoped. */
+#remena-game-menu[data-game="botifarra"]{--botiMenuMetal:linear-gradient(130deg,#fff1ad,#9e601f 17%,#f9df92 30%,#bb8135 51%,#ffe8a0 68%,#89511f 85%,#ffdfa0);width:min(92vw,390px);border:4px solid transparent;border-radius:23px;background:radial-gradient(ellipse at 42% 0%,#20736b,#07514f 53%,#003d3d) padding-box,var(--botiMenuMetal) border-box;color:#fff4d8;box-shadow:0 4px #512910,0 12px 35px #001c,inset 0 0 0 1px #8d5b29;overflow:auto;padding:16px}
+#remena-game-menu[data-game="botifarra"]::backdrop{background:#071d19b8;backdrop-filter:blur(3px)}
+#remena-game-menu[data-game="botifarra"] .rg-emblem{width:48px;height:48px;background:linear-gradient(#fff0b9,#d4a25a) padding-box,var(--botiMenuMetal) border-box;border:3px solid transparent;box-shadow:0 2px #85602e,0 3px 6px #00282b;color:#19483b;font-size:0}
+#remena-game-menu[data-game="botifarra"] .rg-emblem::after{content:'✦';font:900 28px/1 Georgia,serif;text-shadow:0 1px #fff3cc}
+#remena-game-menu[data-game="botifarra"] h2{color:#ffe8b6;font:900 24px/1.1 Georgia,serif;text-shadow:0 2px #002b29}
+#remena-game-menu[data-game="botifarra"] h2::after{content:'BOTIFARRA · TAULA EN PAUSA';display:block;color:#dbbb7e;font:800 9px/1.1 MenaText,system-ui,sans-serif;letter-spacing:.13em;margin:8px 0 10px;text-shadow:none}
+#remena-game-menu[data-game="botifarra"] p{color:#e2eee2;font-size:13px}
+#remena-game-menu[data-game="botifarra"] .rg-actions{gap:9px}
+#remena-game-menu[data-game="botifarra"] button:not([data-remena-medallo]){border:2px solid transparent;background:linear-gradient(155deg,#285e65,#0a3b45) padding-box,var(--botiMenuMetal) border-box;color:#ffe9b8;box-shadow:0 2px #845425,inset 0 0 0 1px #896030;min-height:44px;border-radius:11px}
+#remena-game-menu[data-game="botifarra"] button.primary{background:linear-gradient(#fff0bc,#d8ab64) padding-box,var(--botiMenuMetal) border-box;color:#20443a;font-weight:900}
+#remena-game-menu[data-game="botifarra"] button.leave:not([data-remena-medallo]){background:linear-gradient(#9c5137,#71331f) padding-box,var(--botiMenuMetal) border-box;color:#ffe4b2}
+#remena-game-menu[data-game="botifarra"][data-boti-menu-view="menu"] .rg-actions{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#remena-game-menu[data-game="botifarra"][data-boti-menu-view="menu"] .rg-actions button:first-child{grid-column:1/-1;min-height:52px;font:900 15px/1.1 Georgia,serif}
+#remena-game-menu[data-game="botifarra"][data-boti-menu-view="menu"] .rg-actions button.boti-config,#remena-game-menu[data-game="botifarra"][data-boti-menu-view="menu"] .rg-actions button.boti-fullscreen{display:grid;place-content:center;gap:4px;min-height:65px;font-size:13px}
+#remena-game-menu[data-game="botifarra"][data-boti-menu-view="menu"] .rg-actions button.boti-config::before,#remena-game-menu[data-game="botifarra"][data-boti-menu-view="menu"] .rg-actions button.boti-fullscreen::before{content:'';width:23px;height:23px;margin:auto;background:#ffe4a3;display:block}
+#remena-game-menu[data-game="botifarra"][data-boti-menu-view="menu"] .rg-actions button.boti-config::before{mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M10 3h4l.5 3 2 .9 2.5-1.6 2 3.5-2.2 2 .2 2.2 2 1.8-2 3.6-2.6-.9-1.8 1.1-.6 2.4h-4l-.5-2.5-2-1.1-2.5 1-2-3.5 2-1.8.2-2.3L3 8.8 5 5.3l2.5 1.6 2-.9L10 3z'/%3E%3C/svg%3E") center/contain no-repeat}
+#remena-game-menu[data-game="botifarra"][data-boti-menu-view="menu"] .rg-actions button.boti-fullscreen::before{mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5'/%3E%3C/svg%3E") center/contain no-repeat}
+#remena-game-menu[data-game="botifarra"][data-boti-menu-view="menu"] .rg-actions button.boti-main,#remena-game-menu[data-game="botifarra"][data-boti-menu-view="menu"] .rg-actions button[data-remena-medallo]{grid-column:1/-1;justify-self:center}
+#remena-game-menu[data-game="botifarra"][data-boti-menu-view="menu"] .rg-actions button.boti-main{background:linear-gradient(#fff0c8,#d6af72) padding-box,var(--botiMenuMetal) border-box;color:#2c4c43;min-height:49px}
+@media (max-height:460px){#remena-game-menu[data-game="botifarra"]{padding:10px 12px}#remena-game-menu[data-game="botifarra"] .rg-emblem{display:none}#remena-game-menu[data-game="botifarra"] h2{font-size:20px}#remena-game-menu[data-game="botifarra"] h2::after{margin:4px 0 6px}#remena-game-menu[data-game="botifarra"][data-boti-menu-view="menu"] .rg-actions button:first-child{min-height:44px}#remena-game-menu[data-game="botifarra"][data-boti-menu-view="menu"] .rg-actions button.boti-config,#remena-game-menu[data-game="botifarra"][data-boti-menu-view="menu"] .rg-actions button.boti-fullscreen{min-height:44px;gap:2px}#remena-game-menu[data-game="botifarra"][data-boti-menu-view="menu"] .rg-actions button.boti-config::before,#remena-game-menu[data-game="botifarra"][data-boti-menu-view="menu"] .rg-actions button.boti-fullscreen::before{width:17px;height:17px}}
+#remena-game-menu[data-game="botifarra"][data-boti-menu-view="menu"] .rg-actions button:first-child{display:flex;align-items:center;justify-content:center;gap:8px}
+#remena-game-menu[data-game="botifarra"][data-boti-menu-view="menu"] .rg-actions button:first-child::before{content:'';display:block;width:15px;height:18px;clip-path:polygon(0 0,100% 50%,0 100%);background:#285e51}
+
 `;document.head.append(menuStyle);
 let menuState=null,nativeAction=false;
 const family=r=>r.split('-')[0];
@@ -56,8 +80,9 @@ function childCall(f,name,...args){try{const fn=f.contentWindow[name];if(typeof 
 function renderGameMenu(view='menu'){
  if(!menuState)return;
  const {route,f}=menuState,actions=gameMenu.querySelector('.rg-actions'),title=gameMenu.querySelector('h2'),desc=gameMenu.querySelector('p');actions.replaceChildren();
+ const boti=family(route)==='botifarra';if(boti)gameMenu.dataset.botiMenuView=view;else delete gameMenu.dataset.botiMenuView;
  const add=(label,fn,cls='')=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.onclick=fn;actions.append(b)};
- title.textContent=view==='modes'?'Menú principal del joc':view==='confirm'?'Tornar al menú del joc?':view==='configure'?'Canviar la configuració?':'Menú · '+names[route];
+ title.textContent=boti&&view==='menu'?'Menú de la taula':view==='modes'?'Menú principal del joc':view==='confirm'?'Tornar al menú del joc?':view==='configure'?'Canviar la configuració?':'Menú · '+names[route];
  desc.textContent=view==='confirm'||view==='configure'?(route.startsWith('flota')?'La partida en línia es podrà recuperar; la partida contra la màquina s’acabarà.':'Es perdrà la ronda en curs, però es mantindrà el progrés desat.'):'';
  if(view==='confirm'||view==='configure'){
   add('No, continua',()=>renderGameMenu(),'primary');
@@ -65,21 +90,21 @@ function renderGameMenu(view='menu'){
  }else if(view==='modes'){
   const solo=family(route)+'-ia',online=family(route)+'-online';
   desc.textContent='Tria una modalitat. Les partides en línia desades no s’esborraran.';
-  for(const [r,label] of [[solo,'Contra la màquina'],[online,'Amb un amic en línia']]){
+  for(const [r,label] of [[solo,'Contra la màquina'],[online,'Juga en línia']]){
    add(label,()=>{closeGameMenu(true);if(r===route)childClick(f,'#settings');else requestExit(()=>openGame(r,'',true,true),'Canviaràs de modalitat. Es conservarà la partida que tingui desat automàtic.')},r===route?'primary':'');
   }
   add('‹ Enrere',()=>renderGameMenu());
  }else{
-  add('▶ Continua la partida',()=>closeGameMenu(true),'primary');
+  add(boti?'Continua la partida':'▶ Continua la partida',()=>closeGameMenu(true),'primary');
   const nativeOptions=route.startsWith('brisca')||route.startsWith('botifarra')?'#settings':route.startsWith('flota')?'#ruleBtn':route==='farkle'?'#rules':route==='impostor'?'[data-a=help]':null;
-  if(nativeOptions&&visible(f.contentDocument.querySelector(nativeOptions)))add(route.startsWith('brisca')||route.startsWith('botifarra')?'Configuració i opcions':'Com s’hi juga?',()=>{closeGameMenu(true);childClick(f,nativeOptions)});
+  if(nativeOptions&&visible(f.contentDocument.querySelector(nativeOptions)))add(route.startsWith('brisca')||route.startsWith('botifarra')?'Configuració i opcions':'Com s’hi juga?',()=>{closeGameMenu(true);childClick(f,nativeOptions)},boti?'boti-config':'');
   if(route==='sudoku')add('Com s’hi juga?',()=>{closeGameMenu(true);childCall(f,'sudokuRules')});
   if(route==='memory')add('Ajuda de la partida',()=>{closeGameMenu(true);childCall(f,'showGameHelp')});
   if(route==='memory'&&f.contentDocument.querySelector('#hud-music-toggle'))add('Canvia el so',()=>{childClick(f,'#hud-music-toggle');renderGameMenu()});
   if(route==='impostor'&&visible(f.contentDocument.querySelector('[data-a=sound]')))add('Canvia el so',()=>{closeGameMenu(true);childClick(f,'[data-a=sound]')});
   if(route==='paraula')add('Canvia la configuració',()=>renderGameMenu('configure'));
-  add(window.LaTaula.isFullscreen()?'⛶ Surt de pantalla completa':'⛶ Pantalla completa',async()=>{await window.LaTaula.toggleFullscreen();if(menuState)renderGameMenu()});
-  add('⌂ Menú principal del joc',()=>{
+  add((boti?'':'⛶ ')+(window.LaTaula.isFullscreen()?'Surt de pantalla completa':'Pantalla completa'),async()=>{await window.LaTaula.toggleFullscreen();if(menuState)renderGameMenu()},boti?'boti-fullscreen':'');
+  add(boti?'Menú principal del joc':'⌂ Menú principal del joc',()=>{
    if(route.startsWith('brisca')||route.startsWith('botifarra'))return renderGameMenu('modes');
    if(route.startsWith('flota')||route==='veu'||route==='paraula')return renderGameMenu('confirm');
    if(route==='impostor'){closeGameMenu(true);requestExit(()=>openGame(route,'',true,true),'Tornaràs a l’inici de L’Impostor. La ronda en curs acabarà; es mantindrà el progrés desat.');return}
@@ -88,7 +113,7 @@ function renderGameMenu(view='menu'){
    if(route==='memory-online'){childClick(f,'#resultBack');return}
    if(route==='farkle')childClick(f,'#reset');
    if(route==='sudoku')childCall(f,'sudokuMenu');
-  });
+  },boti?'boti-main':'');
   add('‹ Tots els jocs de Remena!',()=>{closeGameMenu(true);requestExit()},'leave');window.LaTaula.decoratePortalButton?.(actions.lastElementChild);actions.lastElementChild?.setAttribute('aria-label','Tots els jocs de Remena!');
  }
  actions.firstElementChild?.focus();
@@ -152,7 +177,7 @@ window.addEventListener('storage',e=>{if(e.key?.startsWith('remena-recovery-v1:'
 window.addEventListener('pageshow',refreshRecovery);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!frame)refreshRecovery()});
 
-const exitDialog=document.createElement('dialog');exitDialog.id='remena-exit-dialog';exitDialog.setAttribute('aria-labelledby','remena-exit-title');exitDialog.setAttribute('aria-describedby','remena-exit-desc');exitDialog.innerHTML='<div class="remena-exit-emblem" aria-hidden="true">R!</div><h2 id="remena-exit-title">Tornar a Remena!?</h2><p id="remena-exit-desc">Sortiràs d’aquest joc i tornaràs a la pantalla de jocs.</p><div class="remena-exit-actions"><button type="button" class="no" autofocus>No, continua</button><button type="button" class="yes">Sí, torna</button></div>';document.body.append(exitDialog);
+const exitDialog=document.createElement('dialog');exitDialog.id='remena-exit-dialog';exitDialog.setAttribute('aria-labelledby','remena-exit-title');exitDialog.setAttribute('aria-describedby','remena-exit-desc');exitDialog.innerHTML='<div class="remena-exit-emblem" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M5 23 24 6 43 23M11 20v22h26V20M20 42V31h8v11"/></svg></div><div class="remena-exit-eyebrow">Remena! · Portal de jocs</div><h2 id="remena-exit-title">Tornar a Remena!?</h2><p id="remena-exit-desc">Sortiràs d’aquest joc i tornaràs a la pantalla de jocs.</p><div class="remena-exit-actions"><button type="button" class="no" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>Continua jugant</button><button type="button" class="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7M7 10v10h10V10"/></svg>Torna al portal</button></div>';document.body.append(exitDialog);
 function childHooks(f=frame){try{return f?.contentWindow?.RemenaExitHooks||null}catch{return null}}
 function requestExit(onAccept=showPortal,warning=null){
  if(!frame)return false;if(exitPending)return true;if(menuState)closeGameMenu(true);
@@ -177,7 +202,7 @@ function showPortal(change=true){
  if(exitPending){exitPending=null;exitDialog.close()}
  const old=frame;frame=null;activeRoute=null;releaseFrame(old);
  container.hidden=true;landing.hidden=false;landing.inert=false;document.body.classList.remove('taula-game-open');refreshRecovery();
- if(change){const u=new URL(base);u.searchParams.set('v','77');if(new URL(location.href).searchParams.has('app'))u.searchParams.set('app','1');history.replaceState({taulaHome:true},'',u)}
+ if(change){const u=new URL(base);u.searchParams.set('v','78');if(new URL(location.href).searchParams.has('app'))u.searchParams.set('app','1');history.replaceState({taulaHome:true},'',u)}
 }
 function openGame(route,hash='',change=true,profileChecked=false){
  if(!Object.hasOwn(routes,route))return false;
@@ -190,12 +215,12 @@ function openGame(route,hash='',change=true,profileChecked=false){
  let f=frame=document.createElement('iframe');f.title=names[route];f.allowFullscreen=true;f.setAttribute('allow',route==='veu'?'microphone; fullscreen':route==='qui-online'?'camera; fullscreen':'fullscreen');f.src=u.href;
  f.addEventListener('load',()=>{if(frame!==f)return;try{const current=new URL(f.contentWindow.location.href);if(current.origin===base.origin&&current.pathname===base.pathname){showPortal();return}f.contentWindow.LaTaula?.syncFullscreen();installGameMenu(f,route);window.LaTaula.decoratePortalButtonsIn?.(f.contentDocument)}catch{}});
  container.append(f);
- if(change){const a=new URL(base);a.searchParams.set('v','77');a.searchParams.set('joc',route);a.hash=hash;if(new URL(location.href).searchParams.has('app'))a.searchParams.set('app','1');if(history.state?.taulaGame)history.replaceState({taulaGame:route},'',a);else history.pushState({taulaGame:route},'',a)}
+ if(change){const a=new URL(base);a.searchParams.set('v','78');a.searchParams.set('joc',route);a.hash=hash;if(new URL(location.href).searchParams.has('app'))a.searchParams.set('app','1');if(history.state?.taulaGame)history.replaceState({taulaGame:route},'',a);else history.pushState({taulaGame:route},'',a)}
  return true
 }
 function openLink(href){let u;try{u=new URL(href,base)}catch{return false}const r=identify(u);return r?openGame(r,u.hash,true):false}
 Object.assign(window.LaTaula,{isShell:true,openLink,exitGame:requestExit,requestExit});
 landing.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target==='_blank')return;if(openLink(a.href)){e.preventDefault();e.stopPropagation()}},true);
-window.addEventListener('popstate',()=>{const u=new URL(location.href),r=u.searchParams.get('joc');if(frame&&r!==activeRoute){const back=new URL(base);back.searchParams.set('v','77');back.searchParams.set('joc',activeRoute);try{const current=new URL(frame.contentWindow.location.href);back.hash=current.hash}catch{}if(u.searchParams.has('app'))back.searchParams.set('app','1');history.pushState({taulaGame:activeRoute},'',back);requestExit(()=>{if(r&&Object.hasOwn(routes,r))openGame(r,u.hash,true);else showPortal(true)});return}if(!r||!Object.hasOwn(routes,r)){showPortal(false);return}if(activeRoute!==r)openGame(r,u.hash,false)});
+window.addEventListener('popstate',()=>{const u=new URL(location.href),r=u.searchParams.get('joc');if(frame&&r!==activeRoute){const back=new URL(base);back.searchParams.set('v','78');back.searchParams.set('joc',activeRoute);try{const current=new URL(frame.contentWindow.location.href);back.hash=current.hash}catch{}if(u.searchParams.has('app'))back.searchParams.set('app','1');history.pushState({taulaGame:activeRoute},'',back);requestExit(()=>{if(r&&Object.hasOwn(routes,r))openGame(r,u.hash,true);else showPortal(true)});return}if(!r||!Object.hasOwn(routes,r)){showPortal(false);return}if(activeRoute!==r)openGame(r,u.hash,false)});
 const launch=new URL(location.href),r=launch.searchParams.get('joc');if(r&&Object.hasOwn(routes,r)){history.replaceState({taulaGame:r},'',launch);openGame(r,launch.hash,false)}else {history.replaceState({taulaHome:true},'',launch);refreshRecovery()}
 })();
