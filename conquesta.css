@@ -609,3 +609,25 @@ body{background:linear-gradient(180deg,#055a72,#0a8796 48%,#104358)}
 .dock .selection[data-phase=attack] #targetName::before{content:'× ';font-weight:900}
 .dock .selection[data-phase=move] #targetName{color:#185d46}
 .dock .selection[data-phase=move] #targetName::before{content:'→ ';font-weight:900}
+
+/* A duel plays in place: toss the dice, show exact pairs, then proceed. */
+.battle-stage{margin-top:7px;padding:10px 9px;border:1px solid #c99a61;border-radius:12px;background:linear-gradient(145deg,#fff3d4,#eccc97);box-shadow:inset 0 1px #fff8df}
+.battle-stage-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:22px;font-size:12px;color:#52331b}
+#battleProgress{font-size:14px;font-weight:900}#battleStatus{font-size:11px;font-weight:750}
+.battle-roll-grid{display:grid;grid-template-columns:minmax(47px,1fr) repeat(3,minmax(0,46px));justify-items:center;align-items:center;gap:5px 8px;max-width:290px;margin:9px auto 0}
+.battle-roll-grid .roll-side{justify-self:start;font-size:12px;color:#583819}
+.battle-roll-grid .die{width:36px;height:36px;padding:4px;box-shadow:0 3px #8c653a,0 4px 5px #5d351749;border-radius:7px;background:linear-gradient(145deg,#fff9e6,#e1ae6d);perspective:150px}
+.battle-roll-grid .die.defender{background:linear-gradient(145deg,#e1f4ef,#8cb4ae)}
+.battle-roll-grid .die .pip{width:5px;height:5px}
+.battle-roll-grid .dice-win{outline:2.5px solid #24834a;outline-offset:1px;border-color:#e4ffb4;box-shadow:0 0 8px #25965145;animation:duel-winner .36s ease-out}
+.battle-roll-grid .dice-comparison{font-size:15px;line-height:1;font-weight:900;text-align:center;min-height:15px;color:#4b3320}
+.battle-roll-grid .empty-die{font-size:17px;color:#7e653c}
+.battle-roll-grid .rolling-die{animation:duel-toss .58s cubic-bezier(.27,.75,.32,1) both;transform-origin:50% 62%;will-change:transform}
+@keyframes duel-toss{0%{transform:translateY(-13px) rotateZ(-42deg) rotateY(0)}30%{transform:translateY(6px) rotateZ(50deg) rotateY(140deg)}61%{transform:translateY(-6px) rotateZ(-22deg) rotateY(270deg)}83%{transform:translateY(2px) rotateZ(9deg) rotateY(345deg)}100%{transform:none}}
+@keyframes duel-winner{0%{transform:scale(.94)}48%{transform:scale(1.11)}100%{transform:none}}
+#battleRoundLoss.battle-round-loss{min-height:18px;margin:8px 0 0;text-align:center;font-size:12px;font-weight:900;color:#57361d}
+#battleSkip{background:linear-gradient(#f6dfb1,#cf9e60);border-color:#b98045;color:#52331b}
+@media(orientation:landscape) and (max-height:500px){
+ .battle-stage{padding:5px 8px;margin-top:3px}.battle-roll-grid{gap:3px 6px;margin-top:4px}.battle-roll-grid .die{width:30px;height:30px;padding:3px}.battle-roll-grid .die .pip{width:4px;height:4px}.battle-roll-grid .dice-comparison{font-size:12px;min-height:12px}#battleRoundLoss.battle-round-loss{margin-top:4px;min-height:15px}.battle-losses{margin:4px 0}.battle-losses strong{padding:4px}.battle-key{margin-block:4px!important}
+}
+@media(prefers-reduced-motion:reduce){.battle-roll-grid .rolling-die,.battle-roll-grid .dice-win{animation:none!important}}

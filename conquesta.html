@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Conquesta · Remena!</title>
-  <script src="taula-entry.js?v=60"></script>
+  <script src="taula-entry.js?v=61"></script>
   <link rel="stylesheet" href="taula-ui.css">
-  <link rel="stylesheet" href="conquesta.css?v=60">
+  <link rel="stylesheet" href="conquesta.css?v=61">
   <script defer src="taula-ui.js?v=31"></script>
-  <script defer src="conquesta-world.js?v=59"></script>
+  <script defer src="conquesta-world.js?v=61"></script>
   <script defer src="conquesta-engine.js?v=59"></script>
-  <script defer src="conquesta.js?v=60"></script>
+  <script defer src="conquesta.js?v=61"></script>
 </head>
 <body>
   <header class="masthead">
@@ -168,9 +168,15 @@
   </dialog>
   <dialog class="small-dialog" id="battleDialog" aria-labelledby="battleHeading">
     <span class="eyebrow">RESULTAT DEL COMBAT</span><h2 id="battleHeading">Resultat de l’atac</h2>
-    <p id="battleSummary"></p><div id="battleLosses" class="battle-losses" aria-live="polite"></div>
-    <p class="battle-key">Atac a l’esquerra · Defensa a la dreta · Verd = guanyador. Empat: defensa.</p><div id="battleRounds" class="battle-rounds" aria-label="Comparacions de daus de cada duel"></div>
-    <div class="dialog-actions"><button id="battleContinue" class="primary" type="button" autofocus>Continua</button></div>
+    <p id="battleSummary"></p>
+    <section class="battle-stage" id="battleStage" aria-label="Duel de daus">
+      <div class="battle-stage-head"><strong id="battleProgress"></strong><span id="battleStatus" aria-live="polite"></span></div>
+      <div class="battle-roll-grid" id="battleRollGrid"></div>
+      <p class="battle-round-loss" id="battleRoundLoss" aria-live="polite"></p>
+    </section>
+    <p class="battle-key">Verd = dau guanyador · Empat: guanya la defensa.</p>
+    <div class="battle-losses" id="battleLosses" aria-label="Baixes acumulades" aria-live="polite"></div>
+    <div class="dialog-actions"><button id="battleSkip" type="button" autofocus>Salta l’animació</button><button id="battleContinue" class="primary" type="button" hidden>Continua</button></div>
   </dialog>
   <dialog class="small-dialog" id="moveDialog" aria-labelledby="moveTitle"><div class="dialog-nav"><a class="brand remena-exit remena-link dialog-remena" href="./" aria-label="Torna a Remena!"><span aria-hidden="true">‹</span> Remena!</a></div><h2 id="moveTitle">Trasllada tropes</h2><p id="moveLabel"></p><label for="moveNum">Quantes tropes?</label><div class="stepper"><button id="moveMinus" type="button" aria-label="Resta una tropa">−</button><input id="moveNum" type="number" min="1" value="1" inputmode="numeric"><button id="movePlus" type="button" aria-label="Afegeix una tropa">+</button></div><p id="moveRemaining" class="subtle"></p><div class="dialog-actions"><button id="moveCancel" type="button">Cancel·la</button><button class="primary" id="moveConfirm" type="button">Confirma</button></div></dialog>
   <dialog class="small-dialog victory" id="victory" aria-labelledby="victoryTitle"><div class="dialog-nav"><a class="brand remena-exit remena-link dialog-remena" href="./" aria-label="Torna a Remena!"><span aria-hidden="true">‹</span> Remena!</a></div><img class="win-pawn" id="winPawn" alt=""><span class="eyebrow">PARTIDA ACABADA</span><h2 id="victoryTitle"></h2><p id="victoryStats"></p><div class="dialog-actions"><button id="victoryMap" type="button">Veure el mapa</button><button class="primary" id="victoryNew" type="button">Nova partida</button></div></dialog>
