@@ -775,3 +775,31 @@ body{background:linear-gradient(180deg,#055a72,#0a8796 48%,#104358)}
  .game-menu #menuPortal{min-height:34px}
  .small-dialog .stepper{padding:4px}.small-dialog .stepper button,.small-dialog .stepper input{min-height:33px}
 }
+
+/* v75: explicit, readable single-round battle decisions; 3D only decorates the roll. */
+#battleDialog .battle-roll-grid{position:relative;grid-template-columns:minmax(47px,1fr) repeat(3,minmax(0,68px));gap:7px 6px;max-width:330px}
+#battleDialog .battle-roll-grid .die{position:relative;width:45px;height:45px;padding:5px}
+#battleDialog .battle-roll-grid .die .pip{width:6px;height:6px}
+#battleDialog .battle-roll-grid .dice-win{outline:3px solid #b2ff86;outline-offset:2px;box-shadow:0 0 0 4px #287648,0 0 14px #b1ff7375;border-color:#153e1f}
+#battleDialog .battle-roll-grid .dice-win::after{content:'✓';position:absolute;right:-8px;top:-9px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#c9ff9d;color:#164b2b;font:900 14px/1 system-ui,sans-serif;box-shadow:0 1px 3px #102e25}
+#battleDialog .battle-roll-grid .pair-result{font:800 10px/1.1 system-ui,sans-serif;white-space:nowrap;color:#c9ff9d;background:#123e35;border:1px solid #60a876;border-radius:5px;padding:3px 4px;text-align:center}
+#battleDialog .battle-remaining{margin:8px 0 6px;color:#51331f;font-size:12px;font-weight:800;line-height:1.35}
+#battleDialog .battle-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+#battleDialog .battle-actions button{min-height:44px;padding:8px 5px}
+#battleDialog .battle-actions button[hidden]{display:none}
+#battleContinue,#battleSkip{grid-column:1/-1}
+#battleDialog #battleStatus:focus{outline:none}
+#battleDialog .battle-roll-grid .cq-three-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#battleDialog .battle-roll-grid.three-active .rolling-die{opacity:0!important}
+#battleDialog .battle-roll-grid .rolling-die{animation-duration:.98s}
+@media (max-width:345px){#battleDialog .battle-roll-grid{gap:6px 5px;grid-template-columns:minmax(45px,1fr) repeat(3,minmax(0,55px))}#battleDialog .battle-roll-grid .die{width:39px;height:39px;padding:4px}#battleDialog .battle-roll-grid .die .pip{width:5px;height:5px}#battleDialog .battle-roll-grid .pair-result{font-size:9px;padding:3px 2px}}
+@media (orientation:landscape) and (max-height:500px){
+ #battleDialog{max-width:min(96vw,540px);width:min(96vw,540px);padding:8px 12px}
+ #battleDialog .battle-roll-grid{margin-top:5px;gap:4px 6px}
+ #battleDialog .battle-roll-grid .die{width:32px;height:32px;padding:4px}
+ #battleDialog .battle-roll-grid .die .pip{width:4px;height:4px}
+ #battleDialog .battle-actions{margin-top:5px}
+ #battleDialog .battle-actions button{min-height:38px;padding:5px}
+ #battleDialog .battle-remaining{margin:4px 0}
+ #battleDialog .battle-roll-grid .dice-win::after{width:16px;height:16px;font-size:11px;right:-7px;top:-7px}
+}

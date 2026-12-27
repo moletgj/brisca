@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Conquesta · Remena!</title>
-  <script src="taula-entry.js?v=64"></script>
+  <script src="taula-entry.js?v=75"></script>
   <link rel="stylesheet" href="taula-ui.css">
-  <link rel="stylesheet" href="conquesta.css?v=64">
+  <link rel="stylesheet" href="conquesta.css?v=75">
   <script defer src="taula-ui.js?v=31"></script>
   <script defer src="conquesta-world.js?v=64"></script>
   <script defer src="conquesta-engine.js?v=59"></script>
-  <script defer src="conquesta.js?v=62"></script>
+  <script defer src="conquesta.js?v=75"></script>
 </head>
 <body>
   <header class="masthead">
@@ -177,16 +177,17 @@
     <div class="dialog-actions"><button id="attackCancel" type="button">Cancel·la</button><button id="attackConfirm" class="primary" type="button">Ataca!</button></div>
   </dialog>
   <dialog class="small-dialog" id="battleDialog" aria-labelledby="battleHeading">
-    <span class="eyebrow">RESULTAT DEL COMBAT</span><h2 id="battleHeading">Resultat de l’atac</h2>
+    <span class="eyebrow">COMBAT PER TORNS</span><h2 id="battleHeading">Combat a la frontera</h2>
     <p id="battleSummary"></p>
     <section class="battle-stage" id="battleStage" aria-label="Duel de daus">
       <div class="battle-stage-head"><strong id="battleProgress"></strong><span id="battleStatus" aria-live="polite"></span></div>
       <div class="battle-roll-grid" id="battleRollGrid"></div>
       <p class="battle-round-loss" id="battleRoundLoss" aria-live="polite"></p>
     </section>
-    <p class="battle-key">Verd = dau guanyador · Empat: guanya la defensa.</p>
+    <p class="battle-key">✓ Guanyador de cada parella · Empat: guanya la defensa.</p>
+    <p id="battleRemaining" class="battle-remaining" aria-live="polite"></p>
     <div class="battle-losses" id="battleLosses" aria-label="Baixes acumulades" aria-live="polite"></div>
-    <div class="dialog-actions"><button id="battleSkip" type="button" autofocus>Salta l’animació</button><button id="battleContinue" class="primary" type="button" hidden>Continua</button></div>
+    <div class="dialog-actions battle-actions"><button id="battleSkip" type="button" autofocus>Mostra el resultat</button><button id="battleStop" type="button" hidden>Atura l’atac</button><button id="battleReroll" class="primary" type="button" hidden>Torna a tirar</button><button id="battleContinue" class="primary" type="button" hidden>Continua</button></div>
   </dialog>
   <dialog class="small-dialog" id="occupationDialog" aria-labelledby="occupationHeading">
     <span class="eyebrow">REGIÓ CONQUERIDA</span><h2 id="occupationHeading">Distribueix les tropes</h2>

@@ -6,6 +6,7 @@ const KEY='remena-sudoku-fruites-v1';
 const empty=()=>({levels:{},days:{},runs:{},recent:null,theme:'sand',palettes:['sand'],spent:0});
 const read=()=>{try{const p=JSON.parse(localStorage.getItem(KEY));return p&&typeof p==='object'?{...empty(),...p,levels:p.levels||{},days:p.days||{},runs:p.runs||{},palettes:Array.isArray(p.palettes)?p.palettes:['sand'],spent:Number.isFinite(p.spent)?p.spent:0}:empty()}catch{return empty()}};
 let p=read(),page='home',game=null,run=null,sel=-1,notice='',hint=null,freeN=4,freeD=0,lastFocus=null;
+const telemetry=()=>{try{return window.parent.RemenaTelemetry||window.RemenaTelemetry}catch{return null}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(p))}catch{}};
 const stars=()=>Object.values(p.levels).reduce((a,b)=>a+(b.stars||0),0);
 const shells=()=>Object.values(p.levels).reduce((a,b)=>a+10+5*(b.stars||0),0)+Object.keys(p.days).length*20-p.spent;
@@ -73,6 +74,9 @@ function start(g,opt={}){
  run.moves=run.moves.filter(m=>Array.isArray(m)&&Number.isInteger(m[0])&&m[0]>=0&&m[0]<g.n*g.n&&!g.clues[m[0]]&&Number.isInteger(m[1])&&m[1]>=0&&m[1]<=g.n);
  run.hints=Number.isInteger(run.hints)&&run.hints>=0?run.hints:0;
  sel=Number.isInteger(run.sel)&&run.sel>=0&&run.sel<g.n*g.n?run.sel:g.clues.indexOf(0);
+ // The portal assigns a random run id. Keep it alongside local progress
+ // so resuming or reloading a puzzle does not emit a second game_start.
+ try{const t=telemetry();if(t){if(resume&&run.statsId&&t.resume('sudoku','solo',run.statsId)){}else run.statsId=t.start('sudoku','solo')||null}}catch{}
  p.runs[g.id]=run;p.recent=g.id;trim();save();show('game')
 }
 function trim(){
@@ -106,7 +110,9 @@ function requestHint(){
  run.hints++;run.lastHint={board,sel,notice,hint};update();render('[data-cell="'+sel+'"]');exposeHint()
 }
 function finish(){
+ if(run.done)return;
  run.done=true;
+ try{if(run.statsId)telemetry()?.finish(run.statsId)}catch{}
  const rating=Math.max(1,3-run.hints);let next=false;
  if(game.mode==='level'){const before=p.levels[game.id]?.stars||0;p.levels[game.id]={stars:Math.max(before,rating)};next=game.level<23}
  if(game.mode==='daily'){const before=p.days[game.date]?.stars||0;p.days[game.date]={stars:Math.max(before,rating)}}

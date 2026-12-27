@@ -240,7 +240,7 @@ function info(txt) {
   clearTimeout(noticeTimer);
   noticeTimer=setTimeout(()=>$('toast').classList.remove('show'),2100);
 }
-function playable() { return !!(s && !busy && !exitPending && !$('occupationDialog').open && s.turn<s.humans && s.winner===null); }
+function playable() { return !!(s && !busy && !exitPending && !$('occupationDialog').open && !$('battleDialog').open && s.turn<s.humans && s.winner===null); }
 function canTarget(origin,i) {
   return origin!==null && (s.phase==='attack'?E.legalAttack(s,origin,i):s.phase==='move'?E.legalMove(s,origin,i):false);
 }
@@ -434,7 +434,7 @@ $('action').onclick=()=>{
     $('attackNum').max=available;$('attackNum').value=Math.min(3,available);
     allAttack=false;
     $('attackLabel').textContent=names()[a]+' ('+s.board[a].units+') → '+names()[b]+' ('+s.board[b].units+')';
-    updateAttack();$('attackDialog').showModal();
+    updateAttack();$('attackDialog').showModal();warmBattle3D();
   } else if(s.phase==='move'){
     const max=s.board[a].units-1;
     $('moveLabel').textContent=names()[a]+' → '+names()[b];
@@ -455,9 +455,7 @@ function updateAttack(){
   $('attackPlus').disabled=!(n<max);
   $('attackAll').textContent='Totes ('+max+')';
   $('attackAll').setAttribute('aria-pressed',String(allAttack));
-  $('attackPlan').textContent=valid?((n>3||allAttack)
-    ?'Compromets '+n+' tropes. Fins a 3 daus per duel; l’atac acaba en conquerir o esgotar les tropes compromeses.'
-    :'Un duel amb '+n+(n===1?' dau':' daus')+' d’atac.')+' Sempre en queda almenys una a l’origen.':'Tria entre 1 i '+max+' tropes.';
+  $('attackPlan').textContent=valid?'Compromets '+n+(n===1?' tropa':' tropes')+'. Fins a 3 daus per tirada; després decideixes si continues o pares. Sempre en queda almenys una a l’origen.':'Tria entre 1 i '+max+' tropes.';
 }
 $('attackNum').oninput=()=>{allAttack=false;updateAttack();};
 $('attackMinus').onclick=()=>{$('attackNum').stepDown();allAttack=false;updateAttack();};
@@ -467,40 +465,38 @@ $('attackCancel').onclick=()=>$('attackDialog').close();
 $('attackConfirm').onclick=()=>{
   const n=$('attackNum').valueAsNumber,from=a,to=b;
   if(!playable()||!canTarget(from,to)||!Number.isInteger(n)||n<1||n>=s.board[from].units)return;
-  const repeated=allAttack||n>3;
-  let left=n,lossA=0,lossD=0,rounds=[];
-  do{
-    const result=E.attack(s,from,to,Math.random,Math.min(left,s.board[from].units-1));
-    if(!result)break;
-    rounds.push(result);lossA+=result.al;lossD+=result.dl;left-=result.al;
-    if(result.taken||s.winner!==null)break;
-  }while(repeated&&left>0&&E.legalAttack(s,from,to));
-  if(!rounds.length)return;
-  const last=rounds[rounds.length-1];
   $('attackDialog').close();
-  if(last.taken){a=s.winner===null&&canOrigin(to)?to:null;b=null;}
-  else if(!canOrigin(from)){a=b=null;}
-  showBattleSequence({from,to,rounds,lossA,lossD});
-  render();
+  const p=battlePlayback={game:s,from,to,turn:s.turn,committed:n,left:n,lossA:0,lossD:0,number:0,result:null,rolling:false,timer:null,stopVisual:null};
+  $('battleHeading').textContent='Combat a la frontera';
+  $('battleSummary').textContent=names()[from]+' → '+names()[to];
+  battleLosses(0,0);
+  $('battleDialog').showModal();
+  rollBattle(p);
 };
 let battlePlayback=null;
 const reducedBattleMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let battle3D=null,battle3DLoading=null;
+function warmBattle3D(){
+  if(reducedBattleMotion.matches||battle3D||battle3DLoading)return;
+  battle3DLoading=import('./conquesta-dice3d.js?v=75').then(m=>battle3D=m).catch(()=>null);
+}
 function battleLosses(al,dl){
   $('battleLosses').replaceChildren(
     el('strong','loss-attacker','Atac −'+al+(al===1?' tropa':' tropes')),
     el('strong','loss-defender','Defensa −'+dl+(dl===1?' tropa':' tropes'))
   );
 }
-function drawBattleDuel(p,index,settled){
-  const f=p.rounds[index],ad=[...f.ad].sort((a,b)=>b-a),dd=[...f.dd].sort((a,b)=>b-a);
+function drawBattleDuel(p,settled){
+  const f=p.result,ad=[...f.ad].sort((a,b)=>b-a),dd=[...f.dd].sort((a,b)=>b-a);
   const attackRow=[el('b','roll-side','Atac')],defenceRow=[el('b','roll-side','Defensa')],compareRow=[el('span','roll-side','')];
   for(let i=0;i<3;i++){
     const av=ad[i],dv=dd[i],paired=av!==undefined&&dv!==undefined;
-    const at=av===undefined?el('span','empty-die','—'):makeDie(settled?av:1+(index+i*2)%6,false);
-    const df=dv===undefined?el('span','empty-die','—'):makeDie(settled?dv:1+(index+i*3+2)%6,true);
+    const at=av===undefined?el('span','empty-die','—'):makeDie(settled?av:1+(p.number+i*2)%6,false);
+    const df=dv===undefined?el('span','empty-die','—'):makeDie(settled?dv:1+(p.number+i*3+2)%6,true);
     if(!settled){
       for(const [j,d] of [at,df].entries())if(d.classList.contains('die')){
         d.classList.add('rolling-die');d.style.animationDelay=(i*35+j*26)+'ms';
+        d.dataset.face=String(j===0?av:dv);
         d.setAttribute('aria-label','Dau rodant');
       }
     }
@@ -510,65 +506,101 @@ function drawBattleDuel(p,index,settled){
       win.setAttribute('aria-label',win.getAttribute('aria-label')+' · Guanyador'+(av===dv?' (empat)':''));
     }
     attackRow.push(at);defenceRow.push(df);
-    const sign=el('span','dice-comparison',settled?(paired?(av>dv?'>':av===dv?'=':'<'):'·'):'');
-    if(settled&&paired)sign.setAttribute('aria-label',av>dv?'Guanya l’atac':'Guanya la defensa'+(av===dv?' per empat':''));
+    const sign=el('span','dice-comparison',settled?(paired?(av>dv?'✓ Atac':av===dv?'✓ Def. =':'✓ Def.'):'·'):'');
+    if(settled&&paired){sign.classList.add('pair-result');sign.setAttribute('aria-label',av>dv?'Guanya l’atac':'Guanya la defensa'+(av===dv?' per empat':''));}
     compareRow.push(sign);
   }
   $('battleRollGrid').replaceChildren(...attackRow,...compareRow,...defenceRow);
   $('battleStage').classList.toggle('is-rolling',!settled);
   $('battleStage').classList.toggle('is-settled',settled);
-  $('battleProgress').textContent='Duel '+(index+1)+' / '+p.rounds.length;
+  $('battleProgress').textContent='Tirada '+p.number;
   $('battleStatus').textContent=settled?'Daus comparats':'Llançant els daus…';
-  $('battleRoundLoss').textContent=settled?'Aquest duel: atac −'+f.al+' · defensa −'+f.dl:'';
+  $('battleRoundLoss').textContent=settled?'Aquesta tirada: atac −'+f.al+' · defensa −'+f.dl:'';
 }
-function scheduleBattle(p,callback,ms){
-  clearTimeout(p.timer);
-  p.timer=setTimeout(()=>{if(battlePlayback===p&&$('battleDialog').open&&!p.finished)callback();},ms);
+function currentBattle(p){return battlePlayback===p&&p.game===s&&$('battleDialog').open;}
+function canReroll(p){
+  return currentBattle(p)&&!p.rolling&&p.result&&!p.result.taken&&p.left>0&&s.turn===p.turn&&E.legalAttack(s,p.from,p.to);
 }
-function playBattleDuel(p,index){
-  if(battlePlayback!==p||p.finished)return;
-  p.index=index;
-  drawBattleDuel(p,index,false);
-  scheduleBattle(p,()=>{
-    drawBattleDuel(p,index,true);
-    const f=p.rounds[index];p.shownA+=f.al;p.shownD+=f.dl;
-    battleLosses(p.shownA,p.shownD);
-    scheduleBattle(p,()=>{
-      if(index+1<p.rounds.length)playBattleDuel(p,index+1);
-      else finishBattle(p);
-    },reducedBattleMotion.matches?600:950);
-  },reducedBattleMotion.matches?0:680);
+function storeBattle(p){
+  // Persist the committed round before it is revealed. A reload resumes the decision, never rerolls.
+  s.pendingBattle={from:p.from,to:p.to,turn:p.turn,committed:p.committed,left:p.left,lossA:p.lossA,lossD:p.lossD,number:p.number};
 }
-function finishBattle(p){
-  if(battlePlayback!==p||p.finished)return;
-  p.finished=true;clearTimeout(p.timer);
-  const last=p.rounds[p.rounds.length-1];
-  if(p.index!==p.rounds.length-1||!$('battleStage').classList.contains('is-settled'))drawBattleDuel(p,p.rounds.length-1,true);
-  $('battleHeading').textContent=last.taken?'Regió conquerida!':'Resultat de l’atac';
-  $('battleStatus').textContent='Combat complet';
-  $('battleSummary').textContent=names()[p.from]+' → '+names()[p.to]+' · '+p.rounds.length+(p.rounds.length===1?' duel':' duels')+' · Baixes totals';
+function battleButtons(rolling,repeat=false){
+  $('battleSkip').hidden=!rolling;
+  $('battleStop').hidden=rolling||!repeat;
+  $('battleReroll').hidden=rolling||!repeat;
+  $('battleContinue').hidden=rolling||repeat;
+}
+function stopBattleVisual(p){
+  clearTimeout(p.timer);p.timer=null;
+  if(p.stopVisual){p.stopVisual();p.stopVisual=null;}
+}
+function revealBattle(p){
+  if(!currentBattle(p)||!p.rolling)return;
+  stopBattleVisual(p);p.rolling=false;
+  drawBattleDuel(p,true);
   battleLosses(p.lossA,p.lossD);
-  $('battleSkip').hidden=true;$('battleContinue').textContent=last.taken?'Distribueix les tropes':'Continua';$('battleContinue').hidden=false;$('battleContinue').focus();
+  const repeat=canReroll(p);
+  $('battleHeading').textContent=p.result.taken?'Regió conquerida!':repeat?'Decideix el següent pas':'Resultat de l’atac';
+  $('battleStatus').textContent=repeat?'Tria si continues':'Combat complet';
+  $('battleRemaining').textContent=p.result.taken?'Has conquerit '+names()[p.to]+'.':repeat
+    ?p.left+(p.left===1?' tropa compromesa disponible':' tropes compromeses disponibles')+' · Fins a '+Math.min(3,p.left,s.board[p.from].units-1)+' daus a la propera tirada.'
+    :p.left===0?'Has esgotat les tropes compromeses.':'No hi ha cap altra tirada possible.';
+  battleButtons(false,repeat);
+  $('battleContinue').textContent=p.result.taken?'Distribueix les tropes':'Continua';
+  // Focus the result rather than the next action: Enter must not accidentally reroll.
+  $('battleStatus').setAttribute('tabindex','-1');$('battleStatus').focus({preventScroll:true});
 }
-function showBattleSequence(payload){
-  if(battlePlayback)clearTimeout(battlePlayback.timer);
-  const p=battlePlayback={...payload,shownA:0,shownD:0,index:-1,timer:null,finished:false};
-  $('battleHeading').textContent='Combat a la frontera';
-  $('battleSummary').textContent=names()[p.from]+' → '+names()[p.to]+' · Baixes acumulades';
-  $('battleSkip').hidden=false;$('battleContinue').hidden=true;
-  battleLosses(0,0);
-  $('battleDialog').showModal();playBattleDuel(p,0);
+function rollBattle(p){
+  if(!currentBattle(p)||p.rolling||s.turn!==p.turn||!E.legalAttack(s,p.from,p.to)||p.left<1)return;
+  p.rolling=true;
+  const result=E.attack(s,p.from,p.to,Math.random,Math.min(p.left,s.board[p.from].units-1));
+  if(!result){p.rolling=false;$('battleDialog').close();return;}
+  p.result=result;p.number++;p.lossA+=result.al;p.lossD+=result.dl;p.left-=result.al;
+  if(result.taken){a=s.winner===null&&canOrigin(p.to)?p.to:null;b=null;}
+  else if(!canOrigin(p.from)){a=b=null;}
+  storeBattle(p);render();
+  $('battleHeading').textContent='Combat a la frontera';$('battleRemaining').textContent='Espera el resultat d’aquesta tirada.';
+  battleButtons(true);
+  drawBattleDuel(p,false);
+  const duration=reducedBattleMotion.matches?0:1050,started=performance.now();
+  if(duration){
+    warmBattle3D();
+    const launch=()=>{
+      if(currentBattle(p)&&p.rolling&&performance.now()-started<350&&battle3D){
+        p.stopVisual=battle3D.play($('battleRollGrid'),started,duration);
+      }
+    };
+    if(battle3D)launch();else battle3DLoading?.then(launch);
+  }
+  p.timer=setTimeout(()=>revealBattle(p),duration);
 }
-$('battleSkip').onclick=()=>{if(battlePlayback)finishBattle(battlePlayback);};
-$('battleContinue').onclick=()=>{if(battlePlayback?.finished)$('battleDialog').close();};
+function restoreBattle(){
+  const q=s?.pendingBattle, f=s?.last;
+  if(!q)return;
+  const ints=['from','to','turn','committed','left','lossA','lossD','number'];
+  if(!f||!ints.every(k=>Number.isSafeInteger(q[k]))||q.from!==f.a||q.to!==f.b||q.turn!==s.turn||q.committed<1||q.left<0||q.lossA<0||q.lossD<0||q.left!==q.committed-q.lossA||q.number<1||!s.board[q.from]||!s.board[q.to]||!['attack','won'].includes(s.phase)||s.turn>=s.humans){
+    delete s.pendingBattle;return;
+  }
+  const p=battlePlayback={...q,game:s,result:f,rolling:true,timer:null,stopVisual:null};
+  if(f.taken){a=s.winner===null&&canOrigin(q.to)?q.to:null;b=null;}
+  else if(canOrigin(q.from)){a=q.from;b=canTarget(a,q.to)?q.to:null;}
+  $('battleSummary').textContent=names()[q.from]+' → '+names()[q.to];
+  $('battleDialog').showModal();revealBattle(p);
+}
+$('battleSkip').onclick=()=>{if(battlePlayback)revealBattle(battlePlayback);};
+$('battleReroll').onclick=()=>{const p=battlePlayback;if(p&&canReroll(p))rollBattle(p);};
+$('battleStop').onclick=()=>{const p=battlePlayback;if(p&&canReroll(p))$('battleDialog').close();};
+$('battleContinue').onclick=()=>{const p=battlePlayback;if(p&&!p.rolling&&!canReroll(p))$('battleDialog').close();};
 $('battleDialog').addEventListener('cancel',e=>{
-  if(battlePlayback&&!battlePlayback.finished){e.preventDefault();finishBattle(battlePlayback);}
+  if(battlePlayback?.rolling){e.preventDefault();revealBattle(battlePlayback);}
 });
 $('battleDialog').addEventListener('close',()=>{
   const completed=battlePlayback;
-  if(completed)clearTimeout(completed.timer);battlePlayback=null;
-  if(completed?.rounds.at(-1)?.taken&&openOccupation(completed.from,completed.to))return;
-  if(s?.winner!==null)render();
+  if(completed){stopBattleVisual(completed);if(completed.game===s){delete s.pendingBattle;save();}}
+  battlePlayback=null;
+  if(completed?.result?.taken&&openOccupation(completed.from,completed.to))return;
+  if(s)render();
 });
 let occupation=null;
 function openOccupation(from,to){
@@ -707,7 +739,7 @@ $('replaceYes').onclick=newGame;
 $('resume').onclick=()=>resume(load()||load(OLD));
 $('archive').onclick=()=>resume(load(OLD));
 function resume(existing){ if(!existing)return;
-  humanCamera=null;aiFocus=[];aiMessage='';aiSkip=false;s=existing;a=b=null;announcedWin=false;$('setup').close();auto();
+  humanCamera=null;aiFocus=[];aiMessage='';aiSkip=false;s=existing;a=b=null;announcedWin=false;$('setup').close();restoreBattle();auto();
 };
 $('cancel').onclick=()=>$('setup').close();
 $('setup').addEventListener('close',()=>{if(busy&&s)auto();});

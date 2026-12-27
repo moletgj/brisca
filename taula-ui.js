@@ -79,13 +79,44 @@ header>a.remena-integrated{min-height:44px!important}
  doc.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-remena-exit]:not(button):not(a)'))exit(e)},true);
  update();new MutationObserver(update).observe(doc.body,{childList:true,subtree:true});
 }
+const medalHTML='<span class="remena-medal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7"/></svg></span><span class="remena-medal-copy" aria-hidden="true"><b>Remena!</b><small>Torna al portal</small></span>';
+const medalCSS=`
+[data-remena-medallo]:not([data-remena-game-menu]){transform:none!important;rotate:0deg!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;flex:none!important;min-width:0!important;width:max-content!important;max-width:100%!important;height:44px!important;min-height:44px!important;padding:5px 12px 5px 6px!important;background:linear-gradient(#173c51,#0f2c42)!important;border:1.5px solid #c9ab6a!important;border-radius:15px!important;box-shadow:0 3px 0 #071c2a,0 5px 13px #0003!important;color:#fff4d2!important;letter-spacing:0!important;font:850 0/1 system-ui,sans-serif!important;white-space:nowrap!important;text-shadow:none!important;text-decoration:none!important;cursor:pointer!important;touch-action:manipulation;overflow:hidden!important}
+[data-remena-medallo]:not([data-remena-game-menu])::before,[data-remena-medallo]:not([data-remena-game-menu])::after{content:none!important;display:none!important}
+[data-remena-medallo]:not([data-remena-game-menu])>:not(.remena-medal-icon):not(.remena-medal-copy){display:none!important}
+[data-remena-medallo]:not([data-remena-game-menu])>.remena-medal-icon{display:grid!important;place-items:center!important;flex:0 0 32px!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;border-radius:50%!important;background:linear-gradient(#fce2a2,#e3aa42)!important;border:1px solid #ffe9b7!important;box-shadow:0 1px 3px #0007!important;color:#273d4c!important;pointer-events:none}
+[data-remena-medallo]:not([data-remena-game-menu])>.remena-medal-icon svg{display:block!important;width:18px!important;height:18px!important;fill:none!important;stroke:currentColor!important}
+[data-remena-medallo]:not([data-remena-game-menu])>.remena-medal-copy{display:flex!important;flex-flow:column nowrap!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;min-width:0!important;color:#fff4d2!important;pointer-events:none}
+[data-remena-medallo]:not([data-remena-game-menu])>.remena-medal-copy b{font:850 15px/1 system-ui,sans-serif!important;letter-spacing:-.3px!important;color:#fff4d2!important;display:block!important;text-shadow:none!important}
+[data-remena-medallo]:not([data-remena-game-menu])>.remena-medal-copy small{display:block!important;font:750 9px/1 system-ui,sans-serif!important;letter-spacing:.1px!important;color:#c3d6e0!important;margin:0!important;padding:0!important;background:none!important;text-shadow:none!important}
+[data-remena-medallo]:not([data-remena-game-menu]):focus-visible{outline:3px solid #ffe28c!important;outline-offset:2px!important}
+[data-remena-medallo]:not([data-remena-game-menu]):active{translate:0 1px}
+.top:has(#homeBtn[data-remena-medallo]),.game-header:has(.return-plaque[data-remena-medallo]){grid-template-columns:auto minmax(0,1fr) auto!important;min-height:44px}
+.top:has(#homeBtn[data-remena-medallo])>.title{min-width:0;max-width:100%}
+.top:has(#homeBtn[data-remena-medallo])>.menu-key{min-width:44px}
+header:has(#remena[data-remena-medallo]){min-height:56px!important}
+@media(orientation:portrait){
+ #game .brisca-brand[data-remena-medallo]:not([data-remena-game-menu]){align-self:start!important}
+ body[data-remena-medal-path="solo.html"] #game .hud:has(.brisca-brand[data-remena-medallo]),body[data-remena-medal-path="online.html"] #game .hud:has(.brisca-brand[data-remena-medallo]){grid-template-rows:44px 48px 52px!important}
+ body[data-remena-medal-path="botifarra.html"] #game .hud:has(.brisca-brand[data-remena-medallo]){grid-template-rows:44px 44px 46px 50px!important}
+}
+@media(orientation:portrait) and (max-height:740px){body[data-remena-medal-path="botifarra.html"] #game .hud:has(.brisca-brand[data-remena-medallo]){grid-template-rows:44px 46px 47px!important}}
+@media(orientation:portrait) and (max-height:680px){body[data-remena-medal-path="solo.html"] #game .hud:has(.brisca-brand[data-remena-medallo]),body[data-remena-medal-path="online.html"] #game .hud:has(.brisca-brand[data-remena-medallo]){grid-template-rows:44px 44px 48px!important}}
+@media(orientation:portrait) and (max-height:620px){body[data-remena-medal-path="botifarra.html"] #game .hud:has(.brisca-brand[data-remena-medallo]){grid-template-rows:44px 44px 44px!important}}
+#remena-game-menu [data-remena-medallo]{justify-self:center;max-width:100%!important}
+@media (orientation:landscape) and (max-height:600px){:root:has(#main-header [data-remena-medallo]){--mc-header:50px}}
+@media(max-width:680px){[data-remena-medallo]:not([data-remena-game-menu]){gap:5px!important;padding:5px 6px 5px 5px!important}[data-remena-medallo]:not([data-remena-game-menu])>.remena-medal-copy b{font-size:14px!important}}
+`;
+function medalStyle(d){if(!d.getElementById('remena-medallo-style')){const s=d.createElement('style');s.id='remena-medallo-style';s.textContent=medalCSS;d.head.append(s)}}
+function decoratePortalButton(b){if(!b)return;medalStyle(b.ownerDocument);if(!b.hasAttribute('data-remena-medallo'))b.dataset.remenaMedallo='';if(!b.querySelector(':scope > .remena-medal-icon')){for(const n of [...b.childNodes])if(n.nodeType===3&&n.textContent.trim()){const span=b.ownerDocument.createElement('span');span.className='remena-original-text';n.replaceWith(span);span.append(n)}b.insertAdjacentHTML('beforeend',medalHTML);}if(!b.hasAttribute('data-remena-game-menu')){b.setAttribute('aria-label','Torna a Remena!');if(!b.matches('button,a')){b.tabIndex=0;b.setAttribute('role','button')}}}
+function decoratePortalButtonsIn(d){if(!d||!d.body||d.body.dataset.remenaMedalloWatch)return;d.body.dataset.remenaMedalloWatch='1';medalStyle(d);let pending=false;const path=d.location.pathname.split('/').pop();d.body.dataset.remenaMedalPath=path;const selector='[data-remena-exit],[data-flota-return],a.remena-link[href="./"]'+(path==='memory-online.html'?',#remena':path==='qui.html'?',#homeBtn,#leaveBtn':path==='sudoku.html'?',[data-a="portal"]':'');const run=()=>{pending=false;for(const b of d.querySelectorAll(selector)){if(b.hasAttribute('data-remena-game-menu'))continue;if(d.defaultView.getComputedStyle(b).display==='none')continue;decoratePortalButton(b)}};const refresh=()=>{if(!pending){pending=true;d.defaultView.requestAnimationFrame(run)}};new d.defaultView.MutationObserver(refresh).observe(d.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style','class','data-screen','data-page','data-remena-game-menu','data-remena-exit']});run()}
 function setup(){
  const hud=doc.querySelector('.hud-actions');if(hud&&!hud.querySelector('[data-taula-fullscreen]')){const b=fullscreenButton();b.classList.add('icon-btn');hud.append(b)}
  const portal=doc.getElementById('taula-tools');if(portal){portal.prepend(fullscreenButton(true));installControl()}
  const modal=doc.getElementById('modalContent');if(modal){modalTool();new MutationObserver(modalTool).observe(modal,{childList:true})}
  if(doc.body.classList.contains('taula-impostor')){const m=doc.querySelector('main');impTool();if(m)new MutationObserver(impTool).observe(m,{childList:true,attributes:true,attributeFilter:['data-screen']})}
  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./taula-sw.js',{scope:'./'}).catch(()=>{});
- syncFull();installIntegratedExit()
+ syncFull();installIntegratedExit();decoratePortalButtonsIn(doc)
 }
 function goHome(){const parent=shell();if(parent){return parent.requestExit?.()??parent.exitGame()}location.href='./?v=30'}
 // Menu and mode changes stay in the outer app instead of loading a new top-level page.
@@ -106,6 +137,6 @@ function mountInviteQR(link,ready){
   }catch{status('No s’ha pogut generar el QR. Pots copiar l’enllaç igualment.')}
  }
 }
-window.LaTaula={mountInviteQR,goHome,toggleFullscreen:toggleFull,isFullscreen:ownFull,syncFullscreen:syncFull};if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
+window.LaTaula={decoratePortalButton,decoratePortalButtonsIn,mountInviteQR,goHome,toggleFullscreen:toggleFull,isFullscreen:ownFull,syncFullscreen:syncFull};if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
 })();
 

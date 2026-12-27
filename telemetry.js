@@ -41,12 +41,13 @@ function detailVisit(){if(!profile||detailVisited)return;detailVisited=true;deta
 // Anonymous counters contain no alias, event/session ID, or precise client time.
 // A simple request plus keepalive also works when leaving for the external game.
 // No retry or persistence: a failed request is not counted twice.
-const AGG_GAMES=new Set(['brisca','botifarra','impostor','veu','paraula','conquesta','farkle','memory','flota','qui','bruna']);
+const AGG_GAMES=new Set(['brisca','botifarra','impostor','veu','paraula','conquesta','farkle','memory','flota','qui','sudoku','bruna']);
 const AGG_MODES=new Set(['solo','online-host','online-guest','local','external']);
 function validMode(game,mode){
  if(!AGG_GAMES.has(game)||!AGG_MODES.has(mode))return false;
  if(game==='bruna')return mode==='external';
  if(mode==='external')return false;
+ if(game==='sudoku')return mode==='solo';
  if(['conquesta','farkle'].includes(game))return ['solo','local'].includes(mode);
  if(game==='memory')return true;
  if(['impostor','veu','paraula'].includes(game))return mode==='local';
@@ -112,8 +113,8 @@ function controls(container,required,onSave,onCancel){
  const form=el('form'),title=el('h2'),label=el('label'),input=el('input'),msg=el('small'),choice=el('label','share-choice'),opt=el('input'),notice=el('small'),buttons=el('div','profile-buttons'),save=el('button'),remove=el('button');
  title.textContent=required?'Com et dius?':'El teu perfil';
  label.textContent='Àlies';input.type='text';input.placeholder='El teu àlies';input.maxLength=24;input.required=true;input.autocomplete='off';input.value=alias;label.append(input);
- opt.type='checkbox';opt.checked=Boolean(profile);choice.append(opt,document.createTextNode(' Comparteix l’activitat amb l’administrador (opcional)'));
- notice.textContent='Si ho actives, l’administrador veurà l’àlies, les hores de connexió, els jocs i el tipus de dispositiu durant 30 dies. Pots desactivar-ho i esborrar els detalls des del perfil (quan hi hagi connexió). Els recomptes anònims continuen sempre.';
+ opt.type='checkbox';opt.checked=Boolean(profile);choice.append(opt,document.createTextNode(' Mostra’m a l’activitat de Remena! (opcional)'));
+ notice.textContent='Només si ho actives, l’administrador veurà l’àlies, les hores, els jocs i el tipus de dispositiu durant 30 dies. Pots desactivar-ho i esborrar les dades des del perfil.';
  save.type='submit';save.textContent=required?'Comença a jugar':'Desa';remove.type='button';remove.textContent=required?'Torna al menú':'Esborra el perfil';msg.setAttribute('role','status');
  input.addEventListener('input',()=>{input.setCustomValidity(validAlias(input.value)&&input.value.trim()?'':'Escriu un àlies: lletres, números, espais o _.-.');msg.textContent=''});
  form.addEventListener('submit',e=>{e.preventDefault();if(!validAlias(input.value)||!input.value.trim()){msg.textContent='Escriu un nom o àlies vàlid.';return}persist(input.value,opt.checked);onSave()});

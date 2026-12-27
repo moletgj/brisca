@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const endpoint=window.REMENA_STATS_ENDPOINT;let token='',expiry=0,timer=0;
-const names={brisca:'Brisca',botifarra:'Botifarra',impostor:'L’Impostor',veu:'La Veu al Revés',paraula:'Paraula prohibida',conquesta:'Conquesta',farkle:'Farkle',memory:'Memory Colibrí',flota:'Enfonsa la flota!',qui:'Qui s’amaga?',bruna:'Les aventures de la Bruna',external:'Entrada externa',game_open:'Entrades externes',solo:'Contra IA','online-host':'En línia · amfitrió','online-guest':'En línia · convidat',local:'Un dispositiu',visit:'Visita',game_start:'Partida iniciada',game_finish:'Partida acabada'};
+const names={brisca:'Brisca',botifarra:'Botifarra',impostor:'L’Impostor',veu:'La Veu al Revés',paraula:'Paraula prohibida',conquesta:'Conquesta',farkle:'Farkle',memory:'Memory Colibrí',flota:'Enfonsa la flota!',qui:'Qui s’amaga?',sudoku:'Sudoku de fruites',bruna:'Les aventures de la Bruna',external:'Entrada externa',game_open:'Entrades externes',solo:'Contra IA','online-host':'En línia · amfitrió','online-guest':'En línia · convidat',local:'Un dispositiu',visit:'Visita',game_start:'Partida iniciada',game_finish:'Partida acabada'};
 const n=x=>names[x]||'—';
 const localTime=ts=>new Date(ts).toLocaleTimeString('ca-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit',second:'2-digit'});
 const madridDay=ms=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(ms);
@@ -18,8 +18,25 @@ async function query(path,data){
 function renderProfiles(data){
  const totals=data.totals||{},profiles=data.profiles||[];
  $('profileSummary').replaceChildren();$('profileChart').replaceChildren();$('profiles').replaceChildren();
- for(const [k,label] of [['aliases','Àlies actius'],['devices','Perfils de navegador'],['visits','Connexions'],['starts','Partides iniciades']]){
+ for(const [k,label] of [['devices','Navegadors diferents'],['aliases','Àlies diferents'],['visits','Càrregues del portal'],['starts','Partides iniciades']]){
   const el=document.createElement('div'),b=document.createElement('b'),span=document.createElement('span');el.className='card';b.textContent=totals[k]||0;span.textContent=label;el.append(b,span);$('profileSummary').append(el)
+ }
+ $('browserCards').replaceChildren();$('browserStatus').textContent='';
+ if(Array.isArray(data.browsers)){
+  for(const p of data.browsers){
+   const el=document.createElement('article'),title=document.createElement('header'),btn=document.createElement('button'),kind=document.createElement('span'),activity=document.createElement('p'),games=document.createElement('p');
+   el.className='browser-card';btn.className='profile-link';btn.type='button';btn.textContent=p.alias;btn.onclick=()=>loadDetail(p.alias,p.browser);
+   kind.className='device';kind.textContent=device(p.device)+' · #'+p.browser;
+   activity.textContent='Última activitat: '+localTime(p.last)+' · '+(p.visits||0)+' càrregues · '+(p.starts||0)+' inicis';
+   games.textContent='Jocs: '+(p.games?.map(n).join(', ')||'Cap iniciat');
+   title.append(btn,kind);el.append(title,activity,games);$('browserCards').append(el)
+  }
+  $('browserStatus').textContent=data.browsersTruncated?'Es mostren els últims 500 perfils.':'';
+ }else{
+  $('browserStatus').textContent='El servidor encara no ofereix la llista per navegador. Consulta el detall per àlies a sota.';
+  for(const p of profiles){
+   const el=document.createElement('article'),btn=document.createElement('button'),info=document.createElement('p');el.className='browser-card';btn.className='profile-link';btn.textContent=p.alias;btn.onclick=()=>loadDetail(p.alias);info.textContent=(p.devices||0)+' navegadors · '+(p.visits||0)+' càrregues · '+localTime(p.last);el.append(btn,info);$('browserCards').append(el)
+  }
  }
  const max=Math.max(1,...profiles.map(p=>p.visits||0));
  for(const p of profiles.slice(0,20)){
@@ -30,22 +47,22 @@ function renderProfiles(data){
   const tr=document.createElement('tr'),td=document.createElement('td'),btn=document.createElement('button');btn.className='profile-link';btn.type='button';btn.textContent=p.alias;btn.onclick=()=>loadDetail(p.alias);td.append(btn);tr.append(td);
   for(const item of [p.visits||0,p.devices||0,p.starts||0,p.finishes||0,p.opens||0,localTime(p.last)]){const cell=document.createElement('td');cell.textContent=item;tr.append(cell)}$('profiles').append(tr)
  }
- $('profilesStatus').textContent=profiles.length?(data.truncated?'Primers 500 àlies; ':'' )+(profiles.length>20?'La gràfica mostra els primers 20 per connexions.':''):'Encara no hi ha activitat compartida aquest dia.';
+ $('profilesStatus').textContent=profiles.length?(data.truncated?'Primers 500 àlies; ':'' )+(profiles.length>20?'La gràfica mostra els primers 20 per connexions.':''):'Cap perfil identificable ha compartit activitat aquest dia. Les visites sense l’opció activada només apareixen als recomptes anònims.';
 }
 async function loadProfiles(){
  if(!token)return;
  const alias=selectedAlias,seq=++profileRequest;hideDetail();$('profilesStatus').textContent='Carregant perfils…';
  try{const data=await query('/api/admin/profiles',{day:dayInput.value});if(seq!==profileRequest||!token)return;renderProfiles(data);if(alias&&data.profiles.some(p=>p.alias===alias))await loadDetail(alias)}catch{if(seq===profileRequest&&token)$('profilesStatus').textContent='No s’han pogut carregar els perfils. Torna-ho a provar.'}
 }
-async function loadDetail(alias){
- const seq=++detailRequest;selectedAlias=alias;$('profileDetail').hidden=false;$('profileTitle').textContent='Activitat de '+alias;$('profileEvents').replaceChildren();$('detailStatus').textContent='Carregant…';
- try{const d=await query('/api/admin/profile',{day:dayInput.value,alias});if(seq!==detailRequest||!token)return;for(const e of d.events)row($('profileEvents'),[localTime(e.ts),n(e.type),n(e.game),n(e.mode),device(e.device)+' · #'+e.browser]);$('detailStatus').textContent=(d.truncated?'Últims 1.000 registres. ':d.events.length+' registres del dia.');$('profileDetail').scrollIntoView({block:'start',behavior:'smooth'})}catch{if(seq===detailRequest&&token)$('detailStatus').textContent='No s’ha pogut carregar el detall.'}
+async function loadDetail(alias,browser=null){
+ const seq=++detailRequest;selectedAlias=alias;$('profileDetail').hidden=false;$('profileTitle').textContent='Activitat de '+alias+(browser?' · navegador #'+browser:'');$('profileEvents').replaceChildren();$('detailStatus').textContent='Carregant…';
+ try{const d=await query('/api/admin/profile',{day:dayInput.value,alias});if(seq!==detailRequest||!token)return;const filtered=browser?d.events.filter(e=>e.browser===browser):d.events;for(const e of filtered)row($('profileEvents'),[localTime(e.ts),n(e.type),n(e.game),n(e.mode),device(e.device)+' · #'+e.browser]);$('detailStatus').textContent=(d.truncated?'Últims 1.000 registres. ':filtered.length+' registres del dia.');$('profileDetail').scrollIntoView({block:'start',behavior:'smooth'})}catch{if(seq===detailRequest&&token)$('detailStatus').textContent='No s’ha pogut carregar el detall.'}
 }
 $('dayForm').addEventListener('submit',e=>{e.preventDefault();loadProfiles()});$('closeProfile').onclick=hideDetail;$('logoutProfiles').onclick=()=>logout();$('refreshProfiles').onclick=()=>load();
 const device=x=>({mobile:'Mòbil',tablet:'Tauleta',desktop:'Ordinador'}[x]||'No disponible');
 function row(parent,values){const tr=document.createElement('tr');for(const v of values){const td=document.createElement('td');td.textContent=v;tr.append(td)}parent.append(tr)}
 function status(s){$('status').textContent=s}
-function logout(message='Sessió tancada.'){profileRequest++;hideDetail();for(const id of ['profiles','profileChart','profileSummary'])$(id).replaceChildren();$('profilesStatus').textContent='';token='';expiry=0;clearTimeout(timer);$('code').value='';$('dash').hidden=true;$('login').hidden=false;for(const k of ['summary','games','days','recent','aggregateSummary','aggregateGames','aggregateDays','aggregateDevices'])$(k).replaceChildren();$('aggregateTables').hidden=true;$('aggregateNotice').textContent='';status(message)}
+function logout(message='Sessió tancada.'){profileRequest++;hideDetail();for(const id of ['profiles','profileChart','profileSummary','browserCards'])$(id).replaceChildren();$('profilesStatus').textContent='';$('browserStatus').textContent='';token='';expiry=0;clearTimeout(timer);$('code').value='';$('dash').hidden=true;$('login').hidden=false;for(const k of ['summary','games','days','recent','aggregateSummary','aggregateGames','aggregateDays','aggregateDevices'])$(k).replaceChildren();$('aggregateTables').hidden=true;$('aggregateNotice').textContent='';status(message)}
 function renderAggregate(aggregate){
  const keys=['visit','game_open','game_start','game_finish'];
  $('aggregateSummary').replaceChildren();$('aggregateGames').replaceChildren();$('aggregateDays').replaceChildren();$('aggregateDevices').replaceChildren();
