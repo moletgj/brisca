@@ -580,3 +580,32 @@ body{background:linear-gradient(180deg,#055a72,#0a8796 48%,#104358)}
 /* Three compact atlas alternatives. */
 .atlas-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:480px){.atlas-tile b{font-size:clamp(11px,3vw,13px);padding:4px 1px}.atlas-tiles{gap:5px}}
+
+/* Selection roles: source gold diamond, hostile coral cross, friendly teal arrow. */
+#map .target-under{fill:none;stroke:#172f33;stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round;opacity:.72}
+#map .origin-outline,#map.world-map .origin-outline{stroke:#ffe17f;stroke-width:2.2px;fill:#ffd86616}
+#map .pin-origin .pin-base{stroke:#ffe17f;stroke-width:2.6;filter:none}
+#map .selection-marker{display:none;pointer-events:none}
+#map :is(.pin-origin,.pin-target,.pin-destination) .selection-marker{display:block}
+#map .marker-disc{fill:#67440e;stroke:#ffe8a6;stroke-width:1.5}
+#map .marker-icon{fill:none;stroke:#fff8e6;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#map .pin-origin .marker-icon{fill:#fff4b0;stroke:#fff4b0;stroke-width:.7}
+#map.select-attack .target-outline{stroke:#ff796f;stroke-width:1.55px;fill:#e53e4626}
+#map.select-attack .destination-outline{stroke:#ff8277;stroke-width:2.3px;fill:#ef47453d}
+#map.select-attack :is(.pin-target,.pin-destination) .pin-base{stroke:#ff8277;stroke-width:2.5;stroke-dasharray:none}
+#map.select-attack :is(.pin-target,.pin-destination) .marker-disc{fill:#951f2b;stroke:#ff9e95}
+#map.select-attack .pin-destination .marker-disc{fill:#ff8277;stroke:#fff3e7}
+#map.select-attack .pin-destination .marker-icon{stroke:#6f1823}
+#map.select-move .target-outline{stroke:#7ce6be;stroke-width:1.55px;fill:#40d5a228}
+#map.select-move .destination-outline{stroke:#9af7cd;stroke-width:2.3px;fill:#40d5a240}
+#map.select-move :is(.pin-target,.pin-destination) .pin-base{stroke:#7ce6be;stroke-width:2.5;stroke-dasharray:none}
+#map.select-move :is(.pin-target,.pin-destination) .marker-disc{fill:#125641;stroke:#9af7cd}
+#map.select-move .pin-destination .marker-disc{fill:#9af7cd;stroke:#f3fff7}
+#map.select-move .pin-destination .marker-icon{stroke:#094c3c}
+#map.select-attack :is(.sea-lane.available,.sea-lane.chosen,.route-line){stroke:#ff9e95}
+#map.select-move :is(.sea-lane.available,.sea-lane.chosen,.route-line){stroke:#9af7cd}
+.dock #originName::before{content:'◆ ';color:#83560b}
+.dock .selection[data-phase=attack] #targetName{color:#8f2330}
+.dock .selection[data-phase=attack] #targetName::before{content:'× ';font-weight:900}
+.dock .selection[data-phase=move] #targetName{color:#185d46}
+.dock .selection[data-phase=move] #targetName::before{content:'→ ';font-weight:900}

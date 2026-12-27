@@ -189,14 +189,17 @@ function buildMap(){
     const [labelX,labelY,anchor]=[0,28,'middle'];
     const label=svg('text',{class:'name',x:labelX,y:labelY,'text-anchor':anchor},name);
     const mini=svg('text',{class:'abbr',x:labelX,y:labelY,'text-anchor':anchor},abr);
-    pawns.append(hit,plaque,units,label,mini);
+    const marker=svg('g',{class:'selection-marker',transform:'translate(12 -11)'});
+    const markerIcon=svg('path',{class:'marker-icon',d:''});
+    marker.append(svg('circle',{r:6.5,class:'marker-disc'}),markerIcon);
+    pawns.append(hit,plaque,units,label,mini,marker);
     group.append(surface,shade);
     // Pins stay above all land, but are still part of the same accessible selection.
     wireRegion(group,i);
     $('territories').append(group);
     const pinGroup=svg('g',{class:'region-pin','aria-hidden':'true','data-i':i});
     pinGroup.append(pawns);$('geography').append(pinGroup);
-    return {i,px,py,path,group,surface,pawn,units,pinGroup,pawns,mini,label};
+    return {i,px,py,path,group,surface,pawn,units,pinGroup,pawns,mini,label,markerIcon};
   });
   const lakes=svg('path',{d:W.lakes,class:'atlas-lakes'});
   $('geography').prepend(lakes);
@@ -258,6 +261,8 @@ function pick(i) {
 function paintMap() {
   const human = playable(), targets = new Set(human?currentDestinations():[]);
   $('outlines').replaceChildren(); $('route').replaceChildren();
+  map.classList.toggle('select-attack',s.phase==='attack');
+  map.classList.toggle('select-move',s.phase==='move');
   regions.forEach((r,i)=>{
     const t = s.board[i]; const isOrigin=a===i, isDest=b===i, isTarget=targets.has(i), eligible=human&&(canOrigin(i)||isTarget);
     r.surface.setAttribute('fill','url(#landColor'+t.owner+')');
@@ -267,7 +272,10 @@ function paintMap() {
       r.pinGroup.style.setProperty('--pin-light',LIGHT[t.owner]);
       r.pinGroup.style.setProperty('--pin-shade',SHADE[t.owner]);
       r.pinGroup.classList.toggle('pin-selected',isOrigin||isDest);
+      r.pinGroup.classList.toggle('pin-origin',isOrigin);
+      r.pinGroup.classList.toggle('pin-destination',isDest);
       r.pinGroup.classList.toggle('pin-target',isTarget&&!isDest);
+      r.markerIcon.setAttribute('d',isOrigin?'M0 -3.2L3.2 0L0 3.2L-3.2 0Z':s.phase==='move'?'M-3.5 0H3.5M.3 -3.2L3.5 0L.3 3.2':'M-3 -3L3 3M3 -3L-3 3');
     }
     r.units.textContent=t.units;
     if(r.pinGroup)r.units.style.fontSize=(t.units>=100?9:t.units>=10?13:16)+'px';
@@ -276,7 +284,7 @@ function paintMap() {
     r.group.setAttribute('aria-disabled',String(!eligible));
     r.group.setAttribute('aria-pressed',String(isOrigin||isDest));
     r.group.setAttribute('aria-label',names()[i]+', '+NAMES[t.owner]+', '+t.units+(t.units===1?' tropa':' tropes')+(isDest?', destí seleccionat':isOrigin?', origen seleccionat':isTarget?', destí disponible':''));
-    if(isTarget&&!isDest) $('outlines').append(svg('path',{d:r.path,class:'target-outline'}));
+    if(isTarget&&!isDest) $('outlines').append(svg('path',{d:r.path,class:'target-under'}),svg('path',{d:r.path,class:'target-outline'}));
   });
   for(const line of $('seaRoutes').children){
     const from=Number(line.dataset.a),to=Number(line.dataset.b);
@@ -343,11 +351,12 @@ function paintActions() {
   $('aiSkip').disabled=aiSkip;
   const help = won?'El '+NAMES[s.winner].toLowerCase()+' domina el mapa.':!human?(aiSkip?'Resolent els torns rivals…':aiMessage||'La màquina està jugant.'):
     reinforce?(a===null?'Toca una regió teva per posar-hi tropes.':'Afegeix una tropa o posa-hi tots els reforços.'):
-    attack?(b!==null?'Llança els daus per atacar '+names()[b]+'.':a!==null?'Toca una regió rival ressaltada.':hasAttack?'Tria una regió teva amb frontera rival.':'Cap atac disponible. Mou tropes o acaba.'):
-    move?(b!==null?'Tria quantes tropes vols traslladar.':a!==null?'Tria una regió pròpia ressaltada.':'Tria una regió teva per moure tropes.'):
+    attack?(b!==null?'Llança els daus per atacar '+names()[b]+'.':a!==null?'◆ Origen daurat. Toca un rival amb × coral.':hasAttack?'Tria una regió teva amb frontera rival.':'Cap atac disponible. Mou tropes o acaba.'):
+    move?(b!==null?'Tria quantes tropes vols traslladar.':a!==null?'◆ Origen daurat. Toca un aliat amb → verd.':'Tria una regió teva per moure tropes.'):
     'La reagrupació ja està feta. Passa el torn al següent jugador.';
   if($('maphelp').textContent!==help) $('maphelp').textContent=help;
   $('selection').hidden=a===null||won;
+  $('selection').dataset.phase=phase;
   $('originName').textContent=a===null?'':names()[a]+' · '+s.board[a].units;
   $('targetName').textContent=b===null?'':names()[b]+' · '+s.board[b].units;
   $('targetName').hidden=$('selectionArrow').hidden=b===null;
