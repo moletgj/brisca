@@ -2101,67 +2101,44 @@
             }
         }
 
-        /* TURN ANNOUNCER OVERLAY */
+        /* Compact, non-blocking turn ribbon, in the HUD rather than over the cards. */
         #turn-announcer {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%) scale(0.5);
-            z-index: 1000;
-            pointer-events: none;
             display: none;
-            flex-direction: column;
+            align-self: center;
             align-items: center;
             justify-content: center;
-            text-align: center;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(8px);
-            padding: 40px 80px;
-            border-radius: 30px;
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            opacity: 0;
-            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            gap: 6px;
+            max-width: min(94%, 270px);
+            padding: 3px 12px;
+            min-height: 23px;
+            flex: 0 0 auto;
+            border: 1px solid #e8c879;
+            border-radius: 999px;
+            background: #185f4d;
+            color: #fff3d4;
+            box-shadow: 0 2px 3px #183e324d;
+            font: 800 12px/1.2 MenaText, system-ui, sans-serif;
+            white-space: nowrap;
+            pointer-events: none;
         }
-
-        #turn-announcer.show {
-            display: flex;
-            transform: translate(-50%, -50%) scale(1);
-            opacity: 1;
+        #turn-announcer.announcer-p2 { background: #62428f; }
+        .announcer-dot {
+            flex: 0 0 7px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #f5d477;
         }
-
-        .announcer-text {
-            font-family: 'MenaDisplay', sans-serif;
-            font-size: 3.5rem;
-            color: white;
-            text-shadow: 0 5px 20px rgba(0, 0, 0, 1);
-            letter-spacing: 4px;
-            margin-bottom: 10px;
+        #announcer-p-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-width: 0;
+            font-weight: 650;
+            opacity: .93;
         }
-
-        .announcer-sub {
-            font-family: 'MenaText', sans-serif;
-            font-size: 1.2rem;
-            color: rgba(255, 255, 255, 0.9);
-            text-transform: uppercase;
-            font-weight: 600;
-        }
-
-        .announcer-p1 {
-            border-color: var(--secondary);
-            box-shadow: 0 0 50px rgba(46, 213, 115, 0.5);
-        }
-
-        .announcer-p1 .announcer-text {
-            color: var(--secondary);
-        }
-
-        .announcer-p2 {
-            border-color: #8E2DE2;
-            box-shadow: 0 0 50px rgba(142, 45, 226, 0.5);
-        }
-
-        .announcer-p2 .announcer-text {
-            color: #8E2DE2;
+        #announcer-p-name:empty { display: none; }
+        @media (max-height: 600px) {
+            #turn-announcer { min-height: 19px; padding: 2px 9px; font-size: 11px; }
         }
 
         /* WIN PROXIMITY HIGHLIGHT */

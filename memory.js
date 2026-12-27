@@ -1536,6 +1536,10 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
                     if (gameState.type === 'league') { const rKey = currentUser.leagueRank || 'div5'; leagueBadge.style.display = 'flex'; leagueBadge.innerHTML = leagueData[rKey].icon; }
                 }
             }
+            updateTurnRibbon();
+            // The empty stats strip formerly used space during ordinary duels.
+            if (gameState.mode !== 'solo' && info.style.display === 'none' && lives.style.display === 'none' &&
+                combo.style.display === 'none' && leagueBadge.style.display === 'none') statsBar.style.display = 'none';
             document.getElementById('progress-bar').style.width = `${(gameState.matches / gameState.totalPairs) * 100}%`;
         }
 
@@ -1884,33 +1888,33 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
             }
         }
 
-        function showTurnNotification(turn) {
+        function updateTurnRibbon() {
             const announcer = document.getElementById('turn-announcer');
+            if (gameState.mode === 'solo' || !gameState.active) {
+                announcer.style.display = 'none';
+                return;
+            }
+            const isP1 = gameState.turn === 'p1';
+            const local = gameState.mode === 'local';
+            const label = local ? 'Torn de' : isP1 ? 'El teu torn' : 'Torn del rival';
+            const name = local ? (isP1 ? currentUser.name : gameState.rival.name)
+                : isP1 ? '' : '· ' + gameState.rival.name;
+            const labelEl = document.getElementById('announcer-label');
             const nameEl = document.getElementById('announcer-p-name');
-            const isP1 = turn === 'p1';
-
-            const player = isP1 ? currentUser : gameState.rival;
-            nameEl.innerText = player.name.toUpperCase();
-
-            // Apply appropriate class for colors
+            if (labelEl.textContent !== label) labelEl.textContent = label;
+            if (nameEl.textContent !== name) nameEl.textContent = name;
             announcer.className = isP1 ? 'announcer-p1' : 'announcer-p2';
             announcer.style.display = 'flex';
+        }
 
-            // Lock game
+        function showTurnNotification(turn) {
+            updateTurnRibbon();
+
+            // Preserve the original turn-transition timing and input locks.
             gameState.locked = true;
-
-            // Small delay to ensure display:flex is applied before adding 'show' for transition
+            setGameTimeout(() => soundManager.play('ui'), 50);
             setGameTimeout(() => {
-                announcer.classList.add('show');
-                soundManager.play('ui');
-            }, 50);
-
-            // Auto-hide after some time
-            setGameTimeout(() => {
-                announcer.classList.remove('show');
                 setGameTimeout(() => {
-                    announcer.style.display = 'none';
-                    // Unlock game after announcer fades
                     gameState.locked = false;
                 }, 500);
             }, 1200);

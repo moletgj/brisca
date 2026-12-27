@@ -55,3 +55,21 @@ button,select,input{font:inherit}button{cursor:pointer;touch-action:manipulation
 .card.incompatible .card-name{background:#ffcf9f;color:#661810;border-radius:3px}
 .card.incompatible.guessable .card-front{outline-color:#ff8b54;box-shadow:0 0 8px #f8844da0}
 .discard-hint{text-align:center;color:#ffc29b;font-size:clamp(10px,2.9vw,13px);line-height:1.15;font-weight:850;min-height:12px}
+
+/* Two persistent clue lanes: the latest question and reply from each participant. */
+.clue-track{display:grid;gap:3px;min-width:0}
+.clue-lane{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:5px;border:1px solid #5b8787;border-radius:8px;min-height:25px;padding:3px 4px;background:#144b56;color:#fff4d6;text-align:left;font-size:clamp(10px,2.9vw,13px);line-height:1.12}
+.clue-lane.own-clue{border-color:#d6ad66;background:#104a4c}
+.clue-lane.rival-clue{border-color:#6d969d;background:#234b5d}
+.clue-who{font-size:clamp(10px,2.8vw,12px);color:#ffe7a9;font-weight:900;text-align:center;border-right:1px solid #e8c89853;padding-right:4px}
+.rival-clue .clue-who{color:#c6e7ee}
+.clue-question{font-weight:750;overflow-wrap:anywhere;min-width:0}
+.clue-answer{display:grid;place-items:center;min-width:34px;padding:3px 5px;border-radius:5px;color:#fff4d6;background:#476069;font-weight:900;white-space:nowrap;line-height:1}
+.clue-answer[data-state=yes]{background:#e5f7c5;color:#165224}
+.clue-answer[data-state=no]{background:#ffd8cc;color:#842115}
+.clue-answer[data-state=pending]{background:#fff0a9;color:#735991}
+.clue-answer[data-state=empty]{background:#365c64;color:#c5d9d9}
+.dialog .clue-history{display:grid;gap:5px;padding:0;list-style:none;margin:4px 0}
+.dialog .clue-history .clue-lane{margin:0;min-height:35px;font-size:13px;grid-template-columns:44px minmax(0,1fr) auto}
+@media(max-height:660px) and (orientation:portrait){.clue-track{gap:2px}.clue-lane{min-height:20px;padding:2px 3px;grid-template-columns:35px minmax(0,1fr) auto;font-size:10px;gap:3px}.clue-answer{min-width:28px;padding:2px 4px}.clue-who{font-size:10px}}
+@media(orientation:landscape) and (max-height:600px){.clue-track{gap:3px}.clue-lane{min-height:23px;padding:2px 4px;font-size:11px}}
