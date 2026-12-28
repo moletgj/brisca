@@ -444,6 +444,18 @@ body[data-screen="home"] .tagline{margin:2px 0 0;padding:2px 12px}
  .geo-training-dashboard{grid-template-columns:minmax(0,39%) minmax(0,1fr);gap:7px 9px;align-items:stretch}.geo-training-banner{grid-column:1;grid-row:1;height:80px}.geo-category-grid{grid-column:2;grid-row:1/4;gap:5px}.geo-category{height:53px;gap:4px}.geo-category .geo-sub-icon{width:44px;height:44px}.geo-category span:not(.geo-sub-icon){font-size:14px}.geo-train-filters{grid-column:1;grid-row:2;gap:5px}.geo-train-status{grid-column:1;grid-row:3;gap:4px}.geo-training-dashboard>.geo-illustrated-action{grid-column:2;grid-row:4;min-height:40px;font-size:19px}.geo-training-dashboard>.geo-illustrated-action .geo-sub-icon{width:29px;height:29px}.geo-train-warning{grid-column:1;grid-row:4}.geo-continent-control label,.geo-level-label{font-size:12px}.geo-continent-control .geo-sub-icon,.geo-level-label .geo-sub-icon{width:21px;height:21px}.geo-difficulty{font-size:10px}.geo-difficulty .geo-sub-icon{width:18px;height:18px}.geo-train-status b{font-size:11px}
 }
 
+.party-garage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.party-garage .garage-bay{min-height:110px}.party-garage .pilot{width:53px;height:53px}.lane-5{--lane:#62c5a5}.lane-5 .vehicle{filter:hue-rotate(105deg)}.track-container[data-lanes="6"] .lane{height:31px}.track-container[data-lanes="6"] .racer-tag{top:1px;height:calc(100% - 2px);padding:2px 3px 1px 5px;font-size:10px;line-height:1}.track-container[data-lanes="6"] .racer-tag small{font-size:9px;line-height:1;margin-top:2px}.result-row{min-height:43px}
+@media(max-height:650px){.track-container[data-lanes="6"] .lane{height:23px}.track-container[data-lanes="6"] .racer-tag{font-size:9px;padding-top:1px}.track-container[data-lanes="6"] .racer-tag small{font-size:8px;margin-top:1px}.party-garage .pilot{width:42px;height:42px}.party-garage .garage-bay{min-height:90px}}
+
+/* Small portrait training: keep start action visible without altering approved art. */
+@media(max-height:600px) and (orientation:portrait){
+ #hub[data-scene="training"] .geo-training-dashboard{gap:4px}
+ #hub[data-scene="training"] .geo-training-banner{height:56px}
+ #hub[data-scene="training"] .geo-category-grid{gap:4px}
+ #hub[data-scene="training"] .geo-category{height:46px}
+ #hub[data-scene="training"] .geo-category .geo-sub-icon{width:39px;height:39px}
+ #hub[data-scene="training"] .geo-train-filters{gap:4px}
+}
 /* Private invitation: QR remains visible while the relay reconnects. */
 .geo-invite-code{display:flex;flex-direction:column;align-items:center}
 #qr img,#party-qr img{display:block;width:min(208px,65vw);height:auto;max-height:none;image-rendering:pixelated;max-width:100%}

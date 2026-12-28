@@ -1,0 +1,20 @@
+/* Separate, game-themed lobby for up to six pilots. */
+.garage.party-garage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.party-garage .garage-bay{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-width:0;padding:8px 3px;min-height:110px}
+.party-garage .garage-bay strong{font-size:clamp(12px,3.8vw,15px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.party-garage .garage-bay .pilot{width:53px;height:53px}
+#party-qr{text-align:center;margin:10px auto}#party-qr img{display:block;width:min(76%,240px);height:auto;margin:auto;border:8px solid white;border-radius:10px}
+#party-message{min-height:1.4em;font-weight:700;text-align:center}
+@media(max-height:650px) and (orientation:portrait){.party-garage .garage-bay{min-height:83px;padding:4px 2px}.party-garage .garage-bay .pilot{width:39px;height:39px}.garage.party-garage{gap:4px;margin:7px 0}}
+@media(orientation:landscape) and (max-height:520px){.garage.party-garage{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.party-garage .garage-bay{min-height:76px}.party-garage .garage-bay .pilot{width:34px;height:34px}}
+.party-garage .garage-bay:nth-child(6) .pilot{filter:hue-rotate(95deg)}
+@media(max-height:650px) and (orientation:portrait){.party-garage .garage-bay{min-height:77px}.party-garage .garage-bay .pilot{width:34px;height:34px}}
+/* Six-place results preserve the main actions within the usual phone viewport. */
+#result:has(#standings .standing:nth-child(6)) .result-row{min-height:36px;padding:4px 7px;margin:3px 0}
+#result:has(#standings .standing:nth-child(6)) .result-row .pilot{width:30px;height:30px}
+#result:has(#standings .standing:nth-child(6)) .result-row:nth-child(6) .pilot.pilot-0{filter:hue-rotate(95deg)}
+@media(min-height:651px) and (orientation:portrait){#result:has(#standings .standing:nth-child(6)) .result-title{min-height:112px}#result:has(#standings .standing:nth-child(6)) .podium{padding-top:10px}}
+.party-sixth{filter:hue-rotate(95deg)}
+/* Sixth pilot uses a violet frame without changing its skin colours. */
+.party-garage .garage-bay:nth-child(6) .pilot,.pilot.party-sixth{filter:none;outline:2px solid #e8a7ff;outline-offset:1px}
+#result:has(#standings .standing:nth-child(6)) .result-row:nth-child(6) .pilot.pilot-0{filter:none}

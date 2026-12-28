@@ -1,0 +1,40 @@
+.remena-profile form{max-height:min(480px,calc(100dvh - 90px));overflow:auto;overscroll-behavior:contain}
+.remena-profile .account-open{min-height:44px;background:linear-gradient(180deg,#11698a,#0d465f)!important;color:#fff!important;box-shadow:0 3px #092f42;border:1px solid #8ad5dd;border-radius:12px;font-weight:900;letter-spacing:.01em}
+.remena-account-dialog{border:2px solid #79bdc7;border-radius:24px;padding:0;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;color:#193e51;background:#f7fdff;box-shadow:0 20px 70px #112c4588;font:600 14px/1.45 system-ui;text-align:left;overflow:auto;overscroll-behavior:contain}
+.remena-account-dialog::backdrop{background:#0b294ac2;backdrop-filter:blur(4px)}
+.remena-account-dialog *{box-sizing:border-box}
+.ra-head{display:flex;align-items:center;gap:12px;padding:17px 18px;background:linear-gradient(135deg,#0d5277,#1d8f9b);color:white;border-bottom:3px solid #f3bb64}
+.ra-head .ra-seal{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:50%;background:#ffdf8c;color:#163d50;font-size:23px;border:2px solid #fff3d4;box-shadow:0 3px #073f5e}
+.ra-head h2{flex:1;font-size:21px;margin:0;font-weight:900;line-height:1.15}
+.ra-head p{margin:4px 0 0;font-size:11px;color:#dcfcff;letter-spacing:.08em;text-transform:uppercase}
+.ra-head button{min-width:36px;width:40px;height:40px;border-radius:50%;background:#ffffff21;color:white;border:1px solid #ffffff94;font-size:21px;cursor:pointer}
+.ra-body{padding:16px;display:grid;gap:12px}
+.ra-body h3,.ra-body p{margin:0}
+.ra-body p.small{color:#4a6d7f;font-size:12px;font-weight:500;line-height:1.4}
+.ra-body form,.ra-group{display:grid;gap:11px;margin:0}
+.ra-body label{display:grid;gap:6px;font-weight:800;color:#214b5e}
+.ra-body label.tick{display:flex;align-items:flex-start;font-size:12px;font-weight:550;gap:8px}
+.ra-body input:not([type=checkbox]){width:100%;min-height:44px;padding:10px 12px;border:1px solid #85b7c8;border-radius:10px;background:white;color:#153a51;font:650 16px system-ui}
+.ra-body input[type=checkbox]{width:20px;height:20px;accent-color:#147d84;flex:none}
+.ra-body button{border:1px solid #9dc9d5;border-radius:12px;padding:10px 12px;font:800 13px system-ui;color:#164b64;background:#e6f4f8;min-height:44px;cursor:pointer}
+.ra-body button.ra-primary{background:linear-gradient(#207e94,#12556e);border-color:#105c76;color:white}
+.ra-body button.ra-gold{background:linear-gradient(#ffe49e,#f4c368);border-color:#d6a64c;color:#294a55}
+.ra-body button.ra-danger{color:#9e342b;background:#ffefeb;border-color:#efb6af}
+.ra-body button:disabled{opacity:.5;cursor:default}
+.ra-body button:focus-visible,.ra-body input:focus-visible,.ra-head button:focus-visible{outline:3px solid #f0ad41;outline-offset:2px}
+.ra-row{display:flex;gap:8px;flex-wrap:wrap}
+.ra-row>*{flex:1}
+.ra-info,.ra-status,.ra-tile{background:white;border:1px solid #bddbe4;border-radius:14px;padding:12px}
+.ra-status{font-size:13px;border-left:4px solid #1e9292;background:#e7f7f3}
+.ra-status[data-error=true]{border-left-color:#c4574e;background:#fff0eb;color:#863c37}
+.ra-tile{display:grid;gap:8px;box-shadow:0 3px #b4d2dc36}
+.ra-tile strong{font-size:15px}
+.ra-tile h3{display:flex;justify-content:space-between;font-size:15px;align-items:center;gap:6px}
+.ra-tile .tag{font-size:11px;background:#d9f3ea;color:#246854;padding:3px 7px;border-radius:20px;white-space:nowrap}
+.ra-code{display:block;word-break:break-all;border:1px dashed #73b3c3;padding:10px;border-radius:9px;background:#ebf9fc;font:600 13px/1.4 monospace;color:#163f58;user-select:all}
+.ra-tile dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;font-size:12px}
+.ra-tile dt{color:#52798a;font-weight:500}
+.ra-tile dd{margin:3px 0;font-weight:750}
+.ra-foot{padding-top:10px;border-top:1px solid #c5dbe0}
+@media(max-width:350px){.ra-body{padding:12px}.ra-head{padding:13px}.ra-head h2{font-size:18px}.ra-row>button{padding:9px 5px}}
+@media(prefers-reduced-motion:reduce){.remena-account-dialog::backdrop{backdrop-filter:none}}

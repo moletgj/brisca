@@ -1,0 +1,10 @@
+.remena-profile .migration-open{justify-self:center;min-height:36px;padding:3px 8px;background:transparent;color:inherit;text-decoration:underline;border:0;box-shadow:none;font-size:12px}
+.remena-progress-dialog{width:min(440px,calc(100vw - 24px));max-height:86dvh;overflow:auto;overscroll-behavior:contain;border:2px solid #bfdce9;border-radius:20px;padding:0;color:#153a51;background:#fff;box-shadow:0 12px 50px #06324b55;font:500 14px/1.45 system-ui,sans-serif}
+.remena-progress-dialog::backdrop{background:#12395799}
+.rpm-head{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 15px;background:#156a96;color:#fff}.rpm-head h2{margin:0;font:800 21px/1.2 system-ui}
+.rpm-head button{width:42px;height:42px;font-size:24px!important;border-color:#fff8;background:#ffffff25!important;color:#fff!important;padding:0!important}
+.rpm-body{display:grid;gap:10px;padding:15px}.rpm-body p{margin:0}.rpm-status{font-size:13px;font-weight:700;color:#1b6e4a}.rpm-status:empty{display:none}.rpm-status[data-error=true]{color:#a52524}
+.rpm-body button,.rpm-file{font:700 14px system-ui;min-height:44px;border:1px solid #a8c6d6;padding:10px 12px;color:#16405b;background:#edf6fb;border-radius:12px;cursor:pointer;min-width:0}
+.rpm-body .rpm-primary{background:#146b9c;color:white;border-color:#146b9c}.rpm-actions{display:flex;gap:8px;flex-wrap:wrap}.rpm-actions button{flex:1}
+.rpm-row{display:flex;gap:9px;min-height:50px;align-items:center;padding:9px;border:1px solid #d6e5ec;background:#f7fbfd;border-radius:11px}.rpm-row input{width:20px;height:20px;flex:none;accent-color:#146b9c}.rpm-row div{min-width:0}.rpm-row b{display:block}.rpm-row small,.rpm-note{font-size:12px;color:#486779;overflow-wrap:anywhere}
+.rpm-file{width:100%;box-sizing:border-box}.rpm-body a{color:#125d8e}
