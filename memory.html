@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="ca">
 
-<head><script src="taula-entry.js?v=95"></script>
+<head><script src="taula-entry.js?v=96"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Memory Colibrí - Lliga Pro & 1vs1</title>
     
-    <link rel="stylesheet" href="taula-ui.css"><link rel="stylesheet" href="memory.css?v=95">
+    <link rel="stylesheet" href="taula-ui.css"><link rel="stylesheet" href="memory.css?v=96">
 
 <style>.portal-return,.veu-portal,#portalHome,#returnPortal,a#return,header>a.circle[href="./"],#exitBtn,#leaveLan,#leaveResult{display:none!important}</style></head>
 
-<body data-exit-integrated class="mc-v95">
+<body data-exit-integrated class="mc-v95 mc-v96">
 
     <canvas id="confetti-canvas"></canvas>
     <div id="victory-banner">
@@ -76,24 +76,40 @@
         </div>
 
         <!-- PESTANYA: RÈCORDS -->
-        <div id="tab-records" class="tab-content">
-            <img class="mc-small-logo" src="mc-v95-logo.webp" alt="Memory Colibrí"><h2 class="mc-section-sign mc-integrated-sign"><img src="mc-nav-records.webp" alt=""><span>RÈCORDS</span></h2><div id="mc-record-summary"><img class="mc-record-trophy" src="mc-record-trophy.webp" alt=""><div class="mc-record-wood"><b>El teu progrés</b><span id="mc-record-level">Nivell 1/25</span><div class="mc-progress"><i id="mc-record-bar"></i></div></div><div class="mc-medals"><div><strong>♟</strong><small>Partides</small><b id="mc-games-count">0</b></div><div><strong>⏱</strong><small>Millor temps</small><b id="mc-best-time">—</b></div><div><strong>★</strong><small>Nivells superats</small><b id="mc-done-levels">0</b></div></div><div class="mc-detail-counts"><span>Rècords <b id="mc-record-count">0</b></span><span>Reptes <b id="mc-ach-count">0</b></span></div></div>
-            <div class="mc-record-switch"><button type="button" class="selected" id="mc-overview-tab" onclick="mcShowOverview()">Rècords</button><button type="button" id="mc-challenges-tab" onclick="mcShowChallenges()">Reptes</button></div><div class="rank-tabs mc-record-detail-tabs" style="width: 90%; margin-bottom: 15px;display:none">
+        <div id="tab-records" class="tab-content" data-view="overview">
+            <img class="mc-small-logo mc-v96-section-logo" src="mc-v95-logo.webp" alt="Memory Colibrí">
+            <h2 class="mc-section-sign mc-integrated-sign mc-v96-record-sign" id="mc-record-heading"><img id="mc-record-title-icon" src="mc-v96-trophy.webp" alt=""><span id="mc-record-title-text">RÈCORDS</span><img id="mc-record-title-icon-end" src="mc-v96-trophy.webp" alt=""></h2>
+            <div id="mc-record-summary">
+                <img class="mc-record-trophy mc-v96-trophy-hero" src="mc-v96-trophy-hero.webp" alt="">
+                <div class="mc-record-wood">
+                    <div class="mc-record-shield" id="mc-record-shield" aria-label="Nivell actual 1"><b id="mc-record-shield-num">1</b></div>
+                    <div class="mc-record-progress-copy"><span id="mc-record-level">0/25 nivells superats</span><div class="mc-progress" id="mc-record-progress" role="progressbar" aria-label="Aventura" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0"><i id="mc-record-bar"></i></div></div>
+                </div>
+                <div class="mc-medals">
+                    <div><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="12" r="9" fill="currentColor"/><path d="M7 43V35c0-11 7-16 17-16s17 5 17 16v8Z" fill="currentColor"/></svg><b id="mc-games-count">0</b><small>Partides</small></div>
+                    <div><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="16" stroke="currentColor" stroke-width="5" fill="none"/><path d="M24 13v-6m-5-3h10m5 7 4 4M24 27v-9m0 9 6 4" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"/></svg><b id="mc-best-time">—</b><small>Millor temps</small></div>
+                    <div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 3 6 14 15 1-11 11 3 15-13-7-13 7 3-15L3 18l15-1Z" fill="currentColor"/></svg><b id="mc-done-levels">0</b><small>Nivells superats</small></div>
+                </div>
+                <div class="mc-detail-counts" hidden><span>Rècords <b id="mc-record-count">0</b></span><span>Reptes <b id="mc-ach-count">0</b></span></div>
+            </div>
+            <div class="mc-v96-reward-summary" id="mc-challenge-progress" hidden>
+                <img src="mc-v96-champion.webp" alt=""><div><b id="mc-challenge-count">0 de 8 aconseguits</b><div class="mc-progress" id="mc-challenge-progressbar" role="progressbar" aria-label="Reptes aconseguits" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><i id="mc-challenge-bar"></i></div></div>
+            </div>
+            <div class="mc-record-switch"><button type="button" class="selected" id="mc-overview-tab" onclick="mcShowOverview()">Rècords</button><button type="button" id="mc-challenges-tab" onclick="mcShowChallenges()">Reptes</button></div>
+            <div class="rank-tabs mc-record-detail-tabs" style="width: 90%; margin-bottom: 15px;display:none">
                 <button class="rank-tab" onclick="switchHofCat('quick')">Ràpida</button>
                 <button class="rank-tab active" onclick="switchHofCat('adventure')">Aventura</button>
                 <button class="rank-tab" onclick="switchHofCat('league')">Lliga</button>
                 <button class="rank-tab" onclick="switchHofCat('achievements')">🏅 Reptes</button>
             </div>
-            <!-- Subtabs for Quick mode -->
-            <div id="record-quick-modes" class="rank-tabs" style="display:none;width:90%;margin-bottom:5px"><button class="rank-tab active" onclick="switchQuickRecordMode('classic',this)">Clàssica</button><button class="rank-tab" onclick="switchQuickRecordMode('time',this)">Temps</button><button class="rank-tab" onclick="switchQuickRecordMode('survival',this)">Vides</button></div><div id="tab-records-subtabs" class="rank-tabs" style="display:none; width: 90%; margin-bottom: 10px;">
+            <div id="record-quick-modes" class="rank-tabs" style="display:none;width:90%;margin-bottom:5px"><button class="rank-tab active" onclick="switchQuickRecordMode('classic',this)">Clàssica</button><button class="rank-tab" onclick="switchQuickRecordMode('time',this)">Temps</button><button class="rank-tab" onclick="switchQuickRecordMode('survival',this)">Vides</button></div>
+            <div id="tab-records-subtabs" class="rank-tabs" style="display:none; width: 90%; margin-bottom: 10px;">
                 <button class="rank-tab active" data-record-size="small" onclick="switchHofSub('small')">12 cartes</button>
                 <button class="rank-tab" data-record-size="medium" onclick="switchHofSub('medium')">20 cartes</button>
                 <button class="rank-tab" data-record-size="large" onclick="switchHofSub('large')">30 cartes</button>
             </div>
-            <div id="ranking-list-tab"
-                style="width: 90%; background: rgba(255,255,255,0.1); border-radius: 20px; padding: 15px; max-height: 60vh; overflow-y: auto; margin-top: 5px;">
-                <!-- Dinàmic -->
-            </div>
+            <div id="ranking-list-tab" tabindex="-1"></div>
+            <button type="button" id="mc-reward-more" aria-label="Mostra més reptes" title="Mostra més reptes" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m7 6 9 7 9-7M7 16l9 7 9-7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
 
         <!-- PESTANYA: AJUSTOS -->
@@ -116,23 +132,35 @@
             <i><img src="mc-nav-shop.webp" alt="Botiga"></i>
             <span>Botiga</span>
         </div>
-        <div class="nav-item" onclick="switchTab('records', this)">
-            <i><img src="mc-nav-records.webp" alt="Rècords"></i>
+        <div class="nav-item" id="mc-records-nav" onclick="switchTab('records', this)">
+            <i><img src="mc-v96-trophy.webp" alt="Rècords"></i>
             <span>Rècords</span>
         </div>
-        <button type="button" class="nav-item mc-reward-nav" onclick="mcOpenChallenges(this)"><i><img src="mc-nav-records.webp" alt=""></i><span>Reptes</span></button><div class="nav-item" onclick="switchTab('ajustos', this)">
+        <button type="button" class="nav-item mc-reward-nav" onclick="mcOpenChallenges(this)"><i><img src="mc-v96-star.svg" alt=""></i><span>Reptes</span></button><div class="nav-item" onclick="switchTab('ajustos', this)">
             <i><img src="mc-nav-settings.webp" alt="Ajustos"></i>
             <span>Ajustos</span>
         </div>
     </div>
 
-    <div id="setup-modal" class="modal-overlay mc-screen"><div class="mc-page mc-quick-page">
-        <img class="mc-small-logo" src="mc-v95-logo.webp" alt="Memory Colibrí"><h2 class="mc-wood-sign" id="setup-title">PARTIDA RÀPIDA</h2>
+    <div id="setup-modal" class="modal-overlay mc-screen" data-quick-mode="classic"><div class="mc-page mc-quick-page">
+        <img class="mc-small-logo mc-v96-section-logo" src="mc-v95-logo.webp" alt="Memory Colibrí">
+        <h2 class="mc-wood-sign mc-v96-quick-sign" id="setup-title">PARTIDA RÀPIDA</h2>
         <div class="mc-quick-list" role="group" aria-label="Mode de partida">
-        <button type="button" class="mc-quick-option selected" data-quick="classic" aria-pressed="true" onclick="setQuickChoice('classic')"><span class="mc-quick-illustration mc-quick-cards"><img src="mc-v95-home-quick.webp" alt=""></span><strong>Clàssic</strong><i aria-hidden="true">✓</i></button>
-        <button type="button" class="mc-quick-option" data-quick="time" aria-pressed="false" onclick="setQuickChoice('time')"><span class="mc-quick-illustration mc-quick-clock"><img src="mc-quick-time.webp" alt=""></span><strong>Contrarellotge</strong><i aria-hidden="true">✓</i></button>
-        <button type="button" class="mc-quick-option" data-quick="survival" aria-pressed="false" onclick="setQuickChoice('survival')"><span class="mc-quick-illustration mc-quick-infinity"><svg viewBox="0 0 120 90" aria-hidden="true"><defs><linearGradient id="mc-infinity-gold" x2="0" y2="1"><stop stop-color="#fff5a2"/><stop offset=".45" stop-color="#ffce46"/><stop offset="1" stop-color="#df8814"/></linearGradient></defs><path d="M60 45C45 23 37 14 26 18C7 24 7 66 27 72C40 76 48 61 60 45C72 29 81 14 94 18C114 24 114 66 94 72C79 77 70 61 60 45Z" fill="none" stroke="#57370e" stroke-width="16" stroke-linecap="round"/><path d="M60 45C45 23 37 14 26 18C7 24 7 66 27 72C40 76 48 61 60 45C72 29 81 14 94 18C114 24 114 66 94 72C79 77 70 61 60 45Z" fill="none" stroke="url(#mc-infinity-gold)" stroke-width="11" stroke-linecap="round"/></svg></span><strong>Supervivència</strong><i aria-hidden="true">✓</i></button></div>
-        <section class="mc-paper-box mc-size-panel"><h3>Nombre de cartes</h3><div class="mc-size-options" role="group" aria-label="Mida del tauler"><button type="button" data-size="small" onclick="setQuickSize('small')" aria-pressed="false"><b>12</b> cartes</button><button type="button" class="selected" data-size="medium" onclick="setQuickSize('medium')" aria-pressed="true"><b>20</b> cartes</button><button type="button" data-size="large" onclick="setQuickSize('large')" aria-pressed="false"><b>30</b> cartes</button></div><p id="mc-quick-detail">Sense pressió · Troba totes les parelles</p><button class="mc-cta green" id="mc-quick-start" onclick="startQuickSelection()" aria-label="Comença a jugar">Comença a jugar <span aria-hidden="true">▶</span></button></section></div></div><div id="quick-rules-modal" class="modal-overlay" hidden></div><div id="game-interface">
+            <button type="button" class="mc-quick-option selected" data-quick="classic" aria-pressed="true" onclick="setQuickChoice('classic')"><span class="mc-quick-illustration"><img src="mc-v96-classic.webp" alt=""></span><span class="mc-quick-copy"><strong>Clàssic</strong><small>Troba totes les parelles al teu ritme.</small></span><i aria-hidden="true"><span>✓</span></i></button>
+            <button type="button" class="mc-quick-option" data-quick="time" aria-pressed="false" onclick="setQuickChoice('time')"><span class="mc-quick-illustration"><img src="mc-v96-clock.webp" alt=""></span><span class="mc-quick-copy"><strong>Contrarellotge</strong><small>Troba les parelles abans que s’acabi el temps.</small></span><i aria-hidden="true"><span>✓</span></i></button>
+            <button type="button" class="mc-quick-option" data-quick="survival" aria-pressed="false" onclick="setQuickChoice('survival')"><span class="mc-quick-illustration"><img src="mc-v96-survival.webp" alt=""></span><span class="mc-quick-copy"><strong>Supervivència</strong><small>Fes parelles. Cada error et costa una vida.</small></span><i aria-hidden="true"><span>✓</span></i></button>
+        </div>
+        <section class="mc-paper-box mc-size-panel">
+            <h3>Nombre de cartes</h3>
+            <div class="mc-size-options" role="group" aria-label="Mida del tauler">
+                <button type="button" data-size="small" onclick="setQuickSize('small')" aria-pressed="false"><b>12</b><span>cartes</span></button>
+                <button type="button" class="selected" data-size="medium" onclick="setQuickSize('medium')" aria-pressed="true"><b>20</b><span>cartes</span></button>
+                <button type="button" data-size="large" onclick="setQuickSize('large')" aria-pressed="false"><b>30</b><span>cartes</span></button>
+            </div>
+            <p id="mc-quick-detail" aria-live="polite">Sense pressió · Troba totes les parelles</p>
+            <button class="mc-cta green" id="mc-quick-start" onclick="startQuickSelection()" aria-label="Comença a jugar">Comença a jugar <span class="mc-quick-triangle" aria-hidden="true"></span></button>
+        </section>
+    </div></div><div id="quick-rules-modal" class="modal-overlay" hidden></div><div id="game-interface">
         <div class="mem-game-brand"><img src="mc-v95-logo.webp" alt="Memory Colibrí"><div><strong id="mc-game-title">Memory Colibrí</strong></div></div><div class="hud-top">
             <button class="mem-return mc-play-return" data-remena-exit onclick="mcExit()" type="button" aria-label="Torna a Remena">‹ Remena!</button>
             <div style="display: flex; gap: 10px; align-items: center;">
@@ -525,4 +553,4 @@
     <p id="mc-duel-device-note">Tria un format i prepara els jugadors.</p>
     <button type="button" class="mc-cta v95-gold" id="mc-start-duel" onclick="mcStartDuelUI()">▶ Comença el duel</button>
   </div>
-</dialog><a id="mo-link" hidden href="memory-online.html?v=95">Juga en línia</a><style>#online-mode-choice{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:8px 12px;color:#fff4d4;background:linear-gradient(#0b826d11,#06574b22),url('memory-bg.webp') center/cover no-repeat,#22564b;border:0;box-sizing:border-box;overflow:auto}#online-mode-choice::backdrop{background:#053d31bb}.mo-choice-head{display:flex;align-items:center;gap:12px;max-width:620px;margin:auto}.mo-choice-head img{height:45px;object-fit:contain;max-width:55%}.mo-choice-back{min-height:44px;background:linear-gradient(#fff0cc,#e1bc79);border:3px ridge #e4b761;color:#422b18;border-radius:12px;font-weight:bold;padding:4px 10px}.mo-choice-inner{width:min(100%,470px);margin:8px auto;display:grid;gap:10px;text-align:center}.mo-choice-hero{width:100%;height:clamp(110px,29vh,235px);object-fit:contain}.mo-choice-tile{width:100%;min-height:94px;display:grid;grid-template-columns:33% 1fr 24px;align-items:center;gap:7px;background:linear-gradient(#2c9364,#146354);border:4px ridge #f4cb83;border-radius:18px;box-shadow:0 6px #003d32aa;color:#fff4d4;padding:7px;text-align:left}.mo-choice-tile.online{background:linear-gradient(#e9c76b,#a9712e);color:#472b15}.mo-choice-tile img{width:100%;height:78px;object-fit:cover;border-radius:10px}.mo-choice-tile b{font-size:clamp(17px,5vw,25px);display:block}.mo-choice-tile small{font-size:12px;display:block;margin-top:3px}.mo-choice-tile i{font-size:28px}.mo-choice-inner h2{margin:0 auto}@media(orientation:landscape) and (max-height:540px){.mo-choice-head img{height:36px}.mo-choice-inner{width:min(100%,740px);display:grid;grid-template-columns:1fr 1.15fr;gap:6px;align-items:center}.mo-choice-hero{grid-column:1;grid-row:1/4;height:240px}.mo-choice-inner h2,.mo-choice-tile{grid-column:2}.mo-choice-tile{min-height:67px}.mo-choice-tile img{height:60px}}</style><script src="taula-ui.js?v=31"></script><script src="memory-assets.js"></script><script src="memory.js?v=95"></script></body></html>
+</dialog><a id="mo-link" hidden href="memory-online.html?v=96">Juga en línia</a><style>#online-mode-choice{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:8px 12px;color:#fff4d4;background:linear-gradient(#0b826d11,#06574b22),url('memory-bg.webp') center/cover no-repeat,#22564b;border:0;box-sizing:border-box;overflow:auto}#online-mode-choice::backdrop{background:#053d31bb}.mo-choice-head{display:flex;align-items:center;gap:12px;max-width:620px;margin:auto}.mo-choice-head img{height:45px;object-fit:contain;max-width:55%}.mo-choice-back{min-height:44px;background:linear-gradient(#fff0cc,#e1bc79);border:3px ridge #e4b761;color:#422b18;border-radius:12px;font-weight:bold;padding:4px 10px}.mo-choice-inner{width:min(100%,470px);margin:8px auto;display:grid;gap:10px;text-align:center}.mo-choice-hero{width:100%;height:clamp(110px,29vh,235px);object-fit:contain}.mo-choice-tile{width:100%;min-height:94px;display:grid;grid-template-columns:33% 1fr 24px;align-items:center;gap:7px;background:linear-gradient(#2c9364,#146354);border:4px ridge #f4cb83;border-radius:18px;box-shadow:0 6px #003d32aa;color:#fff4d4;padding:7px;text-align:left}.mo-choice-tile.online{background:linear-gradient(#e9c76b,#a9712e);color:#472b15}.mo-choice-tile img{width:100%;height:78px;object-fit:cover;border-radius:10px}.mo-choice-tile b{font-size:clamp(17px,5vw,25px);display:block}.mo-choice-tile small{font-size:12px;display:block;margin-top:3px}.mo-choice-tile i{font-size:28px}.mo-choice-inner h2{margin:0 auto}@media(orientation:landscape) and (max-height:540px){.mo-choice-head img{height:36px}.mo-choice-inner{width:min(100%,740px);display:grid;grid-template-columns:1fr 1.15fr;gap:6px;align-items:center}.mo-choice-hero{grid-column:1;grid-row:1/4;height:240px}.mo-choice-inner h2,.mo-choice-tile{grid-column:2}.mo-choice-tile{min-height:67px}.mo-choice-tile img{height:60px}}</style><script src="taula-ui.js?v=31"></script><script src="memory-assets.js"></script><script src="memory.js?v=96"></script></body></html>

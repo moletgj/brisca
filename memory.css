@@ -4243,3 +4243,354 @@ body.mc-v95 .avatar-option[data-mc-portrait]{width:min(100%,52px)!important;heig
 body.mc-v95 [data-mc-portrait="0"]{--mc-portrait-pos:0 0}body.mc-v95 [data-mc-portrait="1"]{--mc-portrait-pos:25% 0}body.mc-v95 [data-mc-portrait="2"]{--mc-portrait-pos:50% 0}body.mc-v95 [data-mc-portrait="3"]{--mc-portrait-pos:75% 0}body.mc-v95 [data-mc-portrait="4"]{--mc-portrait-pos:100% 0}
 body.mc-v95 [data-mc-portrait="5"]{--mc-portrait-pos:0 100%}body.mc-v95 [data-mc-portrait="6"]{--mc-portrait-pos:25% 100%}body.mc-v95 [data-mc-portrait="7"]{--mc-portrait-pos:50% 100%}body.mc-v95 [data-mc-portrait="8"]{--mc-portrait-pos:75% 100%}body.mc-v95 [data-mc-portrait="9"]{--mc-portrait-pos:100% 100%}
 body.mc-v95 :is(#profile-modal,#rival-modal,#settings-container-tab) [data-mc-portrait]{background-image:url(mc-v95-avatars.webp)!important;background-repeat:no-repeat!important;background-size:500% 200%!important;background-position:var(--mc-portrait-pos)!important;color:transparent!important;text-shadow:none!important}
+
+/* Playtest: the optional animation switch applies to the actual visual layer.
+   Keep the penalty visible and readable instead of fast-forwarding to opacity 0. */
+body.mc-v95.mc-no-motion :is(.mc-bomb-visual,.mc-bomb-hit,#hud-timer.mc-timer-loss,.mc-bomb-art,.mc-bomb-loss){animation:none!important;transition:none!important}
+body.mc-v95.mc-no-motion :is(.mc-bomb-spark,.mc-bomb-smoke,.mc-node-burst){display:none!important}
+body.mc-v95.mc-no-motion .mc-bomb-art{opacity:1!important;transform:none!important}
+body.mc-v95.mc-no-motion .mc-bomb-loss{opacity:1!important;transform:translateX(-50%)!important}
+
+/* V96 · the three approved illustrated screens. Native labels, values and
+   controls sit on separate original artwork; no baked-together UI images. */
+body.mc-v96 #setup-modal .mc-quick-page{
+ display:flex!important;flex-direction:column;align-items:center;justify-content:space-between;gap:7px;
+ width:min(100%,520px);height:100%;padding:5px 12px 10px!important;box-sizing:border-box;overflow-y:auto!important;overflow-x:hidden;
+}
+body.mc-v96 :is(#setup-modal,#tab-records) .mc-v96-section-logo{
+ display:block!important;flex-shrink:0;height:clamp(64px,12vh,105px)!important;width:min(64%,235px)!important;
+ max-height:none!important;margin:0 auto!important;object-fit:contain;mask-image:none!important;
+ filter:drop-shadow(0 3px 4px #09463370)!important;
+}
+body.mc-v96 #setup-modal .mc-v96-quick-sign{
+ position:relative;z-index:1;display:grid;place-items:center;min-height:44px;width:83%;max-width:430px;box-sizing:border-box;
+ border:3px solid #ffcf66!important;border-radius:22px!important;padding:5px 10px!important;margin:0 auto 2px!important;
+ color:#fff5cb!important;font:900 clamp(19px,5.5vw,29px)/1.08 MenaDisplay,Georgia,serif!important;
+ text-shadow:0 2px 1px #49240d!important;box-shadow:inset 0 0 0 2px #8f5121,inset 0 2px #e4ad55,0 3px #633312,0 5px 7px #043b4566!important;
+}
+body.mc-v96 #setup-modal .mc-v96-quick-sign::before,body.mc-v96 #setup-modal .mc-v96-quick-sign::after{
+ content:'';position:absolute;bottom:-6px;width:52px;height:40px;pointer-events:none;background:url(mc-v96-flourish.svg) center/contain no-repeat;z-index:-1;
+}
+body.mc-v96 #setup-modal .mc-v96-quick-sign::before{left:-36px}
+body.mc-v96 #setup-modal .mc-v96-quick-sign::after{right:-36px;transform:scaleX(-1)}
+body.mc-v96 #setup-modal .mc-quick-list{
+ display:flex!important;flex-direction:column;justify-content:stretch;gap:9px!important;flex:1 1 0;min-height:0;
+ width:100%;max-width:480px;max-height:clamp(195px,40vh,342px)!important;box-sizing:border-box;margin:0!important;
+}
+body.mc-v96 #setup-modal .mc-quick-list .mc-quick-option{
+ appearance:none;display:grid!important;grid-template-columns:clamp(69px,22vw,98px) minmax(0,1fr) 28px!important;gap:9px!important;align-items:center;flex:1 1 0;
+ min-height:0!important;width:100%!important;box-sizing:border-box;overflow:hidden;padding:5px 8px!important;text-align:left;
+ border:3px solid #f4cb69!important;border-radius:18px!important;
+ background:radial-gradient(ellipse at 2% 55%,#176554,#073f44 70%)!important;color:#fff4d2!important;
+ box-shadow:inset 0 0 0 2px #a26124,inset 0 2px #ffe296,0 3px 0 #976018,0 5px 8px #00393d99!important;
+}
+body.mc-v96 #setup-modal .mc-quick-list .mc-quick-option.selected{
+ background:radial-gradient(ellipse at 14% 55%,#4fa820,#165b19 72%)!important;border-color:#fff186!important;
+ box-shadow:inset 0 0 0 2px #c9901d,inset 0 2px 0 #fff6ad,0 0 0 2px #de9d21,0 0 11px #ffe854aa,0 5px 8px #00393899!important;
+}
+body.mc-v96 #setup-modal .mc-quick-list .mc-quick-option:focus-visible{outline:3px solid white;outline-offset:1px}
+body.mc-v96 #setup-modal .mc-quick-illustration{
+ display:grid!important;place-items:center;min-width:0;min-height:0;height:100%!important;max-height:100px!important;width:100%!important;overflow:visible!important;
+ border:0!important;background:none!important;box-shadow:none!important;
+}
+body.mc-v96 #setup-modal .mc-quick-illustration>img{
+ width:100%!important;height:100%!important;max-height:100%;max-width:100%!important;object-fit:contain!important;object-position:center center!important;
+ background:transparent!important;mask-image:none!important;filter:drop-shadow(0 3px 3px #062d27a0)!important;transform:none!important;
+}
+body.mc-v96 #setup-modal .mc-quick-copy{display:grid;gap:4px;min-width:0;align-content:center;text-align:left}
+body.mc-v96 #setup-modal .mc-quick-list .mc-quick-option strong{
+ font:900 clamp(17px,5.3vw,26px)/1.05 MenaDisplay,Georgia,serif!important;color:#fff6d5!important;text-shadow:0 2px 1px #123c20!important;
+ overflow-wrap:normal;word-break:normal;white-space:normal;
+}
+body.mc-v96 #setup-modal .mc-quick-copy small{
+ font:700 clamp(11px,3.55vw,16px)/1.18 MenaText,system-ui!important;color:#fffadc!important;
+ text-shadow:0 1px #093f33;max-width:100%;white-space:normal;overflow-wrap:anywhere;
+}
+body.mc-v96 #setup-modal .mc-quick-option i{width:26px;height:26px;box-sizing:border-box;display:grid;place-items:center;align-self:center;justify-self:center;border:2px solid #f4cb65!important;border-radius:50%;background:#063b3c!important;box-shadow:inset 0 1px #fff3ac40;color:#53320b;font:900 20px/1 MenaText,system-ui!important}
+body.mc-v96 #setup-modal .mc-quick-option i span{visibility:hidden}
+body.mc-v96 #setup-modal .mc-quick-option.selected i{background:linear-gradient(#fff0a1,#efb122 55%,#c88a17)!important;box-shadow:inset 0 0 0 2px #ffe59d,0 2px #72430e;color:#284514}
+body.mc-v96 #setup-modal .mc-quick-option.selected i span{visibility:visible}
+body.mc-v96 #setup-modal .mc-size-panel{
+ display:grid!important;align-content:start;justify-items:center;gap:7px!important;flex:0 0 auto;width:95%!important;max-width:460px;margin:0 auto!important;padding:0!important;box-sizing:border-box;background:none!important;
+}
+body.mc-v96 #setup-modal .mc-size-panel h3{
+ position:relative;z-index:1;display:grid;place-items:center;min-height:29px;font:900 16px/1.1 MenaDisplay,Georgia,serif!important;color:#fff5cd!important;
+ background:var(--mc-wood)!important;border:2px solid #fbd075!important;border-radius:16px!important;padding:4px 16px!important;margin:1px auto 0!important;box-shadow:0 3px #825020;
+}
+body.mc-v96 #setup-modal .mc-size-panel h3::before,body.mc-v96 #setup-modal .mc-size-panel h3::after{content:'';position:absolute;bottom:-3px;width:35px;height:27px;background:url(mc-v96-flourish.svg) center/contain no-repeat;z-index:-1;pointer-events:none}
+body.mc-v96 #setup-modal .mc-size-panel h3::before{left:-29px}
+body.mc-v96 #setup-modal .mc-size-panel h3::after{right:-29px;transform:scaleX(-1)}
+body.mc-v96 #setup-modal .mc-size-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%;min-width:0}
+body.mc-v96 #setup-modal .mc-size-options button{
+ display:grid;place-content:center;gap:1px;min-height:51px;box-sizing:border-box;padding:4px;
+ border:2px solid #f6cc66!important;border-radius:15px!important;box-shadow:inset 0 0 0 2px #946028,0 3px #86501f,0 4px 6px #002f286f!important;
+ font:900 13px/1.08 MenaDisplay,Georgia,serif!important;text-shadow:0 1px #41240b;
+}
+body.mc-v96 #setup-modal .mc-size-options button b{font:900 clamp(20px,5.7vw,27px)/1 MenaDisplay,Georgia,serif!important}
+body.mc-v96 #setup-modal .mc-size-options button.selected{background:var(--mc-gold)!important;color:#4f3111!important;text-shadow:0 1px #fff2aa;box-shadow:inset 0 0 0 2px #ffefaa,0 0 0 2px #e6a027,0 0 8px #f4d964aa!important}
+body.mc-v96 #setup-modal #mc-quick-detail{margin:0!important;padding:2px 6px!important;font:700 11px/1.2 MenaText,system-ui!important;min-height:15px}
+body.mc-v96 #setup-modal[data-quick-mode="classic"] #mc-quick-detail{display:none!important}
+body.mc-v96 #setup-modal #mc-quick-start{
+ min-height:47px!important;width:92%!important;margin:1px auto 0!important;border:3px solid #ffd66f!important;border-radius:19px!important;
+ background:linear-gradient(#fff6b0,#ffcf42 49%,#eaa315)!important;color:#4c2b0d!important;text-shadow:0 1px #fff4b8;
+ font:900 clamp(19px,5.5vw,28px)/1.05 MenaDisplay,Georgia,serif!important;box-shadow:inset 0 0 0 2px #ad651e,0 3px 0 #a0601f,0 4px 7px #003a3188!important;
+}
+body.mc-v96 #setup-modal #mc-quick-start span{font-size:.92em;color:#57340c}
+
+/* Records: native level shield, transparent pedestal trophy, real stats and rows. */
+body.mc-v96 #tab-records.active{
+ box-sizing:border-box;display:flex!important;flex-direction:column;align-items:center;justify-content:space-between;gap:6px!important;
+ width:min(100%,520px);max-width:520px;height:100%;min-height:0;padding:5px 12px 9px!important;overflow-y:auto!important;overflow-x:hidden;
+}
+body.mc-v96 #tab-records .mc-v96-record-sign{
+ display:flex!important;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;width:87%!important;max-width:420px;min-height:43px;height:auto!important;flex:0 0 auto;
+ margin:0 auto!important;padding:2px 10px!important;border:3px solid #ffd36d!important;border-radius:24px!important;
+ font:900 clamp(22px,6.1vw,29px)/1.1 MenaDisplay,Georgia,serif!important;color:#fff4c9!important;text-shadow:0 2px #523013!important;
+ box-shadow:inset 0 0 0 2px #86501d,inset 0 2px #e8ad55,0 3px #744019,0 5px 8px #003f4488!important;
+}
+body.mc-v96 #tab-records .mc-v96-record-sign::before,body.mc-v96 #tab-records .mc-v96-record-sign::after{display:none!important}
+body.mc-v96 #tab-records .mc-v96-record-sign>img{width:31px;height:31px;object-fit:contain;mask-image:none!important;border:none;background:none;filter:drop-shadow(0 2px 2px #4e291a)}
+body.mc-v96 #tab-records .mc-v96-record-sign span{white-space:nowrap;line-height:1}
+body.mc-v96 #tab-records #mc-record-summary{
+ display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:8px;
+ width:100%;max-width:480px;flex-shrink:0;margin:0;padding:0;min-height:0;
+}
+body.mc-v96 #tab-records .mc-v96-trophy-hero{
+ object-fit:contain!important;object-position:center bottom!important;width:78%!important;height:clamp(83px,15.2vh,132px)!important;
+ margin:0 auto -12px!important;mask-image:none!important;filter:drop-shadow(0 4px 6px #073e3677)!important;z-index:1;
+}
+body.mc-v96 #tab-records .mc-record-wood{
+ display:grid!important;grid-template-columns:53px minmax(0,1fr);gap:8px;align-items:center;justify-items:stretch;position:relative;
+ width:96%!important;max-width:460px;min-height:50px;box-sizing:border-box;padding:5px 9px 5px 5px!important;
+ border:3px solid #fccc66!important;border-radius:17px!important;color:#fff6d3!important;
+ box-shadow:inset 0 0 0 2px #956127,inset 0 1px #f8d16f,0 3px #744119,0 5px 8px #073e3880!important;
+}
+body.mc-v96 #tab-records .mc-record-shield{
+ position:relative;display:grid;place-items:center;align-self:center;width:49px;height:54px;margin:-7px 0!important;
+ background:#d89e34;clip-path:polygon(50% 0,95% 17%,89% 73%,50% 100%,11% 73%,5% 17%);
+ filter:drop-shadow(0 2px #5b2e0d);
+}
+body.mc-v96 #tab-records .mc-record-shield::before{
+ content:'';position:absolute;inset:4px;background:linear-gradient(#6f3a18,#302114);clip-path:polygon(50% 0,95% 17%,89% 73%,50% 100%,11% 73%,5% 17%);
+}
+body.mc-v96 #tab-records .mc-record-shield b{z-index:1;position:relative;margin:0!important;padding:0!important;border:0!important;background:none!important;color:#fff4cd!important;text-shadow:0 2px #45230b!important;font:900 21px/1 MenaDisplay,Georgia,serif!important}
+body.mc-v96 #tab-records .mc-record-progress-copy{display:grid;justify-items:stretch;align-items:center;gap:4px;min-width:0}
+body.mc-v96 #tab-records #mc-record-level{font:900 clamp(14px,4.2vw,18px)/1.05 MenaDisplay,Georgia,serif!important;color:#fff7d1!important;text-shadow:0 2px #63351b!important;white-space:nowrap}
+body.mc-v96 #tab-records .mc-progress{width:100%;height:15px;border:2px solid #f6c971;border-radius:12px;background:#3a261c;box-sizing:border-box;box-shadow:inset 0 2px 4px #0008;overflow:hidden}
+body.mc-v96 #tab-records .mc-progress i{height:100%;display:block;border-radius:10px;background:linear-gradient(#b8f34e,#68ce21 57%,#28a20d);box-shadow:inset 0 1px #dcff8c,0 0 5px #9abd32}
+body.mc-v96 #tab-records .mc-medals{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%!important;max-width:480px}
+body.mc-v96 #tab-records .mc-medals>div{
+ display:grid!important;grid-template-rows:25px auto auto;justify-items:center;align-content:center;gap:2px;box-sizing:border-box;width:100%;min-width:0;min-height:70px;
+ padding:5px 3px!important;border:2px solid #f0c46a!important;border-radius:15px!important;background:linear-gradient(#fff6d9,#ebd1a2)!important;color:#593713!important;
+ box-shadow:inset 0 0 0 1px #fff7dd,0 3px #996834,0 5px 8px #003b3777!important;text-shadow:none!important;
+}
+body.mc-v96 #tab-records .mc-medals svg{width:25px;height:25px;color:#986018;filter:drop-shadow(0 1px #efc87a)}
+body.mc-v96 #tab-records .mc-medals b{font:900 clamp(17px,5vw,23px)/1 MenaDisplay,Georgia,serif!important;color:#4c2e13;text-shadow:none!important}
+body.mc-v96 #tab-records .mc-medals small{font:800 clamp(9px,2.7vw,12px)/1.05 MenaText,system-ui!important;white-space:nowrap;color:#55351c!important;text-shadow:none!important}
+body.mc-v96 #tab-records .mc-record-switch{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0!important;width:100%;max-width:480px;box-sizing:border-box;
+ background:var(--mc-wood)!important;border:2px solid #e8b95a!important;border-radius:22px;padding:2px;box-shadow:0 3px #86511e,0 4px 5px #00392d70;
+}
+body.mc-v96 #tab-records .mc-record-switch button{
+ border:0!important;border-radius:18px!important;min-height:36px;font:900 17px/1 MenaDisplay,Georgia,serif!important;color:#fff3c9!important;
+ box-shadow:none!important;background:transparent!important;text-shadow:0 1px #43250d;padding:4px;
+}
+body.mc-v96 #tab-records .mc-record-switch button.selected{
+ background:linear-gradient(#fff1a7,#ffc73c 50%,#eaa615)!important;color:#4e2d12!important;
+ border:2px solid #ffe498!important;box-shadow:inset 0 0 0 1px #a86e18,0 2px 4px #4a2d1688!important;text-shadow:0 1px #fff2ab;
+}
+body.mc-v96 #tab-records #ranking-list-tab{
+ box-sizing:border-box;width:100%!important;max-width:480px;padding:5px!important;margin:0 auto!important;
+ border:3px solid #cc974a!important;border-radius:17px!important;background:linear-gradient(#fff2c9,#f2d8ab)!important;
+ box-shadow:inset 0 0 0 2px #ffe9aa,0 3px #9b6634,0 5px 8px #003e3470!important;
+}
+body.mc-v96 #tab-records[data-view="overview"] #ranking-list-tab{display:grid;gap:5px;flex:0 0 auto;overflow:visible!important}
+body.mc-v96 #tab-records[data-view="overview"] .mc-record-row{
+ display:grid!important;grid-template-columns:53px minmax(0,1fr) 31px!important;align-items:center;gap:8px;min-height:57px!important;box-sizing:border-box;
+ padding:3px 7px 3px 4px!important;border:2px solid #e1b45e!important;border-radius:13px!important;margin:0!important;
+ background:linear-gradient(#fff7df,#f0d7a8)!important;box-shadow:inset 0 0 0 1px #fff8df,0 2px #b5874c!important;color:#533019!important;
+}
+body.mc-v96 #tab-records[data-view="overview"] .mc-record-row>img{
+ object-fit:contain!important;object-position:center;width:53px!important;height:53px!important;max-width:100%;
+ background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;mask-image:none!important;filter:drop-shadow(0 2px 2px #76502355);
+}
+body.mc-v96 #tab-records[data-view="overview"] .mc-record-row span{
+ display:grid;min-width:0;gap:3px;text-align:left;overflow-wrap:anywhere;
+}
+body.mc-v96 #tab-records[data-view="overview"] .mc-record-row span>b{color:#4a2b17;font:900 clamp(16px,4.8vw,22px)/1.06 MenaDisplay,Georgia,serif!important}
+body.mc-v96 #tab-records[data-view="overview"] .mc-record-row span>small{font:700 clamp(12px,3.4vw,16px)/1.05 MenaText,system-ui!important;color:#543923!important}
+body.mc-v96 #tab-records[data-view="overview"] .mc-record-chevron{
+ display:grid;place-items:center;width:29px;height:29px;box-sizing:border-box;margin:0;border:2px solid #f8d272;border-radius:50%;
+ background:linear-gradient(#fff4a8,#f2b82c);color:#60350b;font:900 28px/.7 MenaText,system-ui!important;font-style:normal;box-shadow:0 2px #b67a23;
+}
+body.mc-v96 #tab-records[data-view="detail"]{justify-content:flex-start;overflow-y:auto!important}
+body.mc-v96 #tab-records[data-view="detail"] #mc-record-summary{display:none!important}
+body.mc-v96 #tab-records[data-view="detail"] #ranking-list-tab{flex:0 0 auto;overflow:visible!important}
+
+/* Reptes is its own actual presentation. Keep the eight achievements and
+   reveal the remaining ones with an ordinary scrollable, keyboard-safe list. */
+body.mc-v96 #tab-records[data-view="challenges"]{
+ justify-content:flex-start;overflow:hidden!important;gap:7px!important;
+}
+body.mc-v96 #tab-records[data-view="challenges"] #mc-record-summary,
+body.mc-v96 #tab-records[data-view="challenges"] .mc-record-switch{display:none!important}
+body.mc-v96 #tab-records .mc-v96-reward-summary{
+ display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;gap:8px;width:94%;max-width:460px;min-height:49px;flex:0 0 auto;box-sizing:border-box;padding:0 5px;
+}
+body.mc-v96 #tab-records .mc-v96-reward-summary[hidden]{display:none!important}
+body.mc-v96 #tab-records .mc-v96-reward-summary>img{object-fit:contain;width:60px;height:49px;filter:drop-shadow(0 2px 3px #18513766)}
+body.mc-v96 #tab-records .mc-v96-reward-summary>div{display:grid;gap:5px;align-items:center;min-width:0;}
+body.mc-v96 #tab-records #mc-challenge-count{font:900 clamp(15px,4.5vw,20px)/1.1 MenaDisplay,Georgia,serif;color:#fff5cf;text-shadow:0 2px #075343;padding:0;text-align:left}
+body.mc-v96 #tab-records[data-view="challenges"] #ranking-list-tab{
+ flex:1 1 0!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;
+ overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d6a64c #f7e6bd;touch-action:pan-y;
+}
+body.mc-v96 #tab-records[data-view="challenges"] .mc-reward-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px;align-content:start}
+body.mc-v96 #tab-records[data-view="challenges"] .mc-reward-tile{
+ display:grid!important;grid-template-columns:49px minmax(0,1fr) auto!important;align-items:center;gap:7px!important;box-sizing:border-box;
+ width:100%;min-height:59px!important;padding:4px 5px 4px 3px!important;border:2px solid #c18c43!important;border-radius:13px!important;margin:0;
+ background:linear-gradient(#fff3d4,#ebd3a5)!important;color:#57361f!important;opacity:1!important;filter:none!important;box-shadow:inset 0 0 0 1px #fff4cc,0 2px 0 #b58b51!important;
+}
+body.mc-v96 #tab-records[data-view="challenges"] .mc-reward-tile.achievement-unlocked{
+ background:linear-gradient(120deg,#f6f5c8,#d6e5a5)!important;border-color:#649441!important;box-shadow:inset 0 0 0 1px #fbf8d5,0 2px #80a86165!important;
+}
+body.mc-v96 #tab-records[data-view="challenges"] .mc-reward-tile .achievement-icon{
+ width:49px!important;height:49px!important;min-width:0;object-fit:contain!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 2px 2px #51301755)!important;margin:0!important;
+}
+body.mc-v96 #tab-records[data-view="challenges"] .achievement-info{display:grid;gap:2px;min-width:0;text-align:left}
+body.mc-v96 #tab-records[data-view="challenges"] .achievement-name{font:900 clamp(14px,4vw,18px)/1.04 MenaDisplay,Georgia,serif!important;margin:0!important;letter-spacing:0;color:#482718!important;white-space:normal;overflow-wrap:anywhere}
+body.mc-v96 #tab-records[data-view="challenges"] .achievement-desc{font:700 clamp(11px,3.1vw,14px)/1.14 MenaText,system-ui!important;margin:0!important;color:#543722!important;opacity:1!important;white-space:normal;overflow-wrap:anywhere}
+body.mc-v96 #tab-records[data-view="challenges"] .achievement-reward{font:900 clamp(11px,3.4vw,14px)/1.08 MenaText,system-ui!important;color:#22672d!important;margin:0!important}
+body.mc-v96 #tab-records[data-view="challenges"] .mc-reward-coin{
+ display:flex;gap:2px;align-items:center;justify-content:center;white-space:nowrap;min-width:38px;max-width:60px;box-sizing:border-box;padding:4px 5px;border:1px solid #e6b45e;border-radius:13px;
+ background:linear-gradient(#ffe69e,#f4c76d);color:#70420f;font:900 clamp(12px,3.5vw,16px)/1 MenaDisplay,Georgia,serif;text-shadow:0 1px #ffe59d;
+}
+body.mc-v96 #tab-records[data-view="challenges"] .mc-reward-coin i{font-style:normal;color:#a86f1d}
+body.mc-v96 #tab-records #mc-reward-more{
+ display:grid;place-items:center;flex:0 0 27px;width:46px;height:27px;margin:0 auto;background:none;border:0;color:#fff1c8;filter:drop-shadow(0 2px 2px #034832);cursor:pointer;padding:0;
+}
+body.mc-v96 #tab-records #mc-reward-more svg{width:28px;height:27px}
+body.mc-v96 #tab-records #mc-reward-more[hidden]{display:none!important}
+body.mc-v96 #tab-records #mc-reward-more:disabled{opacity:.26;cursor:default}
+body.mc-v96 #tab-records #mc-reward-more.mc-reward-all-visible{visibility:hidden}
+body.mc-v96 #bottom-nav :is(#mc-records-nav,.mc-reward-nav) i img{background:none!important;border:none!important;object-fit:contain!important;mask-image:none!important}
+body.mc-v96 #tab-records :is(.mc-record-row,.mc-record-switch button,#mc-reward-more):focus-visible{outline:3px solid #fff;outline-offset:1px}
+
+/* Short portrait · keep all primary actions visible. */
+@media(max-height:650px) and (orientation:portrait){
+ body.mc-v96 #setup-modal .mc-quick-page{padding:3px 9px 7px!important;gap:5px}
+ body.mc-v96 :is(#setup-modal,#tab-records) .mc-v96-section-logo{height:53px!important;width:135px!important}
+ body.mc-v96 #setup-modal .mc-v96-quick-sign{min-height:33px;padding:3px 5px!important;font-size:19px!important}
+ body.mc-v96 #setup-modal .mc-v96-quick-sign::before,body.mc-v96 #setup-modal .mc-v96-quick-sign::after{width:39px;height:31px;bottom:-4px}
+ body.mc-v96 #setup-modal .mc-v96-quick-sign::before{left:-29px}body.mc-v96 #setup-modal .mc-v96-quick-sign::after{right:-29px}
+ body.mc-v96 #setup-modal .mc-quick-list{gap:6px!important;max-height:clamp(177px,42vh,232px)!important}
+ body.mc-v96 #setup-modal .mc-quick-list .mc-quick-option{grid-template-columns:63px minmax(0,1fr) 22px!important;gap:6px!important;padding:3px 6px!important;border-radius:15px!important}
+ body.mc-v96 #setup-modal .mc-quick-list .mc-quick-option strong{font-size:17px!important}
+ body.mc-v96 #setup-modal .mc-quick-copy{gap:2px}
+ body.mc-v96 #setup-modal .mc-quick-copy small{font-size:11px!important;line-height:1.13}
+ body.mc-v96 #setup-modal .mc-quick-option i{width:22px;height:22px;font-size:17px!important}
+ body.mc-v96 #setup-modal .mc-size-panel{gap:5px!important}
+ body.mc-v96 #setup-modal .mc-size-panel h3{min-height:24px;font-size:14px!important;padding:2px 10px!important}
+ body.mc-v96 #setup-modal .mc-size-options button{min-height:39px;padding:3px;font-size:11px!important}
+ body.mc-v96 #setup-modal .mc-size-options button b{font-size:19px!important}
+ body.mc-v96 #setup-modal #mc-quick-start{min-height:38px!important;font-size:19px!important}
+ body.mc-v96 #setup-modal #mc-quick-detail{font-size:10px!important;min-height:12px}
+ body.mc-v96 #tab-records.active{gap:4px!important;padding:3px 9px 7px!important}
+ body.mc-v96 #tab-records .mc-v96-record-sign{min-height:32px;font-size:20px!important}
+ body.mc-v96 #tab-records .mc-v96-record-sign>img{width:23px;height:23px}
+ body.mc-v96 #tab-records #mc-record-summary{gap:5px}
+ body.mc-v96 #tab-records .mc-v96-trophy-hero{height:77px!important;margin-bottom:-8px!important}
+ body.mc-v96 #tab-records .mc-record-wood{grid-template-columns:38px minmax(0,1fr);min-height:39px;padding:3px 7px 3px 3px!important}
+ body.mc-v96 #tab-records .mc-record-shield{width:37px;height:43px}body.mc-v96 #tab-records .mc-record-shield b{font-size:17px!important}
+ body.mc-v96 #tab-records #mc-record-level{font-size:13px!important}
+ body.mc-v96 #tab-records .mc-progress{height:11px}
+ body.mc-v96 #tab-records .mc-medals{gap:5px}
+ body.mc-v96 #tab-records .mc-medals>div{grid-template-rows:19px auto auto;min-height:53px;padding:3px 2px!important;gap:1px}
+ body.mc-v96 #tab-records .mc-medals svg{width:19px;height:19px}
+ body.mc-v96 #tab-records .mc-medals b{font-size:17px!important}body.mc-v96 #tab-records .mc-medals small{font-size:9px!important}
+ body.mc-v96 #tab-records .mc-record-switch button{min-height:28px;font-size:14px!important}
+ body.mc-v96 #tab-records[data-view="overview"] #ranking-list-tab{gap:3px}
+ body.mc-v96 #tab-records[data-view="overview"] .mc-record-row{grid-template-columns:42px minmax(0,1fr) 26px!important;min-height:44px!important;padding:2px 5px!important;gap:5px}
+ body.mc-v96 #tab-records[data-view="overview"] .mc-record-row>img{width:42px!important;height:42px!important}
+ body.mc-v96 #tab-records[data-view="overview"] .mc-record-row span>b{font-size:15px!important}
+ body.mc-v96 #tab-records[data-view="overview"] .mc-record-row span>small{font-size:11px!important}
+ body.mc-v96 #tab-records[data-view="overview"] .mc-record-chevron{width:24px;height:24px;font-size:23px!important}
+ body.mc-v96 #tab-records .mc-v96-reward-summary{grid-template-columns:52px minmax(0,1fr);min-height:39px;gap:5px}
+ body.mc-v96 #tab-records .mc-v96-reward-summary>img{width:47px;height:37px}
+ body.mc-v96 #tab-records[data-view="challenges"] .mc-reward-tile{grid-template-columns:43px minmax(0,1fr) auto!important;gap:5px!important;padding:3px!important;min-height:52px!important}
+ body.mc-v96 #tab-records[data-view="challenges"] .mc-reward-tile .achievement-icon{width:43px!important;height:43px!important}
+ body.mc-v96 #tab-records[data-view="challenges"] .achievement-name{font-size:14px!important}
+ body.mc-v96 #tab-records[data-view="challenges"] .achievement-desc{font-size:10.5px!important}
+ body.mc-v96 #tab-records[data-view="challenges"] .achievement-reward{font-size:11px!important}
+ body.mc-v96 #tab-records #mc-reward-more{flex-basis:22px;height:22px}
+ body.mc-v96 #tab-records #mc-reward-more svg{height:21px}
+}
+/* Landscape · split naturally; don't shrink a portrait UI to illegibility. */
+@media(orientation:landscape) and (max-height:600px){
+ body.mc-v96 #setup-modal .mc-quick-page{display:grid!important;grid-template-columns:1.2fr 1fr;grid-template-rows:44px 34px minmax(0,1fr);gap:5px 14px;padding:4px 14px 6px!important;width:min(100%,900px);max-width:900px;align-content:stretch;overflow:hidden!important}
+ body.mc-v96 #setup-modal .mc-v96-section-logo{grid-column:2;grid-row:1;height:44px!important;max-width:125px!important}
+ body.mc-v96 #setup-modal .mc-v96-quick-sign{grid-column:2;grid-row:2;min-height:31px;font-size:19px!important}
+ body.mc-v96 #setup-modal .mc-quick-list{grid-column:1;grid-row:1/4;height:100%;max-height:none!important;gap:6px!important}
+ body.mc-v96 #setup-modal .mc-quick-list .mc-quick-option{grid-template-columns:58px minmax(0,1fr) 22px!important;gap:7px!important;border-radius:14px!important;padding:3px 7px!important}
+ body.mc-v96 #setup-modal .mc-quick-list .mc-quick-option strong{font-size:17px!important}
+ body.mc-v96 #setup-modal .mc-quick-copy small{font-size:12px!important}
+ body.mc-v96 #setup-modal .mc-quick-option i{width:22px;height:22px}
+ body.mc-v96 #setup-modal .mc-size-panel{grid-column:2;grid-row:3;align-self:center;gap:6px!important;width:100%!important}
+ body.mc-v96 #setup-modal .mc-size-panel h3{min-height:25px;font-size:14px!important}
+ body.mc-v96 #setup-modal .mc-size-options button{min-height:39px;font-size:11px!important}
+ body.mc-v96 #setup-modal .mc-size-options button b{font-size:19px!important}
+ body.mc-v96 #setup-modal #mc-quick-start{min-height:38px!important;font-size:19px!important}
+ body.mc-v96 #tab-records.active{display:grid!important;grid-template-columns:minmax(0,.95fr) minmax(0,1.2fr);grid-template-rows:42px 32px minmax(0,1fr) 28px;gap:5px 15px!important;width:min(100%,900px);max-width:900px;padding:4px 12px 8px!important;overflow:hidden!important;align-content:stretch;align-items:start}
+ body.mc-v96 #tab-records .mc-v96-section-logo{grid-column:1;grid-row:1;height:42px!important;max-width:130px!important}
+ body.mc-v96 #tab-records .mc-v96-record-sign{grid-column:1;grid-row:2;min-height:30px;font-size:19px!important}
+ body.mc-v96 #tab-records .mc-v96-record-sign>img{width:23px;height:23px}
+ body.mc-v96 #tab-records #mc-record-summary{grid-column:1;grid-row:3/5;gap:4px;width:100%;align-self:center}
+ body.mc-v96 #tab-records .mc-v96-trophy-hero{height:76px!important;margin-bottom:-8px!important}
+ body.mc-v96 #tab-records .mc-record-wood{grid-template-columns:38px minmax(0,1fr);min-height:38px;padding:3px 6px!important}
+ body.mc-v96 #tab-records .mc-record-shield{width:35px;height:40px}
+ body.mc-v96 #tab-records .mc-record-shield b{font-size:16px!important}
+ body.mc-v96 #tab-records #mc-record-level{font-size:13px!important}
+ body.mc-v96 #tab-records .mc-progress{height:10px}
+ body.mc-v96 #tab-records .mc-medals{gap:5px}
+ body.mc-v96 #tab-records .mc-medals>div{grid-template-rows:17px auto auto;gap:1px;min-height:47px;padding:3px 2px!important}
+ body.mc-v96 #tab-records .mc-medals svg{width:17px;height:17px}
+ body.mc-v96 #tab-records .mc-medals b{font-size:16px!important}
+ body.mc-v96 #tab-records .mc-medals small{font-size:9px!important}
+ body.mc-v96 #tab-records .mc-record-switch{grid-column:2;grid-row:1;align-self:center}
+ body.mc-v96 #tab-records .mc-record-switch button{min-height:29px;font-size:15px!important}
+ body.mc-v96 #tab-records[data-view="overview"] #ranking-list-tab{grid-column:2;grid-row:2/5;align-self:start;max-height:100%!important;overflow:auto!important}
+ body.mc-v96 #tab-records[data-view="overview"] .mc-record-row{grid-template-columns:45px minmax(0,1fr) 29px!important;min-height:48px!important;padding:2px 6px!important}
+ body.mc-v96 #tab-records[data-view="overview"] .mc-record-row>img{width:45px!important;height:45px!important}
+ body.mc-v96 #tab-records[data-view="overview"] .mc-record-row span>b{font-size:18px!important}
+ body.mc-v96 #tab-records[data-view="overview"] .mc-record-row span>small{font-size:13px!important}
+ body.mc-v96 #tab-records[data-view="detail"]{display:flex!important;overflow-y:auto!important;align-items:center;max-width:720px}
+ body.mc-v96 #tab-records[data-view="detail"] #ranking-list-tab{max-width:680px}
+ body.mc-v96 #tab-records[data-view="challenges"]{grid-template-columns:minmax(0,.75fr) minmax(0,1.5fr)!important;grid-template-rows:48px 34px minmax(0,1fr) 24px}
+ body.mc-v96 #tab-records[data-view="challenges"] .mc-v96-reward-summary{grid-column:1;grid-row:3/5;align-self:start;min-height:50px}
+ body.mc-v96 #tab-records[data-view="challenges"] #ranking-list-tab{grid-column:2;grid-row:1/4;height:100%;align-self:stretch}
+ body.mc-v96 #tab-records[data-view="challenges"] #mc-reward-more{grid-column:2;grid-row:4;height:24px;align-self:center}
+ body.mc-v96 #tab-records[data-view="challenges"] .mc-reward-grid{grid-template-columns:minmax(0,1fr)!important;gap:5px}
+ body.mc-v96 #tab-records[data-view="challenges"] .mc-reward-tile{grid-template-columns:44px minmax(0,1fr) auto!important;min-height:50px!important}
+ body.mc-v96 #tab-records[data-view="challenges"] .mc-reward-tile .achievement-icon{width:44px!important;height:44px!important}
+ body.mc-v96 #tab-records[data-view="challenges"] .achievement-name{font-size:16px!important}
+ body.mc-v96 #tab-records[data-view="challenges"] .achievement-desc{font-size:12px!important}
+}
+/* Final fidelity / narrow-screen check. No emoji-style play button. */
+body.mc-v96 #setup-modal #mc-quick-start .mc-quick-triangle{
+ display:inline-block;width:0;height:0;margin-left:4px;vertical-align:-1px;
+ border-top:.43em solid transparent;border-bottom:.43em solid transparent;border-left:.7em solid #543511;
+ filter:drop-shadow(0 1px #fff3ad);
+}
+body.mc-v96 #tab-records[data-view="challenges"]{overflow:clip!important;overflow-anchor:none!important;overscroll-behavior:contain}
+body.mc-v96 #tab-records[data-view="challenges"] #ranking-list-tab{overflow-anchor:none!important}
+@media(max-height:650px) and (orientation:portrait){
+ body.mc-v96 #tab-records[data-view="overview"]{gap:3px!important;padding-top:2px!important;padding-bottom:5px!important}
+ body.mc-v96 #tab-records[data-view="overview"] .mc-v96-section-logo{height:46px!important}
+ body.mc-v96 #tab-records[data-view="overview"] .mc-v96-trophy-hero{height:64px!important;margin-bottom:-7px!important}
+ body.mc-v96 #tab-records[data-view="overview"] #mc-record-summary{gap:3px!important}
+ body.mc-v96 #tab-records[data-view="overview"] .mc-medals>div{min-height:49px;grid-template-rows:17px auto auto;padding:2px!important}
+ body.mc-v96 #tab-records[data-view="overview"] .mc-medals svg{width:17px;height:17px}
+ body.mc-v96 #tab-records[data-view="overview"] #ranking-list-tab{padding:4px!important;gap:3px}
+ body.mc-v96 #tab-records[data-view="overview"] .mc-record-row{grid-template-columns:37px minmax(0,1fr) 25px!important;min-height:40px!important;padding:2px 4px!important}
+ body.mc-v96 #tab-records[data-view="overview"] .mc-record-row>img{width:37px!important;height:37px!important}
+}
