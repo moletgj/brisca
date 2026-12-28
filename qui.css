@@ -93,3 +93,75 @@ button,select,input{font:inherit}button{cursor:pointer;touch-action:manipulation
 .question-tools{display:flex;gap:4px}.question-tools .game-tool{flex:1;min-width:0}.question-tools .tool-gold{max-width:100%}
 @media(max-height:660px) and (orientation:portrait){.top{height:44px;grid-template-columns:49px minmax(0,1fr) 39px}.secret>.portrait{width:56px}.secret{gap:4px;padding:3px 4px}#secretName{font-size:17px}#turnIcon{font-size:16px}#turnLabel{font-size:13px}#turnDetail{font-size:10px}.secret-text small{font-size:9px}}
 @media(orientation:landscape) and (max-height:600px){.top{height:39px;grid-template-columns:53px minmax(0,1fr) 45px}.top .title{width:155px}.meta{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:4px}.secret>.portrait{width:59px}.secret{gap:4px;padding:3px 4px}.secret-word{font-size:10px}#secretName{font-size:17px}#turnIcon{font-size:15px}#turnLabel{font-size:13px}#turnDetail{font-size:10px}.turn{gap:2px}.control-col{align-content:start;overflow:auto;padding-bottom:4px}.question-heading{font-size:15px}}
+
+/* v81 detective-table mockup · six illustrated question tiles, compact cream sheet. */
+body{background:radial-gradient(ellipse at 50% 20%,#174b58,#0b3344 62%,#062532);background-attachment:fixed}
+#app{padding-inline:9px;gap:6px}
+.top{height:clamp(44px,6.6dvh,62px)}
+#play .meta{gap:7px;grid-template-columns:1.04fr 1fr}
+#play .secret{border:2px solid #e8bb67;border-radius:12px;background:linear-gradient(145deg,#fff1ce,#f3d9a5);box-shadow:0 2px 0 #805122}
+#play .secret>.portrait{width:clamp(55px,17vw,74px);border:1px solid #bf914e;border-radius:9px}
+#play .secret-text #secretName{color:#102f35}
+#play .turn:not(.rival-turn){background:linear-gradient(#c0f1bc,#7dd49d);color:#14472e;border-color:#c3efb7;box-shadow:0 3px 0 #245d45,0 0 12px #68e1aa40}
+#play .turn.rival-turn{background:linear-gradient(#3a7183,#23546b);color:#f3f5e9}
+#play #turnIcon{font-size:19px}
+#play .board,.pick .board{gap:6px;max-width:540px}
+#play .card-front,.pick .card-front{background:linear-gradient(#fff0cc,#e1bd78);border:2px solid #ffe6aa;border-radius:11px;padding:2px;box-shadow:inset 0 0 0 1px #b58b43,0 2px 0 #825c31}
+#play .card-front .portrait,.pick .card-front .portrait{width:100%;height:auto;max-height:100%;max-width:100%;aspect-ratio:1;border-radius:7px;justify-self:center;align-self:center}
+#play .card-name,.pick .card-name{padding:3px 1px;border-radius:0 0 7px 7px;background:#1a2930;color:#fff4d8;font-family:system-ui,sans-serif;font-size:clamp(10px,3.55vw,15px);line-height:1.1;letter-spacing:.01em}
+#play .card.incompatible .card-front{border:2px solid #ffd06a;outline:1px solid #f6a544;outline-offset:0;box-shadow:0 0 9px #f7b347aa,inset 0 0 0 1px #d79632}
+#play .card.incompatible .card-front::after{background:#d1952b;border-color:#ffefb6;color:#352613;width:19px;height:19px;font-size:17px}
+#play .card.incompatible .card-name{background:#342820;color:#ffe0a6}
+#play .card-back{background:radial-gradient(ellipse,#84614a,#543b2c 80%);border:2px solid #d5ab61;color:#f2c87e;box-shadow:inset 0 0 0 3px #745238,inset 0 0 0 4px #c79748}
+#play .card-back::before{border-color:#d6ad66}
+#play .card-back .cross{font-size:clamp(35px,8vw,50px);transform:rotate(-18deg);text-shadow:0 2px #382316}
+.eye-mark{position:absolute;left:4px;top:4px;width:19px;height:13px;border:1px solid #5f4b39;border-radius:65% 35% 65% 35% / 65% 36% 64% 35%;background:#fffaf0;box-shadow:0 1px 3px #0005;display:grid;place-items:center;pointer-events:none}
+.eye-mark::after{content:'';width:8px;height:8px;border-radius:50%;background:#88613d;border:1px solid #49372b;box-shadow:inset 0 0 0 2px #ffffff38}
+.eye-mark[data-eye=blue]::after{background:#479bdd;border-color:#244963}.eye-mark[data-eye=green]::after{background:#62a65c;border-color:#355c2d}
+.trait-art{display:block;width:46px;height:46px;flex-shrink:0;aspect-ratio:1;background:url('qui-traits.webp') no-repeat;background-size:600% 500%;background-position:calc(var(--ix,0)*100%/5) calc(var(--iy,0)*100%/4);border-radius:8px;mix-blend-mode:multiply}
+#play .question{border:0;box-shadow:none;background:transparent;padding:0;gap:6px}
+#play .question-heading{color:#ffe8b6;font:800 12px/1.1 system-ui,sans-serif;letter-spacing:.02em}
+#play .question-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#play .game-tool{min-height:62px;padding:4px 2px 5px;display:grid;justify-items:center;align-content:center;gap:1px;background:linear-gradient(#fff4d8,#f4deae);border:1.5px solid #dfb66a;color:#182f33;border-radius:11px;box-shadow:0 3px 0 #a47746;text-shadow:none}
+#play .game-tool b{font:850 clamp(10px,3.2vw,13px)/1.1 system-ui,sans-serif;white-space:normal;text-overflow:clip;overflow-wrap:normal}
+#play .tool-icon{width:43px;height:38px;aspect-ratio:auto;filter:none;background-size:600% 500%}
+#play #guessBtn{display:flex;align-items:center;justify-content:center;gap:7px;width:74%;justify-self:center;background:linear-gradient(#ffe49c,#f4bb42);border:2px solid #fff0b0;min-height:40px;color:#332614;box-shadow:0 3px 0 #9e6d29;border-radius:26px}
+#play #guessBtn b{font:900 18px/1 MenaDisplay,Georgia,serif}
+#play .guess-magnifier{font-size:26px;font-weight:900;line-height:1}
+#play .clue-row .pill{background:#dcece0;color:#18433d;border-color:#a9d2be;font-size:11px;padding:3px 7px;box-shadow:none}
+#play .tinyBtn{min-height:29px;font-size:11px;border-color:#dfb46a}
+#play .clue-lane{border-radius:9px;min-height:24px;padding:3px 5px}
+#play .own-clue{background:#dbeee2;color:#163d34;border-color:#a9cdb7}
+#play .own-clue .clue-who{color:#246644;border-color:#7da58f}
+#play .rival-clue{background:#244858;border-color:#678e96}
+#play .discard-hint{font-weight:750;color:#ffe2ae}
+#questionDialog.question-dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,680px);max-width:100%;max-height:min(65dvh,440px);padding:11px 12px max(13px,env(safe-area-inset-bottom));border:2px solid #e6c181;border-bottom:0;border-radius:21px 21px 0 0;gap:8px;background:linear-gradient(#fff4da,#f7e6bf);color:#182d30;text-align:left;overflow:auto;box-shadow:0 -8px 26px #001c262e}
+#questionDialog::backdrop{background:#031a251a;backdrop-filter:none}
+.question-sheet-head{display:grid;grid-template-columns:42px minmax(0,1fr) 38px;align-items:center;gap:7px}
+#questionDialog .question-medal{width:42px;height:42px;border:1px solid #d3ac69;box-shadow:none;margin:0;border-radius:50%;background-image:url('qui-traits.webp');background-size:600% 500%;background-position:calc(var(--ix,0)*100%/5) calc(var(--iy,0)*100%/4)}
+#questionDialog h2{font:900 clamp(16px,4.7vw,22px)/1.12 Georgia,serif;margin:0;color:#25382e}
+.question-close{width:38px;height:38px;display:grid;place-items:center;border:1px solid #b98f54;border-radius:50%;background:#fff5da;color:#4f3826;font:900 26px/1 system-ui;cursor:pointer}
+#questionDialog .question-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#questionDialog .question-cards[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#questionDialog .clue-card{min-height:80px;padding:5px 3px;border:1.5px solid #c9ab7a;border-radius:12px;display:grid;justify-items:center;align-content:center;gap:4px;text-align:center;background:#fff2d6;color:#1c3135;box-shadow:0 2px 0 #b5996d;font-size:13px}
+#questionDialog .clue-card .trait-art{width:50px;height:50px;mix-blend-mode:multiply}
+#questionDialog .clue-card[aria-pressed=true]{border:2px solid #ca9024;box-shadow:0 0 0 2px #ffe2a1,0 3px 0 #9f732f;background:#ffe8ad}
+#questionDialog .clue-card b{min-width:0;font:800 12px/1.1 system-ui,sans-serif}
+#questionPreview{margin:0;text-align:center;font:700 12px/1.2 system-ui,sans-serif;color:#32544e}
+#questionSubmit{min-height:43px;border-radius:12px;font:900 17px/1 MenaDisplay,Georgia,serif}
+@media(min-height:760px) and (orientation:portrait){#play .game-tool{min-height:67px}#play .tool-icon{width:47px;height:43px}}
+@media(max-height:660px) and (orientation:portrait){#app{padding-inline:5px;gap:3px}.top{height:43px}#play{gap:4px}#play .meta{gap:3px}#play .secret>.portrait{width:43px}#play .secret{padding:2px 4px;gap:4px}#play #turnIcon{font-size:15px}#play .board,.pick .board{gap:4px}#play .card-front,.pick .card-front{border-radius:8px}#play .card-name,.pick .card-name{padding:1px;font-size:11px}#play .control-col{gap:3px}#play .question{gap:3px}#play .game-tool{min-height:43px;padding:2px 3px;gap:1px}#play .question-tools{gap:4px}#play .tool-icon{width:28px;height:27px}#play .game-tool b{font-size:10px}#play #guessBtn{min-height:34px}#play #guessBtn b{font-size:15px}#play .clue-lane{min-height:20px;padding:2px 4px}#play .tinyBtn{min-height:23px;padding:2px 5px;font-size:10px}#play .clue-row .pill{font-size:10px;padding:2px 5px}#play .discard-hint{font-size:10px}.eye-mark{width:14px;height:10px;left:3px;top:3px}.eye-mark::after{width:6px;height:6px}#questionDialog.question-dialog{gap:5px;padding:8px;max-height:70dvh}#questionDialog .clue-card{min-height:61px}#questionDialog .clue-card .trait-art{width:38px;height:38px}}
+@media(orientation:landscape) and (max-height:600px){#app{max-width:1040px;gap:3px;padding:3px 7px}.top{height:38px}#play{grid-template-columns:minmax(0,1fr) minmax(240px,.85fr);gap:4px 9px}#play .meta{grid-column:2;grid-row:1}#play .secret>.portrait{width:46px}#play .secret{gap:4px;padding:2px 4px}#play .board{max-width:min(100%,425px);gap:4px}#play .card-name{font-size:12px;padding:1px}#play .control-col{overflow:auto;align-content:start;gap:3px}#play .game-tool{min-height:47px;padding:3px}#play .tool-icon{width:30px;height:29px}#play #guessBtn{min-height:35px}#play .question-heading{font-size:12px}#questionDialog.question-dialog{left:auto;right:5px;bottom:5px;margin:0;max-width:min(47vw,470px);max-height:96dvh;border-radius:15px;border-bottom:2px solid #e6c181;padding:8px;gap:5px}#questionDialog .clue-card{min-height:58px}#questionDialog .clue-card .trait-art{width:36px;height:36px}#questionDialog .question-sheet-head{grid-template-columns:32px minmax(0,1fr) 34px}#questionDialog .question-medal,.question-close{width:32px;height:32px}#questionSubmit{min-height:37px}}
+/* Fit portrait artwork without stretching; icon atlas has transparent artwork. */
+#play .card-front .portrait,.pick .card-front .portrait{height:100%;width:auto;aspect-ratio:1;max-width:100%;max-height:100%}
+#play .trait-art,#questionDialog .clue-card .trait-art{mix-blend-mode:normal;border-radius:0}
+#play .tool-icon{width:37px;height:37px;aspect-ratio:1}
+#questionDialog .question-medal{background-color:#f8e7bc}
+@media(min-height:760px) and (orientation:portrait){#play .tool-icon{width:42px;height:42px}}
+@media(max-height:660px) and (orientation:portrait){#play .tool-icon{width:27px;height:27px}}
+@media(orientation:landscape) and (max-height:600px){#play .tool-icon{width:29px;height:29px}}
+@media(max-height:660px) and (orientation:portrait){
+ #play .card-front .portrait,.pick .card-front .portrait{width:clamp(43px,16vw,58px);height:auto;max-height:none;align-self:center;aspect-ratio:1}
+ #play .card-name,.pick .card-name{position:relative;z-index:1}
+ .eye-mark{z-index:2}
+}

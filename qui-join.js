@@ -2,12 +2,12 @@
 (function(){
 'use strict';
 const hex=/^[a-f0-9]{32}$/;
-function token(room,key){return hex.test(room||'')&&hex.test(key||'')?{room,key}:null}
+function token(room,key,rules=2){return hex.test(room||'')&&hex.test(key||'')&&[1,2,3].includes(rules)?{room,key,rules}:null}
 function baseURL(base=location.href){return new URL('./',base)}
 function parse(raw,base=location.href){
  if(typeof raw!=='string'||raw.length>2048)return null;
- const value=raw.trim(),code=/^qui:([a-f0-9]{32}):([a-f0-9]{32})$/i.exec(value);
- if(code)return token(code[1].toLowerCase(),code[2].toLowerCase());
+ const value=raw.trim(),code=/^qui(3|1)?:([a-f0-9]{32}):([a-f0-9]{32})$/i.exec(value);
+ if(code)return token(code[2].toLowerCase(),code[3].toLowerCase(),code[1]?Number(code[1]):2);
  let url,root;try{url=new URL(value);root=baseURL(base)}catch{return null}
  if(url.origin!==root.origin||url.username||url.password||!['https:','http:'].includes(url.protocol))return null;
  const isPortal=url.pathname===root.pathname||url.pathname===root.pathname+'index.html';
@@ -15,14 +15,14 @@ function parse(raw,base=location.href){
  if(!(isPortal&&url.searchParams.get('joc')==='qui-online'||isDirect&&url.searchParams.get('mode')==='online'))return null;
  const hash=new URLSearchParams(url.hash.slice(1));
  if(hash.getAll('game').length!==1||hash.get('game')!=='qui'||hash.getAll('room').length!==1||hash.getAll('key').length!==1)return null;
- return token(hash.get('room'),hash.get('key'));
+ if(hash.getAll('rules').length>1)return null;return token(hash.get('room'),hash.get('key'),hash.has('rules')?Number(hash.get('rules')):2);
 }
 function link(t,base=location.href,direct=false){
  if(!token(t?.room,t?.key))throw Error('Invitació no vàlida');
- const u=new URL(direct?'qui.html':'./',base);u.searchParams.set('v','73');u.searchParams.set(direct?'mode':'joc',direct?'online':'qui-online');
- u.hash=new URLSearchParams({game:'qui',room:t.room,key:t.key}).toString();return u.href;
+ const u=new URL(direct?'qui.html':'./',base);u.searchParams.set('v','81');u.searchParams.set(direct?'mode':'joc',direct?'online':'qui-online');
+ u.hash=new URLSearchParams({game:'qui',room:t.room,key:t.key,...(t.rules&&t.rules!==2?{rules:String(t.rules)}:{})}).toString();return u.href;
 }
-const code=t=>token(t?.room,t?.key)?'qui:'+t.room+':'+t.key:'';
+const code=t=>token(t?.room,t?.key)?'qui'+(t.rules&&t.rules!==2?t.rules:'')+':'+t.room+':'+t.key:'';
 let generation=0,stream=null,timer=0,currentVideo=null;
 function stop(){generation++;clearTimeout(timer);timer=0;if(stream){for(const tr of stream.getTracks())tr.stop();stream=null}if(currentVideo){currentVideo.pause();currentVideo.srcObject=null;currentVideo=null}}
 async function start({video,status,onCode}){
