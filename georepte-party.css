@@ -18,3 +18,61 @@
 /* Sixth pilot uses a violet frame without changing its skin colours. */
 .party-garage .garage-bay:nth-child(6) .pilot,.pilot.party-sixth{filter:none;outline:2px solid #e8a7ff;outline-offset:1px}
 #result:has(#standings .standing:nth-child(6)) .result-row:nth-child(6) .pilot.pilot-0{filter:none}
+/* Revanxa and optional virtual grid slots. Keep lobby controls compact and game-themed. */
+.party-bot-control{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;margin:6px 0;background:linear-gradient(145deg,#22495c,#102f42);border:1.5px solid #e8ba67;border-radius:12px;box-shadow:0 2px #98713c;color:#fff4d6;text-align:left}
+.party-bot-control strong,.party-bot-control small{display:block}.party-bot-control strong{font:800 16px GeoDisplay,sans-serif}.party-bot-control small{font-size:11px;color:#eddfb7}
+.party-stepper{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.party-stepper button.secondary{width:42px;height:40px;min-height:40px;font-size:23px;margin:0;padding:0;line-height:1}
+.party-stepper output{width:29px;font:800 22px GeoDisplay,sans-serif;text-align:center;color:#ffdd7d}
+.party-stepper button:disabled{opacity:.42}
+.party-garage .bot-preview{border-color:#b69fff;background:linear-gradient(155deg,#433f68,#16374b);color:#fff3dd}.party-garage .bot-preview .pilot{filter:hue-rotate(65deg)}
+.party-garage .bot-badge{display:inline-block;font-size:10px;font-weight:800;color:#fff3de;background:#665b9b;border:1px solid #bcb3ff;border-radius:20px;padding:2px 8px;line-height:1.05}
+.virtual-lane .racer-tag{border-left:2px solid #c9acf4;background:#3c335e;color:#fff3d4}
+.party-ai-pilot,.party-ai-car{filter:hue-rotate(70deg);outline:1px solid #c9acf4;outline-offset:1px}
+.party-rematch-panel{margin:5px 0 7px;text-align:center;padding:5px 8px;border:1px solid #e8ba67;border-radius:12px;background:linear-gradient(145deg,#173b4a,#102a37)}
+.party-rematch-panel .primary{min-height:43px;margin:0;padding:5px 12px;font-size:20px}
+.party-rematch-panel p{margin:3px 0 1px;color:#fff0c8;font-size:11px;line-height:1.25}
+.party-rematch-wait{display:block;color:#ffdc81;font:800 15px GeoDisplay,sans-serif;padding:2px}
+@media(max-height:650px) and (orientation:portrait){.party-bot-control{padding:5px 7px;margin:3px 0}.party-bot-control strong{font-size:14px}.party-bot-control small{font-size:10px}.party-stepper button.secondary{width:36px;height:34px;min-height:34px}.party-stepper output{font-size:18px}}
+@media(min-height:651px) and (orientation:portrait){#result:has(.party-rematch-panel) .result-title{min-height:90px}#result:has(.party-rematch-panel) .podium{padding-top:6px}#result:has(.party-rematch-panel) .result-row{min-height:35px;padding:3px 7px;margin:2px 0}}
+@media(orientation:landscape) and (max-height:520px){.party-bot-control{padding:4px 8px}.party-stepper button.secondary{height:32px;min-height:32px;width:36px}.party-rematch-panel .primary{min-height:36px;font-size:16px}}
+/* Six small bays, QR in a compact side-by-side invitation card: no scrolling at 390×844. */
+@media(orientation:portrait){
+ #hub[data-scene=lobby] .garage.party-garage{gap:5px;margin:6px 0;padding:6px}
+ #hub[data-scene=lobby] .party-garage .garage-bay{min-height:84px;gap:3px;padding:4px 3px;border-bottom-width:3px}
+ #hub[data-scene=lobby] .party-garage .garage-bay .pilot{width:39px;height:39px}
+ #hub[data-scene=lobby] .party-garage .garage-bay strong{font-size:12px;padding:3px 4px;line-height:1}
+ #hub[data-scene=lobby] .party-garage .garage-bay .ready-badge{font-size:10px;padding:3px 6px}
+ #hub[data-scene=lobby] .lobby-status{margin:5px 0;font-size:13px;min-height:18px}
+ #hub[data-scene=lobby] .invite-card:has(#party-qr){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,162px);grid-template-areas:"title title" "input code" "actions code";align-items:center;gap:5px 8px;padding:7px;margin-top:8px}
+ #hub[data-scene=lobby] .invite-card:has(#party-qr) h3{grid-area:title;margin:0;font-size:15px}
+ #hub[data-scene=lobby] .invite-card #party-invite{grid-area:input;min-width:0;width:100%;height:34px;padding:5px;font-size:11px;margin:0}
+ #hub[data-scene=lobby] .invite-card:has(#party-qr) .invite-actions{grid-area:actions;grid-template-columns:1fr;gap:5px}
+ #hub[data-scene=lobby] .invite-card:has(#party-qr) .invite-actions button{margin:0;min-height:33px;padding:5px 3px;font-size:12px}
+ #hub[data-scene=lobby] .invite-card #party-qr{grid-area:code;padding:4px;margin:0;max-width:100%;box-sizing:border-box}
+ #hub[data-scene=lobby] .invite-card #party-qr img{width:150px;max-width:100%}
+ #hub[data-scene=lobby] .invite-card.qr-expanded{grid-template-columns:1fr;grid-template-areas:"title" "input" "actions" "code"}
+ #hub[data-scene=lobby] .invite-card.qr-expanded #party-qr{justify-self:center}
+ #hub[data-scene=lobby] .invite-card.qr-expanded #party-qr img{width:min(250px,75vw)}
+}
+@media(max-height:650px) and (orientation:portrait){
+ #hub[data-scene=lobby] .party-garage .garage-bay{min-height:67px;padding:3px;gap:2px}
+ #hub[data-scene=lobby] .party-garage .garage-bay .pilot{width:32px;height:32px}
+ #hub[data-scene=lobby] .invite-card:has(#party-qr){grid-template-columns:minmax(0,1fr) minmax(0,124px)}
+ #hub[data-scene=lobby] .invite-card #party-qr img{width:114px}
+}
+.party-garage .bot-preview .pilot,.party-ai-pilot{filter:none;outline:2px solid #c9acf4;outline-offset:1px}
+.party-ai-car{outline:none;filter:hue-rotate(70deg) drop-shadow(0 1px 3px #8a65cf)}
+@media(orientation:portrait) and (min-height:651px){
+ #result:has(.party-rematch-panel) .podium-place .pilot{width:48px;height:48px}
+ #result:has(.party-rematch-panel) .podium-place .vehicle{width:60px;height:32px}
+ #result:has(.party-rematch-panel) #result-sub{margin:6px 0;padding:7px 8px}
+ #result:has(.party-rematch-panel) .result-actions{gap:7px;margin-top:5px}
+ #result:has(.party-rematch-panel) .result-actions button{font-size:16px;min-height:43px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #result:has(.party-rematch-panel) .party-rematch-panel{grid-row:3;grid-column:2;margin:0;padding:3px 6px}
+ #result:has(.party-rematch-panel) .result-actions{grid-row:3;grid-column:1;gap:4px}
+ #result:has(.party-rematch-panel) .result-actions button{font-size:12px;padding:4px;min-height:38px;line-height:1.15}
+ #result:has(.party-rematch-panel) .party-rematch-panel p{font-size:10px}
+}
