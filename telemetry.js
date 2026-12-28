@@ -41,13 +41,14 @@ function detailVisit(){if(!profile||detailVisited)return;detailVisited=true;deta
 // Anonymous counters contain no alias, event/session ID, or precise client time.
 // A simple request plus keepalive also works when leaving for the external game.
 // No retry or persistence: a failed request is not counted twice.
-const AGG_GAMES=new Set(['brisca','botifarra','impostor','veu','paraula','conquesta','farkle','memory','flota','qui','sudoku','bruna']);
+const AGG_GAMES=new Set(['brisca','botifarra','impostor','veu','paraula','conquesta','farkle','memory','flota','qui','sudoku','geo','bruna']);
 const AGG_MODES=new Set(['solo','online-host','online-guest','local','external']);
 function validMode(game,mode){
  if(!AGG_GAMES.has(game)||!AGG_MODES.has(mode))return false;
  if(game==='bruna')return mode==='external';
  if(mode==='external')return false;
  if(game==='sudoku')return mode==='solo';
+ if(game==='geo')return ['solo','online-host','online-guest'].includes(mode);
  if(['conquesta','farkle'].includes(game))return ['solo','local'].includes(mode);
  if(game==='memory')return true;
  if(['impostor','veu','paraula'].includes(game))return mode==='local';
@@ -108,19 +109,30 @@ function persist(value,share){
 }
 try{const saved=localStorage.getItem(profileKey);if(validAlias(saved)&&saved.trim())alias=saved.trim();localStorage.removeItem(consentKey)}catch{}
 profile=alias?readProfile():null;flushRevoke();
+// Independent audience choice; no alias, game ID, profile key or IP supplied by client.
+const audienceKey='remena-audience-opt-in-v1',audienceDeleteKey='remena-audience-pending-delete-v1';
+let audienceSent=false,audienceQueue=Promise.resolve();
+function audienceId(){try{const id=localStorage.getItem(audienceKey);return uuid.test(id||'')?id:null}catch{return null}}
+function audienceCount(){const browser=audienceId();if(!enabled||!browser||audienceSent||navigator.globalPrivacyControl===true)return;audienceSent=true;audienceQueue=audienceQueue.then(()=>audienceId()===browser?requestDetail('/api/rx/count',{event:'load',page:'portal',device:deviceCategory(),browser}):false)}
+function audienceFlush(){if(!enabled)return;let ids=[];try{ids=JSON.parse(localStorage.getItem(audienceDeleteKey)||'[]')}catch{}if(!Array.isArray(ids))return;
+ for(const browser of ids.filter(x=>uuid.test(x)))audienceQueue=audienceQueue.then(async()=>{if(await requestDetail('/api/rx/delete',{browser})){try{const p=JSON.parse(localStorage.getItem(audienceDeleteKey)||'[]');localStorage.setItem(audienceDeleteKey,JSON.stringify(p.filter(x=>x!==browser)))}catch{}}});
+}
+function audienceSave(yes){let current=audienceId();if(yes&&!current&&enabled&&navigator.globalPrivacyControl!==true){try{localStorage.setItem(audienceKey,crypto.randomUUID());audienceCount()}catch{}}else if(!yes&&current){audienceSent=false;try{localStorage.removeItem(audienceKey);const p=JSON.parse(localStorage.getItem(audienceDeleteKey)||'[]');localStorage.setItem(audienceDeleteKey,JSON.stringify([...new Set([...p,current])]))}catch{}audienceFlush()}}
 function controls(container,required,onSave,onCancel){
  const el=(tag,cls)=>{const a=document.createElement(tag);if(cls)a.className=cls;return a};
- const form=el('form'),title=el('h2'),label=el('label'),input=el('input'),msg=el('small'),choice=el('label','share-choice'),opt=el('input'),notice=el('small'),buttons=el('div','profile-buttons'),save=el('button'),remove=el('button');
+ const form=el('form'),title=el('h2'),label=el('label'),input=el('input'),msg=el('small'),choice=el('label','share-choice'),opt=el('input'),notice=el('small'),audChoice=el('label','share-choice'),aud=el('input'),audNotice=el('small'),buttons=el('div','profile-buttons'),save=el('button'),remove=el('button');
  title.textContent=required?'Com et dius?':'El teu perfil';
  label.textContent='Àlies';input.type='text';input.placeholder='El teu àlies';input.maxLength=24;input.required=true;input.autocomplete='off';input.value=alias;label.append(input);
  opt.type='checkbox';opt.checked=Boolean(profile);choice.append(opt,document.createTextNode(' Mostra’m a l’activitat de Remena! (opcional)'));
  notice.textContent=(required?'':'Recomptes globals anònims per dia, joc, modalitat i tipus de dispositiu. L’àlies es desa al navegador. ')+ 'Només si ho actives, l’administrador veurà l’àlies, les hores, els jocs i el tipus de dispositiu durant 30 dies. Pots desactivar-ho i esborrar les dades des del perfil.';
+ aud.type='checkbox';aud.checked=Boolean(audienceId());audChoice.append(aud,document.createTextNode(' Comptar navegadors i xarxes (opcional)'));
+ audNotice.textContent='Si ho acceptes, un codi aleatori i la IP es converteixen al servidor en codis diferents cada dia. No es desa la IP ni es vincula amb l’àlies, Ciclocròs o altres dies. Retenció de 30 dies; desmarca per esborrar els detalls.';
  save.type='submit';save.textContent=required?'Comença a jugar':'Desa';remove.type='button';remove.textContent=required?'Torna al menú':'Esborra el perfil';msg.setAttribute('role','status');
  input.addEventListener('input',()=>{input.setCustomValidity(validAlias(input.value)&&input.value.trim()?'':'Escriu un àlies: lletres, números, espais o _.-.');msg.textContent=''});
- form.addEventListener('submit',e=>{e.preventDefault();if(!validAlias(input.value)||!input.value.trim()){msg.textContent='Escriu un nom o àlies vàlid.';return}persist(input.value,opt.checked);onSave()});
- remove.addEventListener('click',()=>{if(!required)persist('',false);onCancel()});
- buttons.append(save,remove);form.append(title,label,choice,notice,msg,buttons);container.append(form);
- return {reset:()=>{input.value=alias;opt.checked=Boolean(profile);input.setCustomValidity('');msg.textContent=''},input}
+ form.addEventListener('submit',e=>{e.preventDefault();if(!validAlias(input.value)||!input.value.trim()){msg.textContent='Escriu un nom o àlies vàlid.';return}persist(input.value,opt.checked);if(!required)audienceSave(aud.checked);onSave()});
+ remove.addEventListener('click',()=>{if(!required){persist('',false);audienceSave(false)}onCancel()});
+ buttons.append(save,remove);form.append(title,label,choice,notice);if(!required)form.append(audChoice,audNotice);form.append(msg,buttons);container.append(form);
+ return {reset:()=>{input.value=alias;opt.checked=Boolean(profile);aud.checked=Boolean(audienceId());input.setCustomValidity('');msg.textContent=''},input}
 }
 function requireProfile(onSave,onCancel){
  if(alias){onSave();return}
@@ -146,7 +158,7 @@ function mount(container){
 }
 window.addEventListener('storage',e=>{if(e.key===profileKey||e.key===detailKey||e.key===null){try{const v=localStorage.getItem(profileKey);alias=validAlias(v)&&v.trim()?v.trim():''}catch{alias=''}const old=profile?.id;profile=alias?readProfile():null;if(old!==profile?.id)detailVisited=false;refreshProfile()}});
 window.addEventListener('online',flushRevoke);
-aggregateVisit();detailVisit();
+aggregateVisit();detailVisit();audienceFlush();audienceCount();window.addEventListener('online',audienceFlush);
 document.addEventListener('click',trackExternal);
 window.RemenaTelemetry=Object.freeze({start,finish,abandon,abandonAll,mount,requireProfile,resume});
 })();
