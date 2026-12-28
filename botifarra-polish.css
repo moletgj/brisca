@@ -780,3 +780,34 @@ box-shadow:0 3px 0 #b8a174,0 5px 9px #001b1c88}
  #game{--fan-step:clamp(44px,calc((100vw - 137px)/5.5),70px)}
  #game .trick{width:59%}
 }
+
+/* Botifarra · hand-crafted illustrated help cards, scoped to the help panel. */
+#game .modal-card:has(.boti-help){border:3px solid transparent;background:radial-gradient(ellipse at 42% 0%,#236b64,#093c40 65%,#062f35) padding-box,var(--boti-metal) border-box;border-radius:20px;max-width:620px}
+#game .boti-help{color:#f5e8ca;text-align:left}
+#game .boti-help .bh-intro{font-size:14px;color:#e4f0e2}
+#game .bh-step{border:1px solid #d6b66e66;border-radius:13px;background:#072f34bb;padding:11px;margin:10px 0}
+#game .bh-step h3{display:flex;align-items:center;gap:8px;margin:0 0 7px;font:800 17px/1.1 Georgia,serif;color:#ffe4a8}
+#game .bh-step h3 span{display:grid;place-items:center;flex:0 0 27px;height:27px;border:1px solid #fff0b5;border-radius:50%;background:linear-gradient(#ffebae,#bc883f);color:#163d34;font:900 15px Georgia,serif;box-shadow:0 2px #8f633b}
+#game .bh-step p,#game .bh-step li{font:500 13px/1.45 system-ui;color:#f2e7d0}
+#game .bh-metrics,#game .bh-score,#game .bh-suits{display:flex;gap:7px;align-items:stretch;justify-content:center;text-align:center;margin:10px 0}
+#game .bh-metrics>b,#game .bh-score>div{flex:1;min-width:0;background:#ffffff0b;border:1px solid #bb9c5e77;border-radius:10px;padding:7px;color:#ffeaba;font:900 24px/1 Georgia,serif}
+#game .bh-metrics small,#game .bh-score span{display:block;color:#e1d0af;font:700 10px/1.25 system-ui;margin-top:3px}
+#game .bh-suits>div{flex:1;display:grid;place-items:center;gap:4px;color:#eadabe;font:700 11px system-ui}
+#game .bh-suits .trump-art{width:37px;height:42px}
+#game .bh-cards{display:flex;gap:5px;justify-content:center;align-items:flex-start;margin:11px 0}
+#game .bh-card{margin:0;min-width:0;flex:0 1 60px;display:grid;justify-items:center;gap:5px}
+#game .bh-card .card{width:100%;height:auto;aspect-ratio:300/432;max-width:60px;border-radius:5px;box-shadow:0 3px 6px #0006;overflow:hidden}
+#game .bh-card .card-art{width:100%;height:100%;object-fit:contain}
+#game .bh-card figcaption{font:750 10px/1.2 system-ui;color:#f6e8c8;text-align:center}
+#game .bh-wins .card{outline:2px solid #f8d778;box-shadow:0 0 12px #f4cb5770}
+#game .bh-wins figcaption{color:#ffe09b}
+#game .bh-rules{margin:6px 0;padding-left:23px}
+#game .bh-rules li{padding:3px 0}
+#game .bh-tip,#game .bh-example{background:#e2c47f15;border-left:3px solid #e8c675;padding:7px 8px;border-radius:5px}
+#game .bh-order{display:grid;text-align:center;color:#ffe1a3;font:700 12px/1.6 system-ui}
+#game .bh-score>div:first-child{background:#155358}#game .bh-score>div:last-child{background:#613831}
+#game .bh-score strong{display:block;margin:6px 0 2px;font:900 26px Georgia,serif}
+#game .bh-calc{text-align:center;background:#ffdf9a;color:#173c36;font:750 16px system-ui;padding:9px;border-radius:9px}
+#game .bh-calc small{display:block;font:600 11px/1.3 system-ui;margin-top:4px}
+#game .boti-help #backSettings{width:100%;min-height:44px;background:linear-gradient(#ffe8af,#d9ab57);color:#183e35;border-color:#ffeab3}
+@media(min-width:650px){#game .bh-step p,#game .bh-step li{font-size:14px}}
