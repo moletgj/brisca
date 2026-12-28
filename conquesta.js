@@ -720,7 +720,7 @@ function setup() {
   $('archive').hidden=!(load()&&load(OLD));
   if(busy) token++;
   $('resume').hidden=!old;
-  $('resumeDetails').textContent=old?NAMES[old.turn]+' · Ronda '+old.round+' · '+(old.humans===1?'Contra la màquina':'Mateix dispositiu')+' · '+(old.version===1?'Mapa clàssic':E.mapFor(old).title):'';
+  $('resumeDetails').textContent=old?NAMES[old.turn]+' · Ronda '+old.round+' · '+(old.humans===1?'En solitari':'Mateix dispositiu')+' · '+(old.version===1?'Mapa clàssic':E.mapFor(old).title):'';
   $('cancel').hidden=!s;
   if(!$('setup').open) $('setup').showModal();
 }

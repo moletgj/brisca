@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="20" fill="#f3d9a2"/><circle cx="64" cy="64" r="51" fill="#1e4564" stroke="#b48b45" stroke-width="4"/><text x="64" y="86" text-anchor="middle" font-size="64">💥</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs><radialGradient id="hot"><stop stop-color="#fffde1"/><stop offset=".27" stop-color="#fff294"/><stop offset=".56" stop-color="#ffb331"/><stop offset=".82" stop-color="#d75322"/><stop offset="1" stop-color="#89342a" stop-opacity=".35"/></radialGradient><radialGradient id="smoke" cx=".4" cy=".25"><stop stop-color="#b6a08b"/><stop offset=".8" stop-color="#573f36"/><stop offset="1" stop-color="#302e2c"/></radialGradient><radialGradient id="plate"><stop stop-color="#6e5341"/><stop offset="1" stop-color="#263c39"/></radialGradient></defs>
+<rect x="2" y="2" width="124" height="124" rx="20" fill="#845328" stroke="#ffdf9a" stroke-width="3"/><circle cx="64" cy="64" r="53" fill="url(#plate)" stroke="#e4ad55" stroke-width="3"/>
+<g opacity=".9"><circle cx="37" cy="91" r="24" fill="url(#smoke)"/><circle cx="95" cy="81" r="22" fill="url(#smoke)"/><circle cx="61" cy="35" r="24" fill="url(#smoke)"/><circle cx="89" cy="34" r="15" fill="url(#smoke)"/><circle cx="33" cy="48" r="20" fill="url(#smoke)"/></g>
+<path d="M64 8l8 29 26-18-8 30 33 0-27 17 20 24-31-8-3 32-19-24-20 27-2-31-30 6 19-25-24-17 30-2-8-29 26 19Z" fill="url(#hot)" stroke="#ffbc41" stroke-width="2"/>
+<path d="M63 37l5 14 14-8-4 14 17 5-15 6 8 15-17-7-9 17-5-17-17 5 10-13-15-9 19-1-6-14 12 9Z" fill="#fff7be"/>
+<g stroke="#ffeb86" stroke-width="3" stroke-linecap="round"><path d="M13 18l7 7M111 20l-7 9M6 82l9-2M101 106l6 8M38 115l-2 7M116 69l7 2"/></g><g fill="#ffc84e"><circle cx="15" cy="53" r="2"/><circle cx="85" cy="11" r="2.3"/><circle cx="112" cy="97" r="2.4"/><circle cx="24" cy="108" r="2"/></g>
+</svg>

@@ -3907,3 +3907,36 @@ button:focus-visible,.mode-card:focus-visible{outline:3px solid #ffe370;outline-
  .mc-scene-nav{grid-template-columns:max-content minmax(0,1fr);gap:8px}
  .mc-scene-nav>img{justify-self:center;max-width:min(100%,170px)}
 }
+
+/* Short, card-sized cartoon impact; no fullscreen interruption. */
+.mc-bomb-visual{position:fixed;z-index:340;width:98px;height:98px;transform:translate(-50%,-50%);pointer-events:none;display:grid;place-items:center;isolation:isolate}
+.mc-bomb-art{width:93px;height:93px;max-width:none;object-fit:contain;filter:drop-shadow(0 0 12px #ff9a37);animation:mcBombArt .72s ease-out both}
+.mc-bomb-loss{position:absolute;top:-18px;left:50%;transform:translateX(-50%);padding:4px 11px;background:linear-gradient(#ffce65,#b52617);color:#fff7d6;border:2px solid #fff1a7;border-radius:20px;box-shadow:0 3px 0 #701e13,0 0 13px #fa521c;font:900 clamp(17px,5vw,25px)/1 MenaDisplay,Georgia,serif;white-space:nowrap;animation:mcBombText .72s ease-out both}
+.mc-bomb-spark{position:absolute;inset:auto;width:8px;height:8px;border-radius:50%;background:#fff5a2;box-shadow:0 0 6px #ff7b12;animation:mcBombSpark .62s cubic-bezier(.15,.55,.3,1) both}
+.mc-bomb-hit{outline:2px solid #f8a850;box-shadow:0 0 16px #fc492e;animation:mcBombHit .38s ease-out both}
+#hud-timer.mc-timer-loss{color:#8e1512!important;background:linear-gradient(#ffdf80,#fba48b)!important;border-radius:10px;font-weight:900;animation:mcHudHit .7s ease-out both}
+@keyframes mcBombArt{0%{transform:scale(.3);opacity:0}18%{transform:scale(1.13);opacity:1}53%{transform:scale(1);opacity:.97}100%{transform:scale(1.12);opacity:0}}
+@keyframes mcBombText{0%{opacity:0;transform:translate(-50%,9px) scale(.8)}15%,70%{opacity:1;transform:translate(-50%,-5px) scale(1)}100%{opacity:0;transform:translate(-50%,-17px) scale(.98)}}
+@keyframes mcBombSpark{0%{transform:translate(0,0) scale(.5);opacity:1}75%{opacity:.9}100%{transform:translate(var(--dx),var(--dy)) scale(.15);opacity:0}}
+@keyframes mcBombHit{0%,100%{transform:translateX(0)}22%{transform:translateX(-3px)}44%{transform:translateX(3px)}68%{transform:translateX(-2px)}}
+@keyframes mcHudHit{0%,100%{box-shadow:0 0 0 0 #ff6b39aa}30%{box-shadow:0 0 11px 3px #ff6b39aa}}
+/* Earned milestone and short highlighted route on the illustrated adventure map. */
+.mc-trail-celebrating .mc-trail-caption strong{color:#8b451c}
+.mc-trail-celebrating .mc-trail-status{box-shadow:0 0 0 2px #f4c968,0 0 14px #efc35e77}
+.mc-unlock-path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+.mc-unlock-path path{fill:none;stroke:#fff1a0;stroke-width:11;stroke-linecap:round;filter:drop-shadow(0 0 6px #e9a22c);stroke-dasharray:100;stroke-dashoffset:100;animation:mcTrailLight 1s .12s ease forwards}
+#adventure-grid .mc-node-earned{z-index:5;animation:mcEarned .75s cubic-bezier(.2,.8,.25,1.3) both;box-shadow:0 0 22px 4px #ffe988}
+#adventure-grid .mc-node-opened{animation:mcEarned .65s cubic-bezier(.2,.8,.25,1.3) both;z-index:5}
+.mc-node-burst{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center}
+.mc-node-burst i{font:900 20px/1 Georgia,serif;color:#fff4af;text-shadow:0 0 6px #ffb82d;position:absolute;animation:mcTrailStar .95s ease-out both;--angle:0deg}
+@keyframes mcTrailLight{to{stroke-dashoffset:0}}
+@keyframes mcEarned{0%{transform:translate(-50%,-50%) scale(.9)}35%{transform:translate(-50%,-50%) scale(1.2)}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes mcTrailStar{0%{transform:rotate(var(--angle)) translateY(3px) scale(.4);opacity:0}23%{opacity:1}100%{transform:rotate(var(--angle)) translateY(58px) scale(.35);opacity:0}}
+@media(prefers-reduced-motion:reduce){.mc-bomb-visual *, .mc-bomb-hit,#hud-timer.mc-timer-loss,#adventure-grid .mc-node-earned,#adventure-grid .mc-node-opened,.mc-unlock-path path,.mc-node-burst i{animation:none!important}.mc-bomb-spark,.mc-node-burst{display:none!important}.mc-bomb-art{opacity:1}.mc-bomb-loss{transform:translateX(-50%)}}
+
+.mc-bomb-smoke{position:absolute;width:34px;height:34px;border-radius:50%;z-index:-1;background:radial-gradient(circle,#ffe1a366 0%,#8d8275aa 44%,#4c515866 64%,transparent 73%);animation:mcBombSmoke .7s .08s ease-out both}
+@keyframes mcBombSmoke{0%{opacity:0;transform:scale(.4)}22%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(2.2)}}
+@media(prefers-reduced-motion:reduce){.mc-bomb-smoke{display:none!important}}
+/* Keep the path and its newly opened node legible while the existing achievement toast completes. */
+body:has(#adventure-roadmap-modal.mc-trail-celebrating) .achievement-toast{top:3px;white-space:nowrap;max-width:95vw;padding:6px 12px;font-size:12px;border-radius:12px;gap:4px}
+body:has(#adventure-roadmap-modal.mc-trail-celebrating) .achievement-toast span{font-size:13px}

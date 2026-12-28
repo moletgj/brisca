@@ -2,7 +2,7 @@
 (()=>{'use strict';
 const V=1,LIMIT=15000,REVEAL=1550,MAX=4,CAP=6;
 const seedOK=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
-const questionsOK=qs=>Array.isArray(qs)&&qs.length===10&&qs.every(q=>q&&['flag','capital','map','shape'].includes(q.type)&&typeof q.id==='string'&&q.id.length>0&&q.id.length<=24&&Array.isArray(q.choices)&&q.choices.length===4&&new Set(q.choices).size===4&&q.choices.includes(q.id)&&q.choices.every(x=>typeof x==='string'&&x.length<=24));
+const questionsOK=qs=>Array.isArray(qs)&&qs.length===10&&qs.every(q=>q&&typeof q.id==='string'&&q.id.length>0&&q.id.length<=24&&Array.isArray(q.choices)&&q.choices.length===4&&new Set(q.choices).size===4&&(q.advanced===true?['river','mountain','monument','border'].includes(q.type)&&typeof q.correct==='string'&&q.choices.includes(q.correct)&&q.choices.every(x=>typeof x==='string'&&x.length<=65):['flag','capital','map','shape'].includes(q.type)&&q.choices.includes(q.id)&&q.choices.every(x=>typeof x==='string'&&x.length<=24)));
 function validatePlan(p,questions,humanCount){
  return !!p&&typeof p==='object'&&!Array.isArray(p)&&Object.keys(p).length===3&&p.v===V&&seedOK(p.seed)&&Number.isInteger(p.count)&&p.count>=0&&p.count<=MAX&&questionsOK(questions)&&Number.isInteger(humanCount)&&humanCount>=2&&humanCount<=CAP&&humanCount+p.count<=CAP;
 }

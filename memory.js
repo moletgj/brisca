@@ -2,6 +2,7 @@
         // --- TAB NAVIGATION ---
         function switchTab(tabId, el) {
             if (gameState.active) return; // No canviar pestanya durant el joc
+            cancelAdventureCelebration();
 
             soundManager.play('ui');
 
@@ -105,7 +106,7 @@
                    mode('mc-home-quick.webp','Partida ràpida','Clàssica, Contrarellotge o Supervivència. Tria 12, 20 o 30 cartes.')].join(''))}
                   ${helpChapter('mc-nav-shop.webp','Baralles i poders','Compra i equipa baralles',Object.values(DECKS).map(d=>mode('mc-shop-'+mcShopArt[d.id]+'.webp',d.name+(d.price?' · '+d.price.toLocaleString('ca-ES')+' monedes':''),mcDeckPowers[d.id][1])).join(''))}
                   ${helpChapter('mc-quick-time.webp','Cartes especials','Bombes i rellotges',[
-                   mode('mem-special-bomba.svg','Bomba','Si la toques dues vegades, perds 10 segons en Contrarellotge o una vida en Supervivència.'),
+                   mode('mem-special-bomba.svg','Bomba','En Contrarellotge perds 10 segons cada vegada que la toques. En Supervivència, la segona vegada perds una vida.'),
                    mode('mem-special-rellotge.svg','Rellotge','Toca’l per guanyar 10 segons en Contrarellotge o una vida en Supervivència.')].join(''))}
                   ${helpChapter('mc-record-trophy.webp','Rangs i monedes','Fes créixer la col·lecció',`<p>El teu progrés a Aventura i Lliga et fa passar de Bronze a Plata, Or i Platí.</p><p>Guanya monedes superant nivells i jugant partides. A la Botiga les pots bescanviar per noves baralles.</p>`)}
                 </div>`;
@@ -1054,7 +1055,8 @@
         // A single illustrated trail (724 x 2172), from the river to the summit.
         // Each stop is positioned directly on the painted golden path.
         const advTrailX = [360,376,302,332,425,368,246,192,269,413,617,571,335,111,178,520,325,403,258,280,555,369,405,485,520];
-        let advResize=null,advScrollFrame=0,advViewportLevel=1,advSize='';
+        let advResize=null,advScrollFrame=0,advViewportLevel=1,advSize='',advCelebrationTimers=[],advPendingWin=null,advOpenTimer=0;
+        const advReducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
         const advMapY = level => (2080-(level-1)*1900/24)/2172;
         const advCurrentLevel = () => Math.min(adventurePath.length,Math.max(1,currentUser.advLevel||1));
         function updateAdventureViewport(){
@@ -1089,8 +1091,8 @@
                 advSize=size;focusAdventureLevel(advViewportLevel);
             }
         }
-        function renderAdventureTrail(){
-            const grid=document.getElementById('adventure-grid'),curr=currentUser.advLevel||1;
+        function renderAdventureTrail(displayLevel=currentUser.advLevel||1){
+            const grid=document.getElementById('adventure-grid'),curr=displayLevel;
             const map=document.createElement('div');map.className='mc-trail-map';
             for(let i=1;i<=adventurePath.length;i++){
                 const state=i<curr?'completed':i===curr?'current':'locked';
@@ -1106,18 +1108,22 @@
             }
             grid.replaceChildren(map);
         }
-        function openAdventureRoadmap(){
+        function openAdventureRoadmap(celebration=null){
             soundManager.play('ui');
             const modal=document.getElementById('adventure-roadmap-modal'),grid=document.getElementById('adventure-grid'),btn=document.getElementById('adventure-continue-btn');
             document.getElementById('bottom-nav').style.display='flex';
             const curr=currentUser.advLevel||1;
+            const showCelebration=celebration&&celebration.next===curr&&celebration.level===curr-1;
+            cancelAdventureCelebration();
+            document.getElementById('adv-map-title').textContent='Camí fins al cim';
             document.getElementById('mc-adventure-level').textContent=Math.min(adventurePath.length,Math.max(0,curr-1))+' de '+adventurePath.length+' nivells superats';
-            advViewportLevel=advCurrentLevel();advSize='';
+            advViewportLevel=showCelebration?celebration.level:advCurrentLevel();advSize='';
             modal.style.display='flex';
             btn.hidden=curr>adventurePath.length;
             btn.textContent=btn.hidden?'':'▶ Juga ara · Nivell '+curr;
             document.getElementById('adv-complete').hidden=!btn.hidden;
-            renderAdventureTrail();positionAdventureStops();
+            renderAdventureTrail(showCelebration?celebration.level:curr);positionAdventureStops();
+            if(showCelebration)animateAdventureUnlock(celebration);
             if(!advResize){
                 grid.addEventListener('scroll',()=>{if(!advScrollFrame)advScrollFrame=requestAnimationFrame(()=>{advScrollFrame=0;updateAdventureViewport()})},{passive:true});
                 if('ResizeObserver' in window){advResize=new ResizeObserver(positionAdventureStops);[grid,document.getElementById('bottom-nav'),document.getElementById('main-header')].forEach(e=>advResize.observe(e))}
@@ -1158,7 +1164,41 @@
         }
 
         function continueFromRoadmap() { soundManager.play('ui'); document.getElementById('adventure-roadmap-modal').style.display = 'none'; document.getElementById('bottom-nav').style.display = 'flex'; prepAdventure(); }
-        function nextAdventureLevel() { document.getElementById('modal-overlay').style.display = 'none'; prepAdventure(); }
+        function cancelAdventureCelebration(){
+            clearTimeout(advOpenTimer);advOpenTimer=0;advPendingWin=null;
+            advCelebrationTimers.forEach(clearTimeout);advCelebrationTimers=[];
+            const modal=document.getElementById('adventure-roadmap-modal'),btn=document.getElementById('adventure-continue-btn');
+            if(modal){modal.classList.remove('mc-trail-celebrating');modal.querySelectorAll('.level-node').forEach(n=>n.disabled=false);modal.querySelectorAll('.mc-unlock-path,.mc-node-burst').forEach(n=>n.remove());}
+            if(btn)btn.disabled=false;
+        }
+        function nextAdventureLevel(){
+            const celebration=advPendingWin;resetToMenu();switchTab('jugar');openAdventureRoadmap(celebration);
+        }
+        function animateAdventureUnlock({level,next,coins}){
+            const modal=document.getElementById('adventure-roadmap-modal'),map=modal.querySelector('.mc-trail-map'),btn=document.getElementById('adventure-continue-btn'),title=document.getElementById('adv-map-title'),progress=document.getElementById('mc-adventure-level'),complete=document.getElementById('adv-complete');
+            const earned=map.querySelector('[data-level="'+level+'"]'),target=map.querySelector('[data-level="'+next+'"]');
+            if(!earned)return;
+            const total=adventurePath.length,reduced=advReducedMotion(),visible=()=>modal.style.display==='flex'&&map.isConnected;
+            const later=(fn,ms)=>advCelebrationTimers.push(setTimeout(()=>{if(visible())fn();},ms));
+            const state=(node,kind,stars)=>{if(!node)return;node.classList.remove('locked','current','completed');node.classList.add(kind);node.querySelector('small').textContent=stars;node.removeAttribute('aria-current');const label=kind==='completed'?', completat':', disponible';node.setAttribute('aria-label','Nivell '+node.dataset.level+label);if(kind==='current')node.setAttribute('aria-current','step')};
+            const finish=()=>{state(earned,'completed','★★★');state(target,'current','★');progress.textContent=level+' de '+total+' nivells superats';title.textContent=target?'Nivell '+next+' desbloquejat!':'Cim conquerit!';modal.classList.remove('mc-trail-celebrating');map.querySelectorAll('.level-node').forEach(n=>n.disabled=false);btn.disabled=false;btn.textContent=target?'▶ Juga ara · Nivell '+next:'';if(!target)complete.hidden=false;};
+            title.textContent='Nivell '+level+' superat!';
+            progress.textContent='+'+coins+' monedes · '+level+' de '+total+' nivells';
+            focusAdventureLevel(level,false);
+            if(reduced){finish();focusAdventureLevel(Math.min(next,total),false);return;}
+            modal.classList.add('mc-trail-celebrating');map.querySelectorAll('.level-node').forEach(n=>n.disabled=true);btn.disabled=true;btn.textContent='Desbloquejant el camí…';if(!target)complete.hidden=true;
+            const burst=document.createElement('span');burst.className='mc-node-burst';burst.setAttribute('aria-hidden','true');for(let i=0;i<8;i++){const star=document.createElement('i');star.textContent='✦';star.style.setProperty('--angle',(i*45)+'deg');burst.appendChild(star)}earned.appendChild(burst);
+            earned.classList.add('mc-node-earned');state(earned,'completed','★★★');
+            if(target){
+                const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+                svg.setAttribute('viewBox','0 0 724 2172');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');svg.classList.add('mc-unlock-path');
+                const x1=advTrailX[level-1],x2=advTrailX[next-1],y1=advMapY(level)*2172,y2=advMapY(next)*2172;
+                path.setAttribute('d','M '+x1+' '+y1+' Q '+x1+' '+y2+' '+x2+' '+y2);path.setAttribute('pathLength','100');svg.appendChild(path);map.prepend(svg);
+                later(()=>focusAdventureLevel(next,true),640);
+                later(()=>{state(target,'current','★');target.classList.add('mc-node-opened');title.textContent='Nivell '+next+' desbloquejat!';},1120);
+            }
+            later(()=>{finish();earned.classList.remove('mc-node-earned');burst.remove();map.querySelector('.mc-unlock-path')?.remove();target?.classList.remove('mc-node-opened');},2050);
+        }
         function prepAdventure() {
             soundManager.play('ui');
             const lvl = currentUser.advLevel || 1;
@@ -1370,6 +1410,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
         function startGameFromBriefing() { closeBriefing(); initGame(pendingGameConfig); }
 
         function initGame(cfg) {
+            cancelAdventureCelebration();clearBombEffects();
             memEnd(false);memoryToken=memTelemetry('start','memory',cfg.mode==='local'?'local':'solo');
             soundManager.play('start');
             stopConfetti(); clearAllTimeouts();
@@ -1670,7 +1711,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
         function handleTournamentBomb(c) {
             gameState.locked=true;gameState.flipped.forEach(x=>{x.el.classList.remove('flipped');x.el.setAttribute('aria-label','Carta '+(x.boardIdx+1))});gameState.flipped=[];
             soundManager.play('bomb_boom');
-            triggerExplosion(true);
+            triggerExplosion(true);bombBurst(c,'−1 punt');
 
             // Mark card as exploded
             c.matched = true;
@@ -1695,6 +1736,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
         }
 
         function handleSpecialCard(c) {
+            if(c.type==='bomb'&&gameState.mode==='solo'&&gameState.subMode==='time'){handleTimeBomb(c);return;}
             gameState.locked=true;
             const popup = document.getElementById('special-card-popup'); const popupContent = document.getElementById('popup-card-content'); const popupText = document.getElementById('popup-text');
             popupText.className = 'popup-text'; let imgSrc = ""; let textMsg = ""; let emojiBackup = ""; let imgId = `img_${c.id}_${c.boardIdx}`; let playSound = "";
@@ -1702,11 +1744,11 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
                 if (gameState.bombExploded[c.uniqueId]) { imgSrc = "mem-special-bombra_exp.svg"; emojiBackup = "💥"; textMsg = "JA HA EXPLOTAT"; popupText.classList.add('text-neutral'); playSound = "error"; }
                 else {
                     if (!c.visited) { c.visited = true; imgSrc = "mem-special-bomba.svg"; emojiBackup = "💣"; textMsg = ""; playSound = "bomb_warn"; }
-                    else { gameState.bombExploded[c.uniqueId] = true; imgSrc = "mem-special-bombra_exp.svg"; emojiBackup = "💥"; textMsg = gameState.subMode === 'time' ? "BOOM! -10s" : "BOOM! -1 VIDA"; popupText.classList.add('text-danger'); playSound = "bomb_boom"; triggerExplosion(false); }
+                    else { gameState.bombExploded[c.uniqueId] = true; imgSrc = "mem-special-bombra_exp.svg"; emojiBackup = "💥"; textMsg = gameState.subMode === 'time' ? "BOOM! -10s" : "BOOM! -1 VIDA"; popupText.classList.add('text-danger'); playSound = "bomb_boom"; triggerExplosion(false);bombBurst(c,"−1 vida"); }
                 }
             } else if (c.type === 'hourglass') {
                 if (gameState.hourglassUsed[c.uniqueId]) { imgSrc = "mem-special-rellotge_buit.svg"; emojiBackup = "⌛"; textMsg = ""; playSound = "error"; }
-                else { gameState.hourglassUsed[c.uniqueId] = true; imgSrc = "mem-special-rellotge.svg"; emojiBackup = "⏳"; textMsg = "+10s EXTRA!"; popupText.classList.add('text-success'); playSound = "time_bonus"; if (gameState.subMode === 'time') gameState.seconds += 10; else if (gameState.subMode === 'survival') { gameState.lives++; updateHUD(); } }
+                else { gameState.hourglassUsed[c.uniqueId] = true; imgSrc = "mem-special-rellotge.svg"; emojiBackup = "⏳"; textMsg = "+10s EXTRA!"; popupText.classList.add('text-success'); playSound = "time_bonus"; if (gameState.subMode === 'time') {gameState.seconds += 10;updateHUD();} else if (gameState.subMode === 'survival') { gameState.lives++; updateHUD(); } }
             }
             soundManager.play(playSound); if (!textMsg) popupText.innerText = ""; else popupText.innerText = textMsg;
             popupContent.innerHTML = ''; const imgEl = document.createElement('img'); imgEl.src = imgSrc; imgEl.onerror = function () { this.style.display = 'none'; const div = document.createElement('div'); div.className = 'emoji'; div.textContent = emojiBackup; popupContent.appendChild(div); }; popupContent.appendChild(imgEl);
@@ -1716,6 +1758,34 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
                 if (c.type === 'bomb' && gameState.bombExploded[c.uniqueId]) { const gridImg = document.getElementById(imgId); if (gridImg) { gridImg.src = "mem-special-bombra_exp.svg"; gridImg.onerror = () => handleImageError(gridImg, '💥'); } }
                 else if (c.type === 'hourglass' && gameState.hourglassUsed[c.uniqueId]) { const gridImg = document.getElementById(imgId); if (gridImg) { gridImg.src = "mem-special-rellotge_buit.svg"; gridImg.onerror = () => handleImageError(gridImg, '⌛'); } }
             }, 1200);
+        }
+
+        function clearBombEffects(){
+            document.querySelectorAll('.mc-bomb-visual').forEach(e=>e.remove());
+            document.querySelectorAll('.mc-bomb-hit,.mc-timer-loss').forEach(e=>e.classList.remove('mc-bomb-hit','mc-timer-loss'));
+        }
+        function bombBurst(c,loss){
+            clearBombEffects();
+            const r=c.el.getBoundingClientRect(),box=document.createElement('div'),centerX=r.left+r.width/2,centerY=r.top+r.height/2;
+            box.className='mc-bomb-visual';box.style.left=Math.max(48,Math.min(innerWidth-48,centerX))+'px';box.style.top=Math.max(55,Math.min(innerHeight-48,centerY))+'px';box.setAttribute('role','status');box.setAttribute('aria-live','polite');
+            const art=document.createElement('img');art.src='mem-special-bombra_exp.svg';art.alt='';art.className='mc-bomb-art';box.appendChild(art);
+            for(let i=0;i<4;i++){const puff=document.createElement('i');puff.className='mc-bomb-smoke';puff.setAttribute('aria-hidden','true');puff.style.setProperty('--dx',((i-1.5)*22)+'px');puff.style.setProperty('--dy',(-30-i%2*13)+'px');box.appendChild(puff);}
+            const label=document.createElement('b');label.className='mc-bomb-loss';label.textContent=loss;box.appendChild(label);
+            for(let i=0;i<10;i++){const spark=document.createElement('i');spark.className='mc-bomb-spark';spark.setAttribute('aria-hidden','true');const angle=i*Math.PI/5;spark.style.setProperty('--dx',Math.round(Math.cos(angle)*(45+i%3*13))+'px');spark.style.setProperty('--dy',Math.round(Math.sin(angle)*(45+i%3*13))+'px');box.appendChild(spark);}
+            document.body.appendChild(box);c.el.classList.add('mc-bomb-hit');
+            const timer=document.getElementById('hud-timer');if(loss.endsWith(' s'))timer.classList.add('mc-timer-loss');
+            setGameTimeout(()=>{box.remove();c.el.classList.remove('mc-bomb-hit');timer.classList.remove('mc-timer-loss');},730);
+        }
+        function handleTimeBomb(c){
+            gameState.locked=true;
+            const loss=Math.min(10,Math.max(0,gameState.seconds));
+            gameState.seconds=Math.max(0,gameState.seconds-loss);
+            updateHUD();soundManager.play('bomb_boom');
+            bombBurst(c,'−'+loss+' s');
+            // Keep the bomb live; every new deliberate tap costs time, even if a different bomb card was previously touched.
+            // At zero stop the timer immediately, then finish once the brief impact is visible.
+            if(gameState.seconds===0)clearInterval(gameState.timer);
+            setGameTimeout(()=>{if(!gameState.active)return;if(gameState.seconds===0){gameOver('time');return;}gameState.locked=false;},740);
         }
 
         function addToAIMemory(card) {
@@ -1976,7 +2046,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
         }
 
         function gameOver(reason) {
-            if(!gameState.active)return;for(const id of ['special-card-popup','explosion-overlay','turn-announcer'])document.getElementById(id).style.display='none';document.body.classList.remove('shake-screen');let prize=null,quickRecord=null;if(reason!=='forfeit'){currentUser.completedGames=(currentUser.completedGames||0)+1;prize=starterPrize(currentUser);if(reason==='win'&&gameState.type==='quick'&&gameState.subMode==='classic'&&gameState.mode==='solo'){const size=gameState.boardSize,improved=recordQuickTime(currentUser,size,gameState.playSeconds||0);quickRecord={size,improved}}saveUsers()}gameState.active = false; clearInterval(gameState.timer);clearAllTimeouts();memEnd(reason!=='forfeit');const title = document.getElementById('modal-title'); const msg = document.getElementById('modal-msg'); const btnNext = document.getElementById('btn-next-level'); const btnLeague = document.getElementById('btn-league-return'); document.getElementById('modal-overlay').style.display = 'flex'; btnNext.style.display = 'none'; btnLeague.style.display = 'none'; let confetti = false;
+            if(!gameState.active)return;clearBombEffects();for(const id of ['special-card-popup','explosion-overlay','turn-announcer'])document.getElementById(id).style.display='none';document.body.classList.remove('shake-screen');let prize=null,quickRecord=null;if(reason!=='forfeit'){currentUser.completedGames=(currentUser.completedGames||0)+1;prize=starterPrize(currentUser);if(reason==='win'&&gameState.type==='quick'&&gameState.subMode==='classic'&&gameState.mode==='solo'){const size=gameState.boardSize,improved=recordQuickTime(currentUser,size,gameState.playSeconds||0);quickRecord={size,improved}}saveUsers()}gameState.active = false; clearInterval(gameState.timer);clearAllTimeouts();memEnd(reason!=='forfeit');const title = document.getElementById('modal-title'); const msg = document.getElementById('modal-msg'); const btnNext = document.getElementById('btn-next-level'); const btnLeague = document.getElementById('btn-league-return'); document.getElementById('modal-overlay').style.display = 'flex'; btnNext.style.display = 'none'; btnLeague.style.display = 'none'; let confetti = false;
 
             let coinReward = 0;
             if(reason==='win'&&gameState.type==='adventure'&&gameState.mode==='vs'&&gameState.score<=gameState.cpuScore)reason='loss';
@@ -2000,8 +2070,10 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
                     if (gameState.adventureLevelNum === curr) {
                         currentUser.advLevel = curr + 1;
                         saveUsers();
+                        advPendingWin={level:curr,next:curr+1,coins:coinReward};
                     }
-                    btnNext.textContent=currentUser.advLevel>adventurePath.length?'🗺 Torna al mapa':'⏩ SEGÜENT NIVELL';btnNext.style.display = 'inline-block'; confetti = true;
+                    btnNext.textContent=advPendingWin?'★ Veure el desbloqueig':'🗺 Torna al mapa';btnNext.style.display = 'inline-block'; confetti = true;
+                    if(advPendingWin)advOpenTimer=setTimeout(()=>{if(advPendingWin&&document.getElementById('modal-overlay').style.display==='flex'&&!gameState.active)nextAdventureLevel();},2200);
                 } else if (gameState.type === 'league') {
                     let pts = 0; if (gameState.score > gameState.cpuScore) pts = 3; else if (gameState.score === gameState.cpuScore) pts = 1;
                     currentUser.matchesPlayed = (currentUser.matchesPlayed || 0) + 1;
@@ -2045,7 +2117,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
                 soundManager.play('lose'); title.innerText = "FI DE PARTIDA"; msg.innerText = reason === 'time' ? "Temps esgotat." : "Has perdut."; if (gameState.type === 'league' || reason === 'forfeit') { currentUser.matchesPlayed = (currentUser.matchesPlayed || 0) + 1; if(gameState.type==='league')simulateLeagueDay();saveUsers(); btnLeague.style.display = 'inline-block'; if (reason === 'forfeit') { title.innerText = "ABANDONAMENT"; msg.innerText = "Has perdut el partit (0 punts)."; } }
             }
             const resultArt=document.querySelector('#modal-overlay .mc-scene-art');if(resultArt)resultArt.src=(confetti?'mc-record-trophy.webp':'mc-logo-home.webp');
-            if (confetti) { startConfetti(); startFireworks(); showVictoryBanner(reason); setTimeout(() => fadeOutConfetti(), 4000); }
+            if (confetti&&!(gameState.type==='adventure'&&advReducedMotion())) { startConfetti(); startFireworks(); showVictoryBanner(reason); setTimeout(() => fadeOutConfetti(), 4000); }
 
             // Check achievements on win
             if (playerVictory) {
@@ -2242,7 +2314,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
         function askQuitGame(){document.getElementById('pause-heading').textContent='Vols acabar la partida?';document.getElementById('exit-msg').textContent=gameState.type==='league'?'Si l’acabes ara, perdràs el partit (0 punts).':'Si l’acabes ara, perdràs el progrés.';document.getElementById('pause-continue').textContent='No, continua';document.getElementById('pause-quit').textContent='Sí, acaba';document.getElementById('pause-quit').onclick=confirmExit}
         function cancelExit() { soundManager.play('ui'); gameState.paused = false; document.getElementById('exit-modal').style.display = 'none'; }
         function confirmExit() { soundManager.play('ui'); document.getElementById('exit-modal').style.display = 'none'; if (gameState.type === 'league') gameOver('forfeit'); else resetToMenu(); }
-        function resetToMenu() { memEnd(false);resetTournament();document.querySelectorAll('.floating-text').forEach(e=>e.remove());document.getElementById('turn-announcer').style.display='none';soundManager.play('ui'); stopConfetti(); clearAllTimeouts(); clearInterval(gameState.timer); gameState.active = false; document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none'); document.getElementById('victory-banner').classList.remove('show'); document.getElementById('game-interface').style.display = 'none'; document.getElementById('main-header').style.display = 'flex'; document.getElementById('bottom-nav').style.display = 'flex'; document.getElementById('start-screen').style.display = 'flex'; document.getElementById('game-board').innerHTML = ''; updateProfileUI(); document.getElementById('explosion-overlay').style.display = 'none'; document.getElementById('flashlight-overlay').style.display = 'none'; document.getElementById('special-card-popup').style.display = 'none'; }
+        function resetToMenu() { cancelAdventureCelebration();clearBombEffects();memEnd(false);resetTournament();document.querySelectorAll('.floating-text').forEach(e=>e.remove());document.getElementById('turn-announcer').style.display='none';soundManager.play('ui'); stopConfetti(); clearAllTimeouts(); clearInterval(gameState.timer); gameState.active = false; document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none'); document.getElementById('victory-banner').classList.remove('show'); document.getElementById('game-interface').style.display = 'none'; document.getElementById('main-header').style.display = 'flex'; document.getElementById('bottom-nav').style.display = 'flex'; document.getElementById('start-screen').style.display = 'flex'; document.getElementById('game-board').innerHTML = ''; updateProfileUI(); document.getElementById('explosion-overlay').style.display = 'none'; document.getElementById('flashlight-overlay').style.display = 'none'; document.getElementById('special-card-popup').style.display = 'none'; }
 
         // --- PROFILE MODAL FUNCTIONS ---
         function openProfileModal() {
