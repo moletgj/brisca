@@ -7,6 +7,11 @@ const sessions=new Map(), profileKey='remena-player-alias-v1', consentKey='remen
 let refreshProfile=()=>{}, dialog=null;
 let alias='', aggregateVisited=false, profile=null, detailVisited=false, detailQueue=Promise.resolve();
 const detailKey='remena-detail-profile-v58', revokeKey='remena-detail-revoke-v58';
+const basicKey='remena-basic-measurement-opt-out-v1';let basicOff=false;
+function basicAllowed(){if(navigator.globalPrivacyControl===true||basicOff)return false;try{return localStorage.getItem(basicKey)!=='off'}catch{return true}}
+function setBasic(yes){basicOff=!yes;try{if(yes)localStorage.removeItem(basicKey);else localStorage.setItem(basicKey,'off')}catch{}}
+window.addEventListener('storage',e=>{if(e.key===basicKey)basicOff=e.newValue==='off'});
+
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 function readProfile(){try{const p=JSON.parse(localStorage.getItem(detailKey)||'null');return p&&uuid.test(p.id)&&uuid.test(p.key)?p:null}catch{return null}}
 function saveProfile(p){try{if(p)localStorage.setItem(detailKey,JSON.stringify(p));else localStorage.removeItem(detailKey)}catch{}profile=p}
@@ -29,7 +34,7 @@ function revoke(){
  flushRevoke();
 }
 function detail(event,game,mode,gid){
- if(!enabled||!profile||!alias||readProfile()?.id!==profile.id)return;
+ if(!enabled||navigator.globalPrivacyControl===true||!profile||!alias||readProfile()?.id!==profile.id)return;
  const p=profile,payload={profileId:p.id,profileKey:p.key,alias,event,eventId:crypto.randomUUID(),device:deviceCategory()};
  if(game)Object.assign(payload,{game,mode,gameSession:gid||crypto.randomUUID()});
  return enqueue(p,()=>readProfile()?.id===p.id?requestDetail('/api/profile/event',payload):false)
@@ -55,7 +60,7 @@ function validMode(game,mode){
  return mode!=='local';
 }
 function aggregate(event,game,mode){
- if(!enabled)return false;
+ if(!enabled||!basicAllowed())return false;
  const payload={event,device:deviceCategory()};
  if(game){if(!validMode(game,mode))return false;Object.assign(payload,{game,mode})}
  try{fetch(endpoint+'/api/aggregate',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload),credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,cache:'no-store'}).catch(()=>{})}catch{}
@@ -118,21 +123,38 @@ function audienceFlush(){if(!enabled)return;let ids=[];try{ids=JSON.parse(localS
  for(const browser of ids.filter(x=>uuid.test(x)))audienceQueue=audienceQueue.then(async()=>{if(await requestDetail('/api/rx/delete',{browser})){try{const p=JSON.parse(localStorage.getItem(audienceDeleteKey)||'[]');localStorage.setItem(audienceDeleteKey,JSON.stringify(p.filter(x=>x!==browser)))}catch{}}});
 }
 function audienceSave(yes){let current=audienceId();if(yes&&!current&&enabled&&navigator.globalPrivacyControl!==true){try{localStorage.setItem(audienceKey,crypto.randomUUID());audienceCount()}catch{}}else if(!yes&&current){audienceSent=false;try{localStorage.removeItem(audienceKey);const p=JSON.parse(localStorage.getItem(audienceDeleteKey)||'[]');localStorage.setItem(audienceDeleteKey,JSON.stringify([...new Set([...p,current])]))}catch{}audienceFlush()}}
+function openPrivacy(){
+ const existing=document.getElementById('remena-privacy-settings');if(existing?.open)return;
+ const el=(tag,cls)=>{const a=document.createElement(tag);if(cls)a.className=cls;return a};
+ const d=el('dialog','remena-profile-dialog');d.id='remena-privacy-settings';d.setAttribute('aria-labelledby','remena-privacy-title');
+ d.style.maxHeight='min(80dvh,620px)';d.style.overflowY='auto';d.style.overscrollBehavior='contain';
+ const form=el('form'),title=el('h2'),intro=el('small');title.id='remena-privacy-title';title.textContent='Privacitat';intro.textContent='Les preferències es desen al moment. El joc funciona igual amb qualsevol opció.';
+ const add=(name,description,checked,disabled,change)=>{
+  const label=el('label','share-choice'),box=el('input'),note=el('small');box.type='checkbox';box.checked=checked;box.disabled=disabled;label.append(box,document.createTextNode(' '+name));note.textContent=description;box.addEventListener('change',()=>{change(box.checked);if(navigator.globalPrivacyControl===true&&!box.checked)box.disabled=true});form.append(label,note);
+ };
+ const gpc=navigator.globalPrivacyControl===true;
+ form.append(title,intro);
+ add('Recompte anònim de visites i xarxes', 'Comptem visites, tipus de dispositiu i xarxes aproximades. La IP s’incorpora a un resum del dia sense desar IPs ni identificadors; totals 30 dies. Desmarca per aturar el recompte bàsic. No afecta el joc ni les opcions voluntàries.',basicAllowed(),gpc,setBasic);
+ add('Mostra’m a l’activitat de Remena! (opcional)',(alias?'':'Desa primer un àlies si vols activar-ho. ')+'Només si ho actives, l’administrador veurà l’àlies, les hores, els jocs i el tipus de dispositiu durant 30 dies. Desmarca per esborrar els detalls.',Boolean(profile),!alias||(gpc&&!profile),yes=>persist(alias,yes));
+ add('Comptar navegadors i xarxes (opcional)','Si ho acceptes, un codi aleatori i la IP es converteixen al servidor en codis diferents cada dia. No es desa la IP ni es vincula amb l’àlies, Ciclocròs o altres dies. Retenció de 30 dies; desmarca per esborrar els detalls.',Boolean(audienceId()),gpc&&!audienceId(),audienceSave);
+ if(gpc){const note=el('small');note.textContent='El navegador envia Global Privacy Control: els recomptes estan aturats.';form.append(note)}
+ const done=el('button');done.type='submit';done.textContent='Fet';form.append(done);d.append(form);document.body.append(d);
+ const focused=document.activeElement,close=()=>{d.close();d.remove();try{focused?.focus()}catch{}};
+ form.addEventListener('submit',e=>{e.preventDefault();close()});d.addEventListener('cancel',e=>{e.preventDefault();close()});
+ d.showModal();
+}
 function controls(container,required,onSave,onCancel){
  const el=(tag,cls)=>{const a=document.createElement(tag);if(cls)a.className=cls;return a};
- const form=el('form'),title=el('h2'),label=el('label'),input=el('input'),msg=el('small'),choice=el('label','share-choice'),opt=el('input'),notice=el('small'),audChoice=el('label','share-choice'),aud=el('input'),audNotice=el('small'),buttons=el('div','profile-buttons'),save=el('button'),remove=el('button');
+ const form=el('form'),title=el('h2'),label=el('label'),input=el('input'),msg=el('small'),buttons=el('div','profile-buttons'),save=el('button'),remove=el('button');
  title.textContent=required?'Com et dius?':'El teu perfil';
  label.textContent='Àlies';input.type='text';input.placeholder='El teu àlies';input.maxLength=24;input.required=true;input.autocomplete='off';input.value=alias;label.append(input);
- opt.type='checkbox';opt.checked=Boolean(profile);choice.append(opt,document.createTextNode(' Mostra’m a l’activitat de Remena! (opcional)'));
- notice.textContent=(required?'':'Recomptes globals anònims per dia, joc, modalitat i tipus de dispositiu. L’àlies es desa al navegador. ')+ 'Només si ho actives, l’administrador veurà l’àlies, les hores, els jocs i el tipus de dispositiu durant 30 dies. Pots desactivar-ho i esborrar les dades des del perfil.';
- aud.type='checkbox';aud.checked=Boolean(audienceId());audChoice.append(aud,document.createTextNode(' Comptar navegadors i xarxes (opcional)'));
- audNotice.textContent='Si ho acceptes, un codi aleatori i la IP es converteixen al servidor en codis diferents cada dia. No es desa la IP ni es vincula amb l’àlies, Ciclocròs o altres dies. Retenció de 30 dies; desmarca per esborrar els detalls.';
  save.type='submit';save.textContent=required?'Comença a jugar':'Desa';remove.type='button';remove.textContent=required?'Torna al menú':'Esborra el perfil';msg.setAttribute('role','status');
  input.addEventListener('input',()=>{input.setCustomValidity(validAlias(input.value)&&input.value.trim()?'':'Escriu un àlies: lletres, números, espais o _.-.');msg.textContent=''});
- form.addEventListener('submit',e=>{e.preventDefault();if(!validAlias(input.value)||!input.value.trim()){msg.textContent='Escriu un nom o àlies vàlid.';return}persist(input.value,opt.checked);if(!required)audienceSave(aud.checked);onSave()});
+ form.addEventListener('submit',e=>{e.preventDefault();if(!validAlias(input.value)||!input.value.trim()){msg.textContent='Escriu un nom o àlies vàlid.';return}persist(input.value,Boolean(profile));onSave()});
  remove.addEventListener('click',()=>{if(!required){persist('',false);audienceSave(false)}onCancel()});
- buttons.append(save,remove);form.append(title,label,choice,notice);if(!required)form.append(audChoice,audNotice);form.append(msg,buttons);container.append(form);
- return {reset:()=>{input.value=alias;opt.checked=Boolean(profile);aud.checked=Boolean(audienceId());input.setCustomValidity('');msg.textContent=''},input}
+ buttons.append(save,remove);form.append(title,label,msg,buttons);
+ if(!required){const link=el('button','privacy-link');link.type='button';link.textContent='Privacitat';link.style.cssText='justify-self:center;padding:3px 8px;min-height:36px;background:transparent;color:inherit;text-decoration:underline;border:0;box-shadow:none;font-size:12px';link.addEventListener('click',e=>{e.preventDefault();openPrivacy()});form.append(link)}
+ container.append(form);return {reset:()=>{input.value=alias;input.setCustomValidity('');msg.textContent=''},input}
 }
 function requireProfile(onSave,onCancel){
  if(alias){onSave();return}
@@ -160,5 +182,6 @@ window.addEventListener('storage',e=>{if(e.key===profileKey||e.key===detailKey||
 window.addEventListener('online',flushRevoke);
 aggregateVisit();detailVisit();audienceFlush();audienceCount();window.addEventListener('online',audienceFlush);
 document.addEventListener('click',trackExternal);
-window.RemenaTelemetry=Object.freeze({start,finish,abandon,abandonAll,mount,requireProfile,resume});
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-remena-privacy]')){e.preventDefault();openPrivacy()}});
+window.RemenaTelemetry=Object.freeze({start,finish,abandon,abandonAll,mount,requireProfile,resume,openPrivacy});
 })();

@@ -1,5 +1,35 @@
-Mapes: Natural Earth 1:110m, domini públic (https://www.naturalearthdata.com/).
-Banderes: flag-icons (https://github.com/lipis/flag-icons), MIT, llicència següent.
+GeoRepte – Dades geogràfiques (revisió 28-12-2026)
+
+Àmbit: 193 membres de les Nacions Unides i dos estats observadors no membres
+(la Santa Seu, representada territorialment per la Ciutat del Vaticà, i l’Estat de Palestina).
+Fonts: https://research.un.org/en/unmembers/ i https://www.un.org/en/about-us/non-member-states
+Noms i capitals: adaptació lingüística pròpia al català; confrontació amb GeoNames
+https://www.geonames.org/countries/ (GeoNames; llicència CC-BY, https://www.geonames.org/export/).
+Arxiu consultat: https://download.geonames.org/export/dump/countryInfo.txt, 28-12-2026.
+Les fronteres de les preguntes són coincidències bilaterals de GeoNames contrastades
+amb la cartografia Natural Earth; s’eviten enunciats de fronteres discutides, bases militars i
+fronteres d’ultramar ambigües. Font de capitals qualificades a les fitxes corresponents.
+Mapes: Natural Earth 1:50m Admin-0 Countries, 1:50m rivers/lake centerlines i
+1:10m geographical elevation points; domini públic.
+https://www.naturalearthdata.com/about/terms-of-use/
+https://github.com/nvkelso/natural-earth-vector
+https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-rivers-lake-centerlines/
+https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-physical-labels/
+Contorns simplificats amb coordenades reals: es descarten com a proves els països
+massa petits, contorns/disputes sensibles o siluetes amb dispersió geogràfica.
+La representació cartogràfica de facto no implica una posició sobre la sobirania.
+Les preguntes de rius i muntanyes exigeixen punts interiors conservadors, lluny
+de fronteres; els noms són topònims oficials/font o formes catalanes habituals.
+Monuments: fets d’ubicació contrastats amb les fitxes de la Llista del Patrimoni Mundial
+de la UNESCO (https://whc.unesco.org/en/list/), amb URL concreta de font a cada pregunta.
+Enunciats i opcions propis sense ús de fotografies, descripcions o textos de tercers.
+Banderes: flag-icons (https://github.com/lipis/flag-icons), llicència MIT que segueix.
+Algunes banderes visualment gairebé idèntiques s’exclouen com a opcions simultànies;
+Afganistan no es pregunta per la diferència entre la bandera històrica i la de facto.
+Les capitals en transició política, no oficials o ambigües s'exclouen quan no es
+disposa d'una pregunta explícitament qualificada.
+Circuit de Grand Prix Quiz V53 adaptat del projecte original de Josep.
+
 The MIT License (MIT)
 
 Copyright (c) 2013 Panayiotis Lipiridis
@@ -22,4 +52,3 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Circuit de Grand Prix Quiz V53 adaptat del projecte original de Josep.
