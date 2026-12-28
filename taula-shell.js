@@ -6,9 +6,9 @@ if(!container||!landing||window!==window.top||!window.LaTaula)return;
 const base=new URL('./',location.href),routes={
  'brisca-online':'online.html?v=78','brisca-ia':'solo.html?v=63',
  'botifarra-online':'botifarra.html?v=80','botifarra-ia':'botifarra.html?mode=solo&v=80',
- impostor:'impostor.html?v=79',veu:'veu.html?v=79',paraula:'paraula.html?v=79',conquesta:'conquesta.html?v=79',farkle:'farkle.html?v=81',sudoku:'sudoku.html?v=79',memory:'memory.html?v=79','memory-online':'memory-online.html?v=78',flota:'flota.html?v=82','flota-online':'flota.html?mode=online&v=82',qui:'qui.html?v=81','qui-online':'qui.html?mode=online&v=81'
+ impostor:'impostor.html?v=79',veu:'veu.html?v=79',paraula:'paraula.html?v=79',conquesta:'conquesta.html?v=79',farkle:'farkle.html?v=81',sudoku:'sudoku.html?v=79',memory:'memory.html?v=79','memory-online':'memory-online.html?v=78',flota:'flota.html?v=82','flota-online':'flota.html?mode=online&v=82',geo:'georepte.html?v=85','geo-online':'georepte.html?mode=online&v=85',qui:'qui.html?v=81','qui-online':'qui.html?mode=online&v=81'
 };
-const names={'brisca-online':'Brisca en línia','brisca-ia':'Brisca contra la màquina','botifarra-online':'Botifarra en línia','botifarra-ia':'Botifarra contra la màquina',impostor:'L’Impostor',veu:'La Veu al Revés',paraula:'Paraula prohibida',conquesta:'Conquesta',farkle:'Farkle',sudoku:'Sudoku de fruites',memory:'Memory Colibrí','memory-online':'Memory Colibrí en línia',flota:'Enfonsa la flota!','flota-online':'Enfonsa la flota! en línia',qui:'Qui s’amaga?','qui-online':'Qui s’amaga? en línia'};
+const names={'brisca-online':'Brisca en línia','brisca-ia':'Brisca contra la màquina','botifarra-online':'Botifarra en línia','botifarra-ia':'Botifarra contra la màquina',impostor:'L’Impostor',veu:'La Veu al Revés',paraula:'Paraula prohibida',conquesta:'Conquesta',farkle:'Farkle',sudoku:'Sudoku de fruites',memory:'Memory Colibrí','memory-online':'Memory Colibrí en línia',flota:'Enfonsa la flota!','flota-online':'Enfonsa la flota! en línia',geo:'GeoRepte','geo-online':'GeoRepte en línia',qui:'Qui s’amaga?','qui-online':'Qui s’amaga? en línia'};
 let frame=null,activeRoute=null,exitPending=null;
 // Common, game-themed pause/menu sheet. Hosted in the persistent outer document,
 // while its trigger replaces the existing header control in each playable child.
@@ -185,7 +185,7 @@ function requestExit(onAccept=showPortal,warning=null){
  const previous=frame, hooks=childHooks(previous),focused=document.activeElement,childFocus=(()=>{try{return previous.contentDocument?.activeElement}catch{return null}})();let snapshot;
  try{snapshot=hooks?.pause?.()}catch{}
  exitPending={previous,hooks,snapshot,focused,childFocus,onAccept};
- exitDialog.querySelector('#remena-exit-desc').textContent=warning||(activeRoute?.endsWith('-online')||activeRoute==='flota'?'Les partides en línia quedaran desades durant 24 hores. Tornaràs a la pantalla de jocs.':'Tornaràs a la pantalla de jocs. El progrés que no es pugui desar es perdrà.');
+ exitDialog.querySelector('#remena-exit-desc').textContent=warning||((activeRoute?.endsWith('-online')&&activeRoute!=='geo-online')||activeRoute==='flota'?'Les partides en línia quedaran desades durant 24 hores. Tornaràs a la pantalla de jocs.':'Tornaràs a la pantalla de jocs. El progrés que no es pugui desar es perdrà.');
  exitDialog.showModal();exitDialog.querySelector('.no').focus();return true
 }
 function settleExit(accepted){const data=exitPending;if(!data)return;exitPending=null;exitDialog.close();
@@ -196,14 +196,14 @@ exitDialog.querySelector('.no').addEventListener('click',()=>settleExit(false));
 
 function identify(u){
  if(u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return null;
- const n=u.pathname.slice(base.pathname.length);if(n==='online.html')return 'brisca-online';if(n==='solo.html')return 'brisca-ia';if(n==='botifarra.html')return u.searchParams.get('mode')==='solo'?'botifarra-ia':'botifarra-online';if(n==='impostor.html')return 'impostor';if(n==='veu.html')return 'veu';if(n==='paraula.html')return 'paraula';if(n==='conquesta.html')return 'conquesta';if(n==='farkle.html')return 'farkle';if(n==='sudoku.html')return 'sudoku';if(n==='memory.html')return 'memory';if(n==='memory-online.html')return 'memory-online';if(n==='qui.html')return u.searchParams.get('mode')==='online'||u.hash.includes('game=qui')?'qui-online':'qui';if(n==='flota.html')return u.searchParams.get('mode')==='online'||u.hash.includes('game=flota')?'flota-online':'flota';return null
+ const n=u.pathname.slice(base.pathname.length);if(n==='georepte.html')return u.searchParams.get('mode')==='online'||u.hash.includes('geo=')?'geo-online':'geo';if(n==='online.html')return 'brisca-online';if(n==='solo.html')return 'brisca-ia';if(n==='botifarra.html')return u.searchParams.get('mode')==='solo'?'botifarra-ia':'botifarra-online';if(n==='impostor.html')return 'impostor';if(n==='veu.html')return 'veu';if(n==='paraula.html')return 'paraula';if(n==='conquesta.html')return 'conquesta';if(n==='farkle.html')return 'farkle';if(n==='sudoku.html')return 'sudoku';if(n==='memory.html')return 'memory';if(n==='memory-online.html')return 'memory-online';if(n==='qui.html')return u.searchParams.get('mode')==='online'||u.hash.includes('game=qui')?'qui-online':'qui';if(n==='flota.html')return u.searchParams.get('mode')==='online'||u.hash.includes('game=flota')?'flota-online':'flota';return null
 }
 function releaseFrame(f){if(!f)return;if(menuState?.f===f)closeGameMenu(false);try{f.contentWindow?.pauseAudio?.()}catch{}f.remove();window.RemenaTelemetry?.abandonAll()}
 function showPortal(change=true){
  if(exitPending){exitPending=null;exitDialog.close()}
  const old=frame;frame=null;activeRoute=null;releaseFrame(old);
  container.hidden=true;landing.hidden=false;landing.inert=false;document.body.classList.remove('taula-game-open');refreshRecovery();
- if(change){const u=new URL(base);u.searchParams.set('v','83');if(new URL(location.href).searchParams.has('app'))u.searchParams.set('app','1');history.replaceState({taulaHome:true},'',u)}
+ if(change){const u=new URL(base);u.searchParams.set('v','85');if(new URL(location.href).searchParams.has('app'))u.searchParams.set('app','1');history.replaceState({taulaHome:true},'',u)}
 }
 function openGame(route,hash='',change=true,profileChecked=false){
  if(!Object.hasOwn(routes,route))return false;
@@ -216,12 +216,12 @@ function openGame(route,hash='',change=true,profileChecked=false){
  let f=frame=document.createElement('iframe');f.title=names[route];f.allowFullscreen=true;f.setAttribute('allow',route==='veu'?'microphone; fullscreen':route==='qui-online'?'camera; fullscreen':'fullscreen');f.src=u.href;
  f.addEventListener('load',()=>{if(frame!==f)return;try{const current=new URL(f.contentWindow.location.href);if(current.origin===base.origin&&current.pathname===base.pathname){showPortal();return}f.contentWindow.LaTaula?.syncFullscreen();installGameMenu(f,route);window.LaTaula.decoratePortalButtonsIn?.(f.contentDocument)}catch{}});
  container.append(f);
- if(change){const a=new URL(base);a.searchParams.set('v','83');a.searchParams.set('joc',route);a.hash=hash;if(new URL(location.href).searchParams.has('app'))a.searchParams.set('app','1');if(history.state?.taulaGame)history.replaceState({taulaGame:route},'',a);else history.pushState({taulaGame:route},'',a)}
+ if(change){const a=new URL(base);a.searchParams.set('v','85');a.searchParams.set('joc',route);a.hash=hash;if(new URL(location.href).searchParams.has('app'))a.searchParams.set('app','1');if(history.state?.taulaGame)history.replaceState({taulaGame:route},'',a);else history.pushState({taulaGame:route},'',a)}
  return true
 }
 function openLink(href){let u;try{u=new URL(href,base)}catch{return false}const r=identify(u);return r?openGame(r,u.hash,true):false}
 Object.assign(window.LaTaula,{isShell:true,openLink,exitGame:requestExit,requestExit});
 landing.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target==='_blank')return;if(openLink(a.href)){e.preventDefault();e.stopPropagation()}},true);
-window.addEventListener('popstate',()=>{const u=new URL(location.href),r=u.searchParams.get('joc');if(frame&&r!==activeRoute){const back=new URL(base);back.searchParams.set('v','83');back.searchParams.set('joc',activeRoute);try{const current=new URL(frame.contentWindow.location.href);back.hash=current.hash}catch{}if(u.searchParams.has('app'))back.searchParams.set('app','1');history.pushState({taulaGame:activeRoute},'',back);requestExit(()=>{if(r&&Object.hasOwn(routes,r))openGame(r,u.hash,true);else showPortal(true)});return}if(!r||!Object.hasOwn(routes,r)){showPortal(false);return}if(activeRoute!==r)openGame(r,u.hash,false)});
+window.addEventListener('popstate',()=>{const u=new URL(location.href),r=u.searchParams.get('joc');if(frame&&r!==activeRoute){const back=new URL(base);back.searchParams.set('v','85');back.searchParams.set('joc',activeRoute);try{const current=new URL(frame.contentWindow.location.href);back.hash=current.hash}catch{}if(u.searchParams.has('app'))back.searchParams.set('app','1');history.pushState({taulaGame:activeRoute},'',back);requestExit(()=>{if(r&&Object.hasOwn(routes,r))openGame(r,u.hash,true);else showPortal(true)});return}if(!r||!Object.hasOwn(routes,r)){showPortal(false);return}if(activeRoute!==r)openGame(r,u.hash,false)});
 const launch=new URL(location.href),r=launch.searchParams.get('joc');if(r&&Object.hasOwn(routes,r)){history.replaceState({taulaGame:r},'',launch);openGame(r,launch.hash,false)}else {history.replaceState({taulaHome:true},'',launch);refreshRecovery()}
 })();
