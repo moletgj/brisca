@@ -22,7 +22,7 @@
                 el.classList.add('active');
             } else {
                 const navItems = document.querySelectorAll('.nav-item');
-                const indexMap = { 'jugar': 0, 'botiga': 1, 'records': 2, 'ajustos': 3 };
+                const indexMap = { 'jugar': 0, 'botiga': 1, 'records': 2, 'ajustos': 4 };
                 if (navItems[indexMap[tabId]]) navItems[indexMap[tabId]].classList.add('active');
             }
 
@@ -113,6 +113,7 @@
             }
 
             container.innerHTML = content;
+            if(isSettings){const panel=document.createElement('div');panel.className='mc-paper-box mc-audio-card';panel.innerHTML='<div><b>Animacions</b><button type="button" class="mc-switch '+(!document.body.classList.contains('mc-no-motion')?'on':'')+'" role="switch" aria-label="Animacions" aria-checked="'+(!document.body.classList.contains('mc-no-motion'))+'" onclick="mcToggleMotion()"><i></i></button></div><button class="mc-cta green" onclick="mcFullScreen()">⛶ Pantalla completa</button>';container.append(panel)}
         }
 
 
@@ -1002,6 +1003,7 @@
         }
 
         function showRoundIntermission(winnerWasP1) {
+            mcRoundTrail('mc-tournament-trail',5,tournamentState.currentRound-1);
             const winnerName = winnerWasP1 ? currentUser.name : gameState.rival.name;
             const prevRound = tournamentState.currentRound - 1;
             const nextRoundConfig = TOURNAMENT_CONFIGS[tournamentState.mode][tournamentState.currentRound - 1];
@@ -1056,7 +1058,7 @@
         // Each stop is positioned directly on the painted golden path.
         const advTrailX = [360,376,302,332,425,368,246,192,269,413,617,571,335,111,178,520,325,403,258,280,555,369,405,485,520];
         let advResize=null,advScrollFrame=0,advViewportLevel=1,advSize='',advCelebrationTimers=[],advPendingWin=null,advOpenTimer=0;
-        const advReducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const advReducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('mc-no-motion');
         const advMapY = level => (2080-(level-1)*1900/24)/2172;
         const advCurrentLevel = () => Math.min(adventurePath.length,Math.max(1,currentUser.advLevel||1));
         function updateAdventureViewport(){
@@ -1215,7 +1217,7 @@
         function viewLeagueTab(rank) {
             soundManager.play('ui');
             if (!leagueData[rank]) { rank = 'div5'; if (currentUser) { currentUser.leagueRank = 'div5'; saveUsers(); } }
-            currentLeagueView = rank; const tier = leagueData[rank];
+            mcRoundTrail('mc-league-days',5,currentUser.matchesPlayed||0); currentLeagueView = rank; const tier = leagueData[rank];
             ['div5', 'div4', 'div3', 'div2', 'div1'].forEach(r => { const btn = document.getElementById(`tab-${r}`); btn.setAttribute('aria-pressed',String(r === rank)); btn.className = (r === rank) ? 'league-nav-btn active' : 'league-nav-btn'; });
             document.getElementById('league-table-title').innerText = tier.name;
             const rivals = tier.rivals; let standings = [];
@@ -1370,7 +1372,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
             else if (cfg.mode === 'local') goal = "Guanyar a l'amic";
             else if (cfg.subMode === 'time') goal = "Acabar abans del temps";
             else if (cfg.subMode === 'survival') goal = "No perdre totes les vides";
-            document.getElementById('briefing-goal').innerText = goal;
+            document.getElementById('briefing-goal').innerText = goal;document.getElementById('mc-briefing-mode').textContent=goal;
 
             let diff = "Normal";
             if (cfg.type === 'league') diff = "Lliga Pro";
@@ -1410,6 +1412,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
         function startGameFromBriefing() { closeBriefing(); initGame(pendingGameConfig); }
 
         function initGame(cfg) {
+            mcLastQuickConfig=cfg.type==='quick'?JSON.parse(JSON.stringify(cfg)):null; document.getElementById('mc-game-title').textContent=cfg.title||'Memory Colibrí';
             cancelAdventureCelebration();clearBombEffects();
             memEnd(false);memoryToken=memTelemetry('start','memory',cfg.mode==='local'?'local':'solo');
             soundManager.play('start');
@@ -2046,6 +2049,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
         }
 
         function gameOver(reason) {
+            document.getElementById('mc-replay-quick').hidden=!mcLastQuickConfig;
             if(!gameState.active)return;clearBombEffects();for(const id of ['special-card-popup','explosion-overlay','turn-announcer'])document.getElementById(id).style.display='none';document.body.classList.remove('shake-screen');let prize=null,quickRecord=null;if(reason!=='forfeit'){currentUser.completedGames=(currentUser.completedGames||0)+1;prize=starterPrize(currentUser);if(reason==='win'&&gameState.type==='quick'&&gameState.subMode==='classic'&&gameState.mode==='solo'){const size=gameState.boardSize,improved=recordQuickTime(currentUser,size,gameState.playSeconds||0);quickRecord={size,improved}}saveUsers()}gameState.active = false; clearInterval(gameState.timer);clearAllTimeouts();memEnd(reason!=='forfeit');const title = document.getElementById('modal-title'); const msg = document.getElementById('modal-msg'); const btnNext = document.getElementById('btn-next-level'); const btnLeague = document.getElementById('btn-league-return'); document.getElementById('modal-overlay').style.display = 'flex'; btnNext.style.display = 'none'; btnLeague.style.display = 'none'; let confetti = false;
 
             let coinReward = 0;
@@ -2318,6 +2322,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
 
         // --- PROFILE MODAL FUNCTIONS ---
         function openProfileModal() {
+            mcRenderAvatarGrid();
             soundManager.play('ui');
 
             // Update avatar and name
@@ -2687,9 +2692,9 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
 function fitBoard(){
  if(!gameState.active||!gameState.cards.length)return;
  const container=document.getElementById('game-board-container'),board=document.getElementById('game-board'),count=gameState.cards.length;
- const maxW=Math.max(1,container.clientWidth-16),maxH=Math.max(1,container.clientHeight-16),landscape=window.innerWidth>window.innerHeight,gap=maxW<370?4:6;
- let best=null;for(let cols=2;cols<=Math.min(count,landscape?12:6);cols++){const rows=Math.ceil(count/cols),size=Math.min(116,(maxH-gap*(rows-1))/rows,(maxW-gap*(cols-1))/cols);if(size<1)continue;const empty=cols*rows-count;
- const score=size-(empty?Math.min(7,empty*1.6):0)-(landscape?0:Math.abs(cols-config.sizes[gameState.boardSize].cols)*1.25);
+ const maxW=Math.max(1,container.clientWidth-6),maxH=Math.max(1,container.clientHeight-6),landscape=window.innerWidth>window.innerHeight,gap=maxW<370?4:6,ratio=landscape?1:1.24;board.style.setProperty('--mc-card-ratio',ratio);
+ let best=null;for(let cols=2;cols<=Math.min(count,landscape?12:6);cols++){const rows=Math.ceil(count/cols),size=Math.min(124,(maxH-gap*(rows-1))/(rows*ratio),(maxW-gap*(cols-1))/cols);if(size<1)continue;const empty=cols*rows-count;
+ const score=size-(empty?Math.min(7,empty*1.6):0)-(landscape?0:Math.abs(cols-config.sizes[gameState.boardSize].cols)*8);
  if(!best||score>best.score)best={cols,rows,size,score}}
  if(!best)return;const sz=Math.floor(best.size*10)/10;
  board.style.gap=gap+'px';board.style.gridTemplateColumns='repeat('+best.cols+','+sz+'px)';board.style.width=(best.cols*sz+gap*(best.cols-1))+'px';board.style.maxWidth='100%';
@@ -2705,7 +2710,7 @@ function closeGameHelp(){document.getElementById('game-help-modal').style.displa
 window.RemenaExitHooks={pause(){const was=gameState.paused;if(gameState.active)gameState.paused=true;return was},resume(was){gameState.paused=was},cleanup(){memEnd(false);clearAllTimeouts();clearInterval(gameState.timer);gameState.active=false}};
 
 function mcCycleAvatar(step){const idx=avatars.indexOf(currentUser.avatar);currentUser.avatar=avatars[(idx+step+avatars.length)%avatars.length];saveUsers();updateProfileUI();renderSettingsTab()}
-function mcRenderSummary(){const e=id=>document.getElementById(id);if(!e('mc-record-level')||!currentUser)return;const lvl=Math.min(25,currentUser.advLevel||1);e('mc-record-level').textContent='Nivell '+lvl+'/25';e('mc-record-bar').style.width=((lvl-1)/25*100)+'%';e('mc-games-count').textContent=currentUser.completedGames||0;let count=0;for(let m of ['classic','time','survival'])for(let size of ['small','medium','large'])count+=rankRead('mem_rank_'+m+'_'+size).filter(x=>x.name===currentUser.name).length;e('mc-record-count').textContent=count;e('mc-ach-count').textContent=currentUser.unlockedAchievements?.length||0}
+function mcRenderSummary(){const e=id=>document.getElementById(id);if(!e('mc-record-level')||!currentUser)return;const lvl=Math.min(25,currentUser.advLevel||1);e('mc-record-level').textContent='Nivell '+lvl+'/25';e('mc-record-bar').style.width=((lvl-1)/25*100)+'%';e('mc-games-count').textContent=currentUser.completedGames||0;let count=0;for(let m of ['classic','time','survival'])for(let size of ['small','medium','large'])count+=rankRead('mem_rank_'+m+'_'+size).filter(x=>x.name===currentUser.name).length;e('mc-record-count').textContent=count;e('mc-ach-count').textContent=currentUser.unlockedAchievements?.length||0;const times=Object.values(currentUser.bestQuickTimes||{}).filter(x=>x>0);e('mc-best-time').textContent=times.length?formatQuickTime(Math.min(...times)):'—';e('mc-done-levels').textContent=Math.min(25,(currentUser.advLevel||1)-1)}
 
 function mcExit(){try{if(parent!==window&&parent.LaTaula?.requestExit){parent.LaTaula.requestExit();return}}catch{}if(window.LaTaula?.goHome)window.LaTaula.goHome();else location.href='./'}
 // Every secondary menu lives in the same illustrated world as the main game.
@@ -2719,7 +2724,7 @@ for(const box of document.querySelectorAll('.modal-box')){
  const overlay=box.parentElement;overlay.classList.add('mc-scene');
  const header=document.createElement('div');header.className='mc-scene-nav';
  const b=document.createElement('button');b.type='button';b.className='mem-return mc-modal-return';b.dataset.remenaExit='';b.textContent='‹ Remena!';b.setAttribute('aria-label','Torna a Remena');b.onclick=mcExit;
- const brand=document.createElement('img');brand.src='mc-logo-small.webp';brand.alt='Memory Colibrí';header.append(b,brand);
+ const brand=document.createElement('img');brand.src='mc-v95-logo.webp';brand.alt='Memory Colibrí';header.append(b,brand);
  box.prepend(header);
  if(mcSceneArt[overlay.id]){const art=document.createElement('img');art.className='mc-scene-art';art.src=mcSceneArt[overlay.id];art.alt='';header.after(art)}
 }
@@ -2732,3 +2737,33 @@ function mcShowOverview(){
  document.getElementById('ranking-list-tab').innerHTML='<button class="mc-record-row" onclick="switchHofCat(&quot;quick&quot;)"><img src="mc-home-quick.webp" alt=""><span><b>Partida ràpida</b><small>'+times+'</small></span><strong>Tria mida ›</strong></button><button class="mc-record-row" onclick="switchHofCat(&quot;league&quot;)"><img src="mc-home-league.webp" alt=""><span><b>Lliga</b><small>'+esc(leagueData[currentUser.leagueRank||'div5'].name)+'</small></span><strong>'+(currentUser.leaguePoints||0)+' pts</strong></button><button class="mc-record-row" onclick="switchHofCat(&quot;adventure&quot;)"><img src="mc-home-adventure.webp" alt=""><span><b>Aventura</b><small>Nivell més alt</small></span><strong>'+best+'</strong></button>';
 }
 function mcShowChallenges(){switchHofCat('achievements')}
+
+let mcLastQuickConfig=null,mcDuelDevice='local',mcDuelUI='classic';
+function mcReplayQuick(){if(!mcLastQuickConfig)return;const cfg=mcLastQuickConfig;resetToMenu();initGame(cfg)}
+function mcOpenDuelUI(){mcSelectDuelDevice('local');mcSelectDuelUI('classic');document.getElementById('online-mode-choice').showModal()}
+function mcSelectDuelDevice(device){mcDuelDevice=device;document.querySelectorAll('[data-duel-device]').forEach(x=>{x.classList.toggle('selected',x.dataset.duelDevice===device);x.setAttribute('aria-pressed',String(x.dataset.duelDevice===device))});const crazy=document.querySelector('[data-duel-ui="crazy"]');crazy.disabled=device==='online';if(crazy.disabled)mcSelectDuelUI('classic');document.getElementById('mc-duel-device-note').textContent=device==='online'?'Duel clàssic amb un amic, cadascú des del seu mòbil.':'Tria el format del torneig local.'}
+function mcSelectDuelUI(mode){if(mcDuelDevice==='online'&&mode==='crazy')return;mcDuelUI=mode;document.querySelectorAll('[data-duel-ui]').forEach(x=>{x.classList.toggle('selected',x.dataset.duelUi===mode);x.setAttribute('aria-pressed',String(x.dataset.duelUi===mode))})}
+function mcStartDuelUI(){document.getElementById('online-mode-choice').close();if(mcDuelDevice==='online'){document.getElementById('mo-link').click();return}selectTournamentMode(mcDuelUI)}
+function mcRoundTrail(id,total,completed){const el=document.getElementById(id);if(!el)return;el.replaceChildren();for(let i=1;i<=total;i++){const node=document.createElement('span');node.className=i<=completed?'done':i===completed+1?'current':'locked';node.textContent=i<=completed?'★':String(i);node.setAttribute('aria-label','Jornada '+i+(i<=completed?', acabada':''));el.append(node)}}
+function mcRenderAvatarGrid(){const el=document.getElementById('mc-avatar-grid');if(!el||!currentUser)return;el.replaceChildren();for(const av of avatars){const b=document.createElement('button');b.type='button';b.textContent=av;b.setAttribute('aria-label','Avatar '+av);b.setAttribute('aria-pressed',String(currentUser.avatar===av));b.classList.toggle('selected',currentUser.avatar===av);b.onclick=()=>{currentUser.avatar=av;saveUsers();updateProfileUI();document.getElementById('profile-avatar-display').textContent=av;mcRenderAvatarGrid()};el.append(b)}}
+function mcOpenChallenges(btn){switchTab('records',btn);mcShowChallenges()}
+function mcToggleMotion(){const cls='mc-no-motion';const off=document.body.classList.toggle(cls);try{localStorage.setItem('mc-v95-motion',off?'off':'on')}catch{}renderSettingsTab()}
+try{document.body.classList.toggle('mc-no-motion',localStorage.getItem('mc-v95-motion')==='off')}catch{}
+function mcFullScreen(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}catch{}}
+/* The existing ten profile avatar values keep the same storage and identity.
+   Only their display is decorated with the original portrait atlas. Other
+   rival symbols retain the original emoji. */
+const mcAvatarSelectors='#display-avatar,#profile-avatar-display,#p1-avatar-hud,#p2-avatar-hud,#rival-detail-avatar,#champion-avatar,.mc-league-avatar,.mc-user-avatar,.p2-user-avatar,.mc-avatar-big,.avatar-option,#mc-avatar-grid button';
+let mcAvatarFrame=0;
+function mcRefreshAvatars(){
+ mcAvatarFrame=0;
+ for(const el of document.querySelectorAll(mcAvatarSelectors)){
+  const av=Array.from(el.childNodes).filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim();
+  const i=avatars.indexOf(av);
+  if(i>=0){if(el.dataset.mcPortrait!==String(i))el.dataset.mcPortrait=String(i)}
+  else if(el.hasAttribute('data-mc-portrait'))el.removeAttribute('data-mc-portrait');
+ }
+}
+function mcQueueAvatars(){if(!mcAvatarFrame)mcAvatarFrame=requestAnimationFrame(mcRefreshAvatars)}
+new MutationObserver(records=>{if(records.some(r=>{const el=r.target.nodeType===1?r.target:r.target.parentElement;if(el?.closest(mcAvatarSelectors))return true;return Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches(mcAvatarSelectors)||n.querySelector(mcAvatarSelectors)))}))mcQueueAvatars()}).observe(document.body,{subtree:true,childList:true,characterData:true});
+mcQueueAvatars();

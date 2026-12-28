@@ -4,3 +4,23 @@ body{background:linear-gradient(#0b826d22,#063c35aa),url('memory-bg.webp') cente
 @media(orientation:landscape) and (max-height:540px){#play{display:grid;grid-template-columns:26% minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;gap:6px 12px;align-items:start}.scoreboard{float:none;width:100%;grid-column:1;grid-row:1}.turn{float:none;clear:none;width:100%;grid-column:1;grid-row:2;margin:0}.progress{float:none;clear:none;width:100%;grid-column:1;grid-row:3;margin:0}#feedback{float:none;clear:none;width:100%;grid-column:1;grid-row:4;margin:0}#playRetry{float:none;clear:none;grid-column:1;grid-row:5}#board{float:none;width:100%;grid-column:2;grid-row:1/6;max-width:min(100%,calc((100dvh - 65px) * var(--land-ratio,1.2)));margin:0 auto}#board button{min-height:0}footer{padding:0 0 3px}}
 @media(orientation:portrait) and (max-height:650px){header{height:48px}header img{height:38px}main{padding-top:2px}.stage{gap:6px}.hero{height:clamp(85px,19vh,120px)}.sign{padding:7px 14px;font-size:23px}.stage p{font-size:13px}.paper{padding:9px;gap:7px}.paper input{min-height:40px}.paper .gold,.paper .wood{min-height:42px;padding:5px 8px}.sizes button{min-height:42px;font-size:20px}.sizes button span{font-size:10px}}
 .forget{font-size:12px;min-height:34px;background:#563d2aab;border:1px solid #d6b376;color:#ffe8b7;box-shadow:none;padding:4px 8px}#forgetPlay{display:block;margin:6px auto 0}#lobby>.forget{order:10}#lobby>#lobbyBack{order:9}@media(orientation:landscape) and (max-height:540px){#play{grid-template-rows:auto auto auto auto auto 1fr}#board{grid-row:1/7}#forgetPlay{grid-column:1;grid-row:6;margin:0;align-self:start}}
+/* V95 · match the native Memory adventure aesthetic */
+:root{--wood:repeating-linear-gradient(3deg,#fff1 0 1px,transparent 1px 5px),linear-gradient(#a56a32,#63310f);--gold:linear-gradient(#fff5b4,#f9c836 48%,#de9719);--green:linear-gradient(#b8ec55,#5ebc22 38%,#287613);--paper:linear-gradient(145deg,#fff7d9,#efdbad);--rim:#ffcf6a;--shadow:inset 0 0 0 2px #a46b2d,inset 0 1px #fff3bd,0 3px #744011,0 5px 8px #003d4a90}
+body{background:linear-gradient(#00424c11,#00332138),url(memory-bg.webp) center/cover no-repeat fixed}
+header{background:transparent!important;box-shadow:none!important;border:none!important}
+header img{object-fit:contain;mask-image:none!important;max-width:180px!important;height:66px!important;filter:drop-shadow(0 3px #073f3b77)}
+.sign,.wood,header button{background:var(--wood)!important;color:#fff4bc!important;border:2px solid var(--rim)!important;box-shadow:var(--shadow)!important;border-radius:12px!important;font-weight:900}
+.gold{background:var(--gold)!important;color:#563610!important;border:2px solid #fff091!important;box-shadow:var(--shadow)!important;border-radius:13px!important;font-weight:900}
+.paper{background:var(--paper)!important;border:2px solid var(--rim)!important;border-radius:16px!important;box-shadow:var(--shadow)!important;color:#513019!important}
+.lobby-players{display:flex;align-items:center;justify-content:center;gap:8px;width:min(100%,400px);margin:0 auto}
+.lobby-players>div{flex:1;background:var(--wood);color:#fff3bc;border:2px solid var(--rim);border-radius:11px;padding:4px;text-align:center;min-width:0;box-shadow:var(--shadow)}
+.lobby-players span{display:block;font-size:28px}.lobby-players strong{display:block;overflow:hidden;text-overflow:ellipsis;font-size:13px}.lobby-players>b{color:#ffdc79;text-shadow:0 2px #533017;font-size:18px}
+#lobby .hero{max-height:90px;object-fit:contain}
+#qr{padding:5px!important;background:#fff9dd;border:2px solid #c99c49;border-radius:8px;max-width:155px;margin:auto}
+#qr canvas{max-width:100%;height:auto}
+#play .player{background:var(--wood)!important;color:#fff8ce;border:2px solid var(--rim);box-shadow:var(--shadow)}
+#play .player.active{background:var(--green)!important}
+#board button{border:2px solid #fbd46f!important;box-shadow:0 2px 6px #003b34!important}
+#play .turn{background:var(--green)!important}
+@media(max-height:650px){header img{height:44px!important}#lobby .hero{height:60px!important}}
+@media(orientation:landscape) and (max-height:550px){#lobby .hero{max-height:68px}header img{height:36px!important}}

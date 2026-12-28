@@ -3940,3 +3940,306 @@ button:focus-visible,.mode-card:focus-visible{outline:3px solid #ffe370;outline-
 /* Keep the path and its newly opened node legible while the existing achievement toast completes. */
 body:has(#adventure-roadmap-modal.mc-trail-celebrating) .achievement-toast{top:3px;white-space:nowrap;max-width:95vw;padding:6px 12px;font-size:12px;border-radius:12px;gap:4px}
 body:has(#adventure-roadmap-modal.mc-trail-celebrating) .achievement-toast span{font-size:13px}
+
+/* V95 · Colibrí: one tropical art direction, native controls and actual game state. */
+body.mc-v95{--mc-wood:repeating-linear-gradient(3deg,#fff1 0 1px,transparent 1px 5px),linear-gradient(#a56a32,#63310f);--mc-green:linear-gradient(#bce94a,#65b827 38%,#327d11);--mc-gold:linear-gradient(#fff4a8,#fecd45 48%,#dd9314);--mc-paper:linear-gradient(145deg,#fff6d4,#efdbad);--mc-ink:#513019;--mc-rim:#f6cb68;--mc-depth:inset 0 0 0 2px #9b5b28,inset 0 2px 1px #fff3bd,0 3px 0 #794619,0 6px 12px #062d3590;color:#ffefb9;background:linear-gradient(#00424c11,#00332138),url(memory-bg.webp) center/cover no-repeat fixed}
+body.mc-v95 :is(.mc-home-logo,.mc-small-logo,.mc-map-brand,.mc-league-brand,.mc-scene-nav,.mem-game-brand,.mo-choice-head) img,body.mc-v95 img:is(.mc-small-logo,.mc-map-brand,.mc-league-brand){mask-image:none!important;filter:drop-shadow(0 4px 4px #023431a0)!important;object-fit:contain;object-position:center}
+body.mc-v95 :is(.mc-wood-sign,.mc-wood-heading,.mc-section-sign,.v95-wood-title,.mc-tile-title,.mc-league-ribbon,.mc-name-ribbon,.mc-trail-status,.mc-record-wood,.mc-scene .modal-box>h2,.mc-submenu-bar h2){background:var(--mc-wood)!important;color:#fff4af!important;border:2px solid var(--mc-rim)!important;border-radius:12px!important;box-shadow:var(--mc-depth)!important;text-shadow:0 2px 1px #5a3109!important;letter-spacing:.015em}
+body.mc-v95 :is(.mc-cta,.btn-game.btn-action,.btn-profile-action.btn-switch-user,#mc-start-duel){border:2px solid #ffde81!important;background:var(--mc-green)!important;color:#fffbe2!important;box-shadow:var(--mc-depth)!important;text-shadow:0 2px 1px #265113;font-weight:900;border-radius:14px!important}
+body.mc-v95 :is(#mc-quick-start,#mc-start-duel,.v95-gold){background:var(--mc-gold)!important;color:#533711!important;text-shadow:0 1px #fff7c0}
+body.mc-v95 :is(.btn-game.btn-neutral,.btn-game.btn-cancel,.btn-profile-action.btn-close-profile,.mc-deck-back,.mem-return,.mo-choice-back){background:var(--mc-wood)!important;color:#fff4cf!important;border:2px solid var(--mc-rim)!important;box-shadow:var(--mc-depth)!important;border-radius:10px!important;font-weight:800;text-shadow:0 1px #41230e}
+body.mc-v95 :is(.mc-paper-box,.mc-side-card,.mc-briefing-paper,.next-round-preview,.mc-passport-stats,.mc-trophy-details,.mc-help-chapter,.mc-record-row,.mc-medals>div,.mc-quick-option,.mc-deck-inspector,.mc-help-entry,.season-classification){background:var(--mc-paper)!important;color:var(--mc-ink)!important;border:2px solid #e9b65b!important;box-shadow:0 3px 0 #a0602990,0 5px 9px #0e454670!important;border-radius:14px!important}
+body.mc-v95 #main-header{gap:5px;padding:4px 5px;height:53px;min-height:53px;max-width:570px;margin:auto;background:transparent!important;box-shadow:none!important;border:none!important}
+body.mc-v95 #main-header .profile-pill{background:var(--mc-wood)!important;border:2px solid var(--mc-rim)!important;border-radius:13px!important;color:#fff4c9!important;box-shadow:var(--mc-depth);padding:3px 6px;min-width:0}
+body.mc-v95 #main-header .pill-avatar{width:34px;height:34px;border:2px solid #edc05b;background:radial-gradient(#ffeb9e,#ad7b28)}
+body.mc-v95 #main-header .pill-sub{color:#ffe49e}
+body.mc-v95 #main-header .mem-return{padding:5px;max-width:100px;min-height:36px;font-size:12px}
+body.mc-v95 #bottom-nav{background:linear-gradient(#5e321d,#3a1a0e)!important;border:2px solid var(--mc-rim)!important;box-shadow:0 -3px 15px #053728aa;border-radius:17px 17px 0 0!important;gap:3px;max-width:620px;margin-inline:auto;padding:5px 4px max(3px,env(safe-area-inset-bottom))!important;min-height:58px}
+body.mc-v95 #bottom-nav .nav-item{flex:1;min-width:0;color:#fff3bf!important;border:1px solid #b67a34;border-radius:9px!important;background:var(--mc-wood);padding:3px 1px;font-size:10px!important;box-sizing:border-box;font-family:inherit;text-shadow:0 1px #57300f}
+body.mc-v95 #bottom-nav .nav-item.active{background:var(--mc-green)!important;border:2px solid #ffdd70;box-shadow:0 0 8px #f4e97850}
+body.mc-v95 #bottom-nav .nav-item i img{width:30px;height:30px;object-fit:contain;mask-image:none!important}
+body.mc-v95 #tab-jugar.active{display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:4px 9px!important;max-width:580px;width:100%;height:100%;box-sizing:border-box}
+body.mc-v95 .mc-home-logo{height:clamp(110px,29vh,235px)!important;width:100%;flex:0 1 auto;min-height:82px;margin:0!important}
+body.mc-v95 .mc-home-logo img{height:100%!important;width:100%!important;max-width:100%!important}
+body.mc-v95 .mc-home-tiles{width:100%;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(88px,1fr));gap:10px!important;flex:1;min-height:0;margin:0!important;max-height:430px}
+body.mc-v95 .mc-home-tiles .mode-card{display:flex!important;flex-direction:column;position:relative;overflow:visible!important;min-height:0!important;max-height:none!important;margin:0!important;padding:4px!important;border:3px solid #ffc95e!important;border-radius:17px!important;background:linear-gradient(#176e3a,#075845)!important;box-shadow:var(--mc-depth)!important;isolation:isolate}
+body.mc-v95 .mc-home-tiles .mode-card::before,body.mc-v95 .mc-home-tiles .mode-card::after{display:none!important}
+body.mc-v95 .mc-tile-art{flex:1;min-height:0;width:100%;overflow:hidden;border-radius:11px 11px 5px 5px;background:#1f7459}
+body.mc-v95 .mc-tile-art img{width:100%;height:125%;object-fit:cover;object-position:center top;mask-image:none!important;display:block}
+body.mc-v95 .mc-tile-title{position:relative;width:calc(100% + 6px);margin:-7px -3px 0;z-index:2;display:block;font:900 clamp(14px,4.2vw,21px)/1.4 system-ui;padding:1px;box-sizing:border-box}
+body.mc-v95 .mc-tile-foot{display:flex;flex-direction:column;color:#fff6ce;text-shadow:0 1px #023d32;font-weight:800;font-size:11px;min-height:16px;justify-content:center;gap:2px;margin-top:3px}
+body.mc-v95 .mc-credit{font-size:9px;color:#ffe9b7;margin:2px auto}
+body.mc-v95 .mc-small-logo{height:70px!important;max-width:220px!important;margin:0 auto!important}
+body.mc-v95 .mc-section-sign{width:80%;max-width:440px;margin:3px auto 10px!important;min-height:36px;font-size:23px}
+body.mc-v95 .mc-section-sign img{height:33px;width:33px;object-fit:contain;mask-image:none!important}
+body.mc-v95 .mc-quick-option{display:grid!important;grid-template-columns:30% 1fr auto!important;align-items:center;gap:5px;text-align:left;padding:4px!important;min-height:65px!important}
+body.mc-v95 .mc-quick-option.selected{background:linear-gradient(#e9f798,#bdd15a)!important;border:3px solid #ffe788!important;box-shadow:0 0 0 2px #57972d,0 4px 8px #0d5f31}
+body.mc-v95 .mc-quick-illustration{overflow:hidden;display:block;height:56px;border-radius:8px}
+body.mc-v95 .mc-quick-illustration img{height:100%!important;width:200%!important;object-fit:cover!important;object-position:left center!important;max-width:none!important}
+body.mc-v95 .mc-size-options button,body.mc-v95 .league-nav-btn,body.mc-v95 .rank-tab,body.mc-v95 .mc-record-switch button,body.mc-v95 .mc-settings-tabs button{background:var(--mc-wood)!important;color:#fff2c2!important;border:2px solid var(--mc-rim)!important;box-shadow:0 2px #855022;border-radius:10px!important}
+body.mc-v95 :is(.mc-size-options button.selected,.league-nav-btn.active,.rank-tab.active,.mc-record-switch button.selected,.mc-settings-tabs button.selected){background:var(--mc-gold)!important;color:#4f3518!important;box-shadow:0 0 7px #ffde65}
+body.mc-v95 #online-mode-choice{background:linear-gradient(#0b826d11,#06574b22),url(memory-bg.webp) center/cover!important;padding:8px 12px}
+body.mc-v95 .v95-duel-layout{width:min(100%,480px);margin:auto;min-height:100%;display:grid;grid-template-rows:auto auto minmax(100px,1fr) auto auto auto auto;gap:7px;align-content:center;text-align:center;padding:3px}
+body.mc-v95 .v95-wood-title{margin:0 auto;padding:5px 25px;font-size:25px}
+body.mc-v95 .v95-duel-layout .mo-choice-hero{height:clamp(100px,23vh,210px);width:100%;object-fit:contain;mask-image:none}
+body.mc-v95 .v95-duel-devices,body.mc-v95 .v95-duel-modes{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+body.mc-v95 :is(.v95-choice,.v95-duel-card){position:relative;background:var(--mc-paper);border:2px solid var(--mc-rim);border-radius:13px;color:var(--mc-ink);box-shadow:var(--mc-depth);font-weight:850;font-size:15px;min-height:43px;padding:5px}
+body.mc-v95 .v95-choice span{display:inline-block;margin-right:2px}body.mc-v95 .v95-duel-card img{height:clamp(65px,12vh,110px);width:100%;object-fit:contain;display:block}
+body.mc-v95 :is(.v95-choice,.v95-duel-card).selected{border:3px solid #fff4a2;background:linear-gradient(#d6f36f,#8cbd3a);box-shadow:0 0 0 2px #4ba428,0 0 12px #edf69b80}
+body.mc-v95 :is(.v95-choice,.v95-duel-card) i{display:none}body.mc-v95 :is(.v95-choice,.v95-duel-card).selected i{display:block;position:absolute;right:4px;top:3px;background:#418d25;color:white;border-radius:50%;width:18px;height:18px;font-size:12px}
+body.mc-v95 .v95-duel-card:disabled{opacity:.5;filter:grayscale(.7)}
+body.mc-v95 #mc-duel-device-note{margin:0;font-size:12px;font-weight:700;color:#fff4d2;text-shadow:0 1px #073e2c}
+body.mc-v95 .mc-map-brand,body.mc-v95 .mc-league-brand{height:58px;width:100%;max-width:180px;justify-self:center}
+body.mc-v95 .mc-adventure-page{grid-template-rows:58px auto auto minmax(0,1fr) auto!important;gap:5px!important}
+body.mc-v95 .mc-adventure-page .mc-adventure-sign{max-height:48px;object-fit:contain}
+body.mc-v95 .mc-trail-status{padding:5px 8px!important}
+body.mc-v95 .mc-league-page{gap:4px!important;overflow:auto}
+body.mc-v95 .mc-league-page .mc-league-sign{height:45px!important;object-fit:contain}
+body.mc-v95 .mc-league-page .mc-arena-art{display:none!important}
+body.mc-v95 .mc-league-ribbon{margin:1px auto;padding:3px 14px;min-height:24px}
+body.mc-v95 .league-nav{gap:4px}
+body.mc-v95 .mc-round-trail{display:flex;justify-content:center;gap:8px;align-items:center;position:relative;margin:6px auto;width:90%}
+body.mc-v95 .mc-round-trail::before{content:'';position:absolute;height:4px;left:8%;right:8%;background:linear-gradient(#b38a47,#75481d);z-index:0}
+body.mc-v95 .mc-round-trail span{display:grid;place-items:center;z-index:1;width:29px;height:29px;border:2px solid #d5b36c;border-radius:50%;background:#7d7969;color:#fff8de;font-weight:900;box-shadow:0 2px #52391b}
+body.mc-v95 .mc-round-trail .done{background:var(--mc-green);color:#fff3aa}body.mc-v95 .mc-round-trail .current{background:var(--mc-gold);color:#6b3910;box-shadow:0 0 10px #ffe875}
+body.mc-v95 .mc-league-page .league-table{background:var(--mc-paper)!important;color:#523519!important;border:2px solid #e7b454;border-radius:12px;overflow:hidden}
+body.mc-v95 .league-table th{background:var(--mc-wood)!important;color:#fff0c4!important}
+body.mc-v95 .league-table td{border-bottom:1px solid #d4ae6e!important}
+body.mc-v95 .mc-briefing-paper{padding:10px;margin:5px auto;width:min(100%,430px)}
+body.mc-v95 .mc-briefing-mode{font-size:18px;color:#2f6822;margin:0 0 8px;text-align:center}
+body.mc-v95 .mc-example-cards{display:flex;justify-content:center;align-items:center;gap:7px;margin:8px auto 0}
+body.mc-v95 .mc-example-cards img{height:50px;width:38px;object-fit:cover;border:2px solid #d9a854;border-radius:6px;box-shadow:0 3px 6px #53331e50}
+body.mc-v95 #game-interface{background:linear-gradient(#0b526617,#072c324d),url(memory-bg.webp) center/cover!important}
+body.mc-v95 .mem-game-brand{display:flex!important;justify-content:center;align-items:center;gap:3px;height:65px!important;min-height:0!important;width:100%;margin:0!important}
+body.mc-v95 .mem-game-brand img{height:100%!important;width:125px!important}
+body.mc-v95 #mc-game-title{font-size:15px;font-weight:900;color:#fff2b0;text-shadow:0 2px #18360f}
+body.mc-v95 .hud-top{background:transparent!important;gap:3px!important;padding:3px!important;border:none!important}
+body.mc-v95 :is(.score-display,#hud-timer,.mem-pair-box,.stat-item,.player-card){background:var(--mc-wood)!important;border:2px solid #f4ce71!important;box-shadow:0 2px #703c16!important;color:#fff2af!important;border-radius:10px!important}
+body.mc-v95 .player-card.active{background:var(--mc-green)!important;box-shadow:0 0 10px #f8e98b}
+body.mc-v95 .game-board-container{background:transparent!important;box-shadow:none!important;border:0!important;padding:2px!important}
+body.mc-v95 .card-face{border:2px solid #ffca65!important;border-radius:9px!important;box-shadow:0 3px 3px #00342d9c}
+body.mc-v95 .card-front{background:radial-gradient(#fff6d4,#dcb961)!important}
+body.mc-v95 .card-back{background-color:#0a815b!important}
+body.mc-v95 .card.matched .card-face{box-shadow:0 0 8px #fff480 inset,0 0 8px #f4cf4c}
+body.mc-v95 .mem-game-footer button{background:var(--mc-wood)!important;color:#fff0c8!important;border:2px solid #f5cb6b!important;border-radius:10px;padding:4px 12px!important;font-weight:800}
+body.mc-v95 #turn-announcer{background:var(--mc-green)!important;border:2px solid var(--mc-rim)!important;color:#fff8d5!important;box-shadow:0 2px #4c4515!important}
+body.mc-v95 #shop-container-tab{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;width:94%!important}
+body.mc-v95 #shop-container-tab>*{border:2px solid #eac15e!important;background:var(--mc-paper)!important;color:#503019!important;box-shadow:var(--mc-depth)!important;border-radius:15px!important}
+body.mc-v95 .mc-record-row{width:100%!important}
+body.mc-v95 .mc-medals>div{padding:8px 4px!important}
+body.mc-v95 .mc-medals>div strong{color:#926415}
+body.mc-v95 #settings-container-tab{padding:4px!important;width:min(94%,510px)!important;background:none!important}
+body.mc-v95 .mc-audio-card>*{color:var(--mc-ink)}
+body.mc-v95 .mc-avatar-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+body.mc-v95 .mc-avatar-grid button{border:2px solid #c99d54;border-radius:12px;background:linear-gradient(#fff5d5,#e3c88a);font-size:28px;min-height:42px}
+body.mc-v95 .mc-avatar-grid button.selected{border:3px solid #ffc247;background:#bad965;box-shadow:0 0 5px #507d2c}
+body.mc-v95 .mc-avatar-grid-panel{padding:7px;width:100%;box-sizing:border-box;margin:4px auto;color:#583819}
+body.mc-v95 .mc-avatar-grid-panel h3{margin:2px 0 6px}
+body.mc-v95 .mc-scene .modal-box{background:transparent!important;border:0!important;box-shadow:none!important}
+body.mc-v95 .mc-scene-nav{width:100%;min-height:38px!important;margin:0 auto 4px}
+body.mc-v95 .mc-scene-nav img{height:46px!important;max-width:140px!important}
+body.mc-v95 .mc-scene-art{mask-image:none!important}
+body.mc-v95 #exit-modal{background:#092c2b9e!important;backdrop-filter:blur(2px);align-items:center!important;justify-content:center!important}
+body.mc-v95 #exit-modal .modal-box{background:var(--mc-wood)!important;border:3px solid #ffdb7b!important;box-shadow:var(--mc-depth)!important;border-radius:22px!important;width:min(88%,410px)!important;height:auto!important;max-height:90%!important;padding:13px!important;color:#fff3bd!important}
+body.mc-v95 #exit-modal .mc-scene-nav,body.mc-v95 #exit-modal .mc-scene-art{display:none!important}
+body.mc-v95 #exit-modal .modal-box>div:not(.mc-scene-nav){flex-direction:column;gap:7px!important}
+body.mc-v95 #exit-msg{color:#fff4ca!important;margin:8px auto!important}
+body.mc-v95 #exit-modal .btn-game{width:100%;margin:3px auto!important}
+body.mc-v95 #modal-overlay .mem-result-stats{background:var(--mc-paper)!important;color:var(--mc-ink)!important;border:2px solid var(--mc-rim)!important}
+body.mc-v95 #modal-overlay #modal-msg{color:#fff1c8!important;text-shadow:0 1px #164c36}
+body.mc-v95 #mc-replay-quick[hidden]{display:none!important}
+body.mc-v95.mc-no-motion *:not(.mc-bomb-flash):not(.mc-bomb-fx){animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+@media(max-height:650px) and (orientation:portrait){
+ body.mc-v95 #main-header{height:45px;min-height:45px}body.mc-v95 #bottom-nav{min-height:52px;padding-top:3px!important}body.mc-v95 .mc-home-logo{height:clamp(95px,25vh,154px)!important}body.mc-v95 .mc-home-tiles{gap:8px!important}body.mc-v95 .mc-small-logo{height:45px!important}body.mc-v95 .mc-map-brand,body.mc-v95 .mc-league-brand{height:38px}body.mc-v95 .mc-adventure-page{grid-template-rows:38px auto auto minmax(0,1fr) auto!important}body.mc-v95 .mc-quick-option{min-height:54px!important}body.mc-v95 .mc-quick-illustration{height:48px}body.mc-v95 .mem-game-brand{height:42px!important}body.mc-v95 .mem-game-brand img{width:85px!important}body.mc-v95 .mc-avatar-grid button{min-height:35px;font-size:22px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ body.mc-v95 #tab-jugar.active{display:grid!important;grid-template-columns:minmax(0,32%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;max-width:800px;align-items:center;gap:7px}
+ body.mc-v95 .mc-home-logo{height:100%!important;grid-row:1;grid-column:1}body.mc-v95 .mc-home-tiles{grid-row:1;grid-column:2;height:100%;min-height:0;gap:7px!important}body.mc-v95 .mc-credit{grid-column:1/-1}
+ body.mc-v95 .v95-duel-layout{width:min(100%,740px);grid-template-columns:34% 1fr;grid-template-rows:auto auto auto auto auto;gap:5px}
+ body.mc-v95 .v95-duel-layout .mo-choice-head{grid-column:1/-1}
+ body.mc-v95 .v95-duel-layout .mo-choice-hero{grid-column:1;grid-row:2/6;height:100%;max-height:230px}
+ body.mc-v95 .v95-duel-layout :is(.v95-wood-title,.v95-duel-devices,.v95-duel-modes,#mc-duel-device-note,#mc-start-duel){grid-column:2}
+ body.mc-v95 .v95-duel-card img{height:60px}
+ body.mc-v95 .mc-adventure-page{grid-template-columns:32% 1fr!important;grid-template-rows:45px auto 1fr auto!important}
+ body.mc-v95 .mc-adventure-page .mc-map-brand{grid-column:1;grid-row:1;height:42px}
+ body.mc-v95 .mc-adventure-page .mc-adventure-sign{grid-column:1;grid-row:2}
+ body.mc-v95 .mc-adventure-page .mc-trail-status{grid-column:1;grid-row:3;align-self:start}
+ body.mc-v95 .mc-adventure-page #adventure-grid{grid-column:2;grid-row:1/5}
+ body.mc-v95 .mc-adventure-page #adventure-continue-btn{grid-column:1;grid-row:4}
+ body.mc-v95 .mc-league-brand{display:none}
+ body.mc-v95 .mem-game-brand{display:none!important}
+ body.mc-v95 #exit-modal .modal-box{width:330px!important}
+}
+/* Final visual comparison pass: tighter spacing, readable labels, true responsive layouts. */
+body.mc-v95 .mc-quick-list{gap:9px!important;justify-content:center;max-height:350px}
+body.mc-v95 .mc-quick-option{background:radial-gradient(ellipse at 12% 50%,#317a4d,#07525b 80%)!important;color:#fff4bd!important;border:3px solid #e8be62!important;box-shadow:inset 0 0 0 2px #84502b,0 3px 0 #845024,0 4px 8px #063d47a0!important;grid-template-columns:34% 1fr 25px!important;min-height:75px!important}
+body.mc-v95 .mc-quick-option.selected{background:radial-gradient(ellipse at left,#91c229,#1d7b40 60%,#0b5b40)!important;border-color:#ffe889!important;box-shadow:0 0 0 2px #f0bf3e,0 0 12px #fff39888!important}
+body.mc-v95 .mc-quick-option strong{font:900 clamp(17px,5vw,25px)/1.1 MenaDisplay,Georgia,serif;text-shadow:0 2px #0e392a}
+body.mc-v95 .mc-quick-option i{width:24px;height:24px;display:grid;place-items:center;border:2px solid #eac464;border-radius:50%;font-size:0;background:#0d3432}
+body.mc-v95 .mc-quick-option.selected i{font-size:16px;background:var(--mc-gold);color:#4b3b0c}
+body.mc-v95 .mc-quick-option.selected::after{display:none!important}
+body.mc-v95 .mc-quick-illustration{height:100%;min-height:45px}
+body.mc-v95 .mc-quick-illustration img{width:220%!important;object-fit:cover!important;object-position:left center!important}
+body.mc-v95 .mc-size-panel h3{background:var(--mc-wood)!important;color:#fff2ba!important;border:2px solid #eec45d!important;font-size:15px!important;padding:4px 12px!important;box-shadow:0 2px #845029}
+body.mc-v95 .mc-size-panel{background:transparent!important;box-shadow:none!important;border:none!important}
+body.mc-v95 .mc-size-panel p{color:#fff4cb!important;text-shadow:0 1px #073e2c;font-weight:700}
+body.mc-v95 .mc-size-options button b{font-size:21px}
+body.mc-v95 .v95-duel-layout{grid-template-rows:auto auto auto auto auto auto auto;align-content:space-evenly;gap:8px;min-height:calc(100% - 5px)}
+body.mc-v95 .v95-duel-layout .mo-choice-hero{height:clamp(125px,30vh,250px)}
+body.mc-v95 .v95-duel-layout :is(.v95-choice,.v95-duel-card){background:radial-gradient(ellipse at 30% 20%,#2d8d5a,#084b51)!important;color:#fff3c9!important;text-shadow:0 2px #153d25;font-size:clamp(15px,4vw,20px)}
+body.mc-v95 .v95-duel-layout :is(.v95-choice,.v95-duel-card).selected{background:var(--mc-wood)!important;border-color:#ffef83!important;box-shadow:0 0 0 2px #f6be3d,0 0 12px #ffe05b}
+body.mc-v95 .v95-duel-card b{display:block;background:var(--mc-wood);padding:3px;border:1px solid #edc46f;border-radius:8px}
+body.mc-v95 .v95-duel-card img{height:clamp(74px,14vh,130px)}
+body.mc-v95 .v95-wood-title{font:900 clamp(22px,6vw,32px)/1.15 MenaDisplay,Georgia,serif}
+body.mc-v95 .mc-tile-title{font-family:MenaDisplay,Georgia,serif;line-height:1.35;font-size:clamp(16px,4.7vw,22px)}
+body.mc-v95 .mc-home-tiles{gap:9px!important;grid-template-rows:repeat(2,minmax(0,1fr));align-content:stretch;max-height:none;align-items:stretch}
+body.mc-v95 .mc-home-tiles .mode-card{height:100%!important}
+body.mc-v95 .mc-tile-art img{height:117%}
+body.mc-v95 .mc-trail-caption :is(strong,small),body.mc-v95 .mc-trail-hint{color:#fff3c5!important;text-shadow:0 1px #4f3214}
+body.mc-v95 #adventure-roadmap-modal .mc-map-brand{grid-area:1/1}
+body.mc-v95 #adventure-roadmap-modal .mc-adventure-sign{grid-area:2/1}
+body.mc-v95 #adventure-roadmap-modal .mc-trail-status{grid-area:3/1}
+body.mc-v95 #adventure-roadmap-modal #adventure-grid{grid-area:4/1}
+body.mc-v95 #adventure-roadmap-modal :is(#adventure-continue-btn,#adv-complete){grid-area:5/1}
+body.mc-v95 #league-table-modal .mc-league-page{overflow-y:auto!important;align-content:start}
+body.mc-v95 #league-action-area{min-height:72px}
+body.mc-v95 #league-action-area .mc-round-trail{margin:4px auto}
+body.mc-v95 .mc-league-page .league-table td{padding:5px 3px}
+body.mc-v95 #rival-profile-modal .modal-box{justify-content:center}
+body.mc-v95 #rival-profile-modal .modal-box .mc-scene-nav{align-self:start;margin-bottom:12px}
+body.mc-v95 .mc-rival-sheet .rival-avatar,body.mc-v95 #rival-detail-avatar{font-size:65px!important;width:100px!important;height:100px!important}
+body.mc-v95 #rival-detail-name{font-size:26px!important}
+body.mc-v95 #rival-profile-modal .modal-box{gap:13px!important}
+body.mc-v95 .mc-league-page .mc-league-brand{height:50px}
+body.mc-v95 .mc-quick-page .mc-wood-sign{font:900 clamp(18px,5.6vw,28px)/1.2 MenaDisplay,Georgia,serif;padding:5px 18px}
+@media(max-height:650px) and (orientation:portrait){
+ body.mc-v95 .mc-quick-option{min-height:55px!important}
+ body.mc-v95 .mc-quick-option strong{font-size:17px}
+ body.mc-v95 .mc-quick-list{gap:4px!important}
+ body.mc-v95 .mc-quick-option i{width:20px;height:20px}
+ body.mc-v95 .mc-size-options button b{font-size:18px}
+ body.mc-v95 .v95-duel-layout .mo-choice-hero{height:clamp(100px,24vh,140px)}
+ body.mc-v95 .v95-duel-card img{height:65px}
+ body.mc-v95 .mc-league-page .mc-league-brand{display:none}
+ body.mc-v95 #league-action-area{min-height:64px}
+ body.mc-v95 .mc-league-page .league-table td{padding:3px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ body.mc-v95 .v95-duel-layout{grid-template-rows:auto auto auto auto auto auto;align-content:center}
+ body.mc-v95 .v95-duel-card img{height:55px}
+ body.mc-v95 .v95-duel-layout .mo-choice-hero{height:100%;max-height:230px}
+ body.mc-v95 .mc-quick-option{min-height:50px!important}
+ body.mc-v95 .mc-quick-option strong{font-size:16px}
+ body.mc-v95 .mc-home-tiles{max-height:100%}
+ body.mc-v95 .mc-home-tiles .mode-card{overflow:hidden!important}
+ body.mc-v95 #adventure-roadmap-modal .mc-map-brand{grid-area:1/1}
+ body.mc-v95 #adventure-roadmap-modal .mc-adventure-sign{grid-area:2/1}
+ body.mc-v95 #adventure-roadmap-modal .mc-trail-status{grid-area:3/1}
+ body.mc-v95 #adventure-roadmap-modal #adventure-grid{grid-area:1/2/5/3}
+ body.mc-v95 #adventure-roadmap-modal :is(#adventure-continue-btn,#adv-complete){grid-area:4/1}
+ body.mc-v95 #briefing-modal .modal-box{width:min(96%,820px)!important;display:grid!important;grid-template-columns:34% minmax(0,1fr);grid-template-rows:auto auto auto auto auto;align-content:center;align-items:center;gap:4px 12px;overflow:auto}
+ body.mc-v95 #briefing-modal .mc-scene-nav{grid-column:1/-1}
+ body.mc-v95 #mc-briefing-art{grid-column:1;grid-row:2/5;max-height:180px!important;width:100%;object-fit:contain}
+ body.mc-v95 #briefing-modal :is(#briefing-title,#briefing-subtitle,.mc-briefing-paper){grid-column:2;margin:0!important;width:100%!important}
+ body.mc-v95 #briefing-modal .mc-briefing-paper{padding:5px!important}
+ body.mc-v95 #briefing-modal .mc-example-cards{display:none}
+ body.mc-v95 #briefing-modal .btn-game{margin:1px auto!important;width:100%}
+ body.mc-v95 #shop-container-tab{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+body.mc-v95 #main-header :is(.pill-name,.pill-sub,#display-coins){color:#fff4bb!important;text-shadow:0 1px #492807;font-weight:850}
+body.mc-v95 #setup-modal .mc-quick-list .mc-quick-option{background:radial-gradient(ellipse at 10% 45%,#337e4d,#07525b 80%)!important;color:#fff4bd!important;border:3px solid #e8be62!important}
+body.mc-v95 #setup-modal .mc-quick-list .mc-quick-option.selected{background:radial-gradient(ellipse at left,#91c229,#1d7b40 60%,#0b5b40)!important;border-color:#ffe889!important;box-shadow:0 0 0 2px #f0bf3e,0 0 12px #fff39888!important}
+body.mc-v95 #setup-modal .mc-quick-list .mc-quick-option strong{color:#fff7d1!important;font:900 clamp(17px,5vw,25px)/1.1 MenaDisplay,Georgia,serif;text-shadow:0 2px #0e392a!important}
+body.mc-v95 #setup-modal .mc-size-panel{background:transparent!important;box-shadow:none!important;border:none!important}
+body.mc-v95 #setup-modal .mc-size-panel p{color:#fff9dd!important;background:#063f3da8;padding:3px 6px;border-radius:8px;text-shadow:0 1px #073e2c;font-weight:700}
+body.mc-v95 .mc-tile-foot span,body.mc-v95 .mc-tile-foot{color:#fff5c8!important}
+@media(max-height:650px) and (orientation:portrait){
+ body.mc-v95 #league-table-modal .mc-league-page{gap:2px!important;padding-top:1px!important;padding-bottom:24px!important}
+ body.mc-v95 #league-table-modal .mc-league-sign{height:36px!important}
+ body.mc-v95 #league-table-modal .mc-league-ribbon{font-size:15px!important;min-height:20px!important;padding:1px 9px!important}
+ body.mc-v95 #league-table-modal .league-table td{padding:1px 2px!important}
+ body.mc-v95 #league-table-modal .league-nav-btn{min-height:31px!important}
+ body.mc-v95 #league-table-modal .mc-round-trail span{width:24px;height:24px}
+ body.mc-v95 #league-table-modal #league-action-area{min-height:57px}
+ body.mc-v95 #league-table-modal #league-action-area .mc-cta{min-height:36px}
+ body.mc-v95 #setup-modal .mc-quick-list .mc-quick-option strong{font-size:17px}
+}
+/* V95 high-value fidelity refinement: portrait cards, clear HUD and non-overlapping shop. */
+body.mc-v95 #game-interface{gap:4px;padding:5px 7px!important}
+body.mc-v95 #game-interface .mem-game-brand{height:60px!important;flex-shrink:0;gap:6px;justify-content:center}
+body.mc-v95 #game-interface .mem-game-brand img{width:107px!important;max-width:31%}
+body.mc-v95 #game-interface #mc-game-title{background:var(--mc-wood)!important;border:2px solid #ffd06a!important;color:#fff4bb!important;box-shadow:var(--mc-depth)!important;text-shadow:0 2px #4e2912!important;font:900 clamp(15px,4.4vw,23px)/1.08 MenaDisplay,Georgia,serif!important;max-width:100%;padding:5px 12px!important;margin:0!important}
+body.mc-v95 #game-interface .hud-top{margin:0!important;padding:2px!important;gap:4px;justify-content:space-between}
+body.mc-v95 #game-interface .hud-top :is(#hud-score,#hud-timer,.mem-pair-box){font:900 clamp(14px,4.2vw,20px)/1.1 MenaText,system-ui!important;padding:5px 6px!important;min-height:32px;display:flex;align-items:center;justify-content:center;white-space:nowrap;box-sizing:border-box}
+body.mc-v95 #game-interface .mem-pair-box{flex-direction:column;gap:1px;font-size:10px!important;line-height:1!important;letter-spacing:0}
+body.mc-v95 #game-interface .mem-pair-box b{font-size:clamp(17px,4.8vw,22px)!important}
+body.mc-v95 #game-interface .stats-bar{padding:2px!important;margin:0!important;background:transparent!important;gap:4px}
+body.mc-v95 #game-interface .stats-bar .stat-item{font-size:13px!important;min-height:24px;padding:3px 7px}
+body.mc-v95 #game-interface .progress-container{height:6px!important;min-height:6px;margin:0!important}
+body.mc-v95 #game-interface .game-board-container{padding:3px!important;min-height:0;justify-content:center;align-items:center;flex:1}
+body.mc-v95 #game-board .card{aspect-ratio:1/var(--mc-card-ratio,1.24)!important;min-height:0}
+body.mc-v95 #game-board .card-face{border:3px solid #ffd16b!important;border-radius:11px!important}
+body.mc-v95 #game-board .card-back{background-size:100% 100%!important}
+body.mc-v95 #game-board .card-front img{object-fit:contain!important}
+body.mc-v95 #game-interface .mem-game-footer{margin:0!important}
+body.mc-v95 #profile-modal #profile-name-display{color:#fff3c9!important;text-shadow:0 2px #18352b!important}
+body.mc-v95 #tab-records .mc-detail-counts{display:none!important}
+body.mc-v95 #tab-botiga.active{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto!important;overflow-x:hidden!important;gap:8px!important;padding:5px 9px 18px!important;box-sizing:border-box}
+body.mc-v95 #tab-botiga>.mc-section-sign{display:flex!important;flex:0 0 auto;min-height:39px!important;width:80%!important;margin:0 auto 3px!important}
+body.mc-v95 #tab-botiga #shop-container-tab{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(3,auto)!important;flex:0 0 auto;width:100%!important;height:auto!important;max-height:none!important;margin:0!important;align-self:stretch;gap:8px!important;overflow:visible!important}
+body.mc-v95 #tab-botiga #shop-container-tab .mc-shop-card{height:auto!important;min-height:0!important;display:flex!important;flex-direction:column;overflow:hidden;padding:0!important}
+body.mc-v95 #tab-botiga #shop-container-tab .mc-shop-art{display:flex;flex-direction:column;height:auto!important;aspect-ratio:auto!important;flex:none!important;min-height:0}
+body.mc-v95 #tab-botiga #shop-container-tab .mc-shop-art img{height:auto!important;aspect-ratio:1.65!important;width:100%!important;object-fit:cover!important;object-position:center}
+body.mc-v95 #tab-botiga #shop-container-tab .mc-shop-art b{margin:0!important;padding:4px!important;color:#fff4cd!important;background:var(--mc-wood)!important;border-top:1px solid #e6b95e!important;text-shadow:0 1px #442a13!important}
+body.mc-v95 #tab-botiga #shop-container-tab .mc-shop-price{padding:5px 3px!important;color:#513019!important;font-size:13px!important}
+body.mc-v95 #tab-botiga #shop-container-tab .mc-shop-card.equipped .mc-shop-price{background:var(--mc-green)!important;color:white!important}
+body.mc-v95 #tab-botiga :is(#mc-shop-goal,#mc-shop-preview){position:relative!important;flex:0 0 auto!important;inset:auto!important;margin:0 auto!important;width:100%!important;min-height:0;max-height:none!important;box-sizing:border-box}
+@media(max-height:650px) and (orientation:portrait){
+ body.mc-v95 #game-interface .mem-game-brand{height:43px!important}
+ body.mc-v95 #game-interface .mem-game-brand img{width:82px!important}
+ body.mc-v95 #game-interface .hud-top :is(#hud-score,#hud-timer,.mem-pair-box){font-size:14px!important;padding:3px 4px!important;min-height:29px}
+ body.mc-v95 #game-interface .stats-bar .stat-item{font-size:11px!important;padding:2px 6px;min-height:20px}
+ body.mc-v95 #game-interface .mem-pair-box b{font-size:17px!important}
+ body.mc-v95 #game-board .card-face{border-width:2px!important}
+ body.mc-v95 #tab-botiga #shop-container-tab .mc-shop-art img{aspect-ratio:1.9!important}
+}
+@media(orientation:landscape) and (max-height:550px){
+ body.mc-v95 #game-interface .mem-game-brand{display:none!important}
+ body.mc-v95 #game-interface .hud-top :is(#hud-score,#hud-timer,.mem-pair-box){font-size:14px!important;padding:2px 4px;min-height:26px}
+ body.mc-v95 #game-interface .stats-bar .stat-item{font-size:11px!important;min-height:20px;padding:2px}
+ body.mc-v95 #tab-botiga.active{max-width:900px;gap:5px!important;padding:3px 8px 12px!important}
+ body.mc-v95 #tab-botiga>.mc-section-sign{width:240px!important;min-height:30px!important;height:30px!important}
+ body.mc-v95 #tab-botiga #shop-container-tab{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:auto!important;gap:5px!important}
+ body.mc-v95 #tab-botiga #shop-container-tab .mc-shop-art img{aspect-ratio:1.5!important}
+ body.mc-v95 #tab-botiga #shop-container-tab .mc-shop-art b{font-size:12px!important}
+ body.mc-v95 #tab-botiga #shop-container-tab .mc-shop-price{font-size:10px!important}
+}
+body.mc-v95 .mc-tile-art{background:radial-gradient(ellipse,#237f65,#104b43)}
+body.mc-v95 .mc-tile-art img{height:100%!important;width:100%!important;object-fit:cover!important;object-position:center center!important}
+body.mc-v95 .mc-tile-title{margin:0 -3px!important;font-size:clamp(16px,4.7vw,22px)!important;width:calc(100% + 6px)!important}
+body.mc-v95 .mc-home-tiles .mode-card{overflow:hidden!important;padding:3px!important}
+body.mc-v95 .mc-tile-foot{background:linear-gradient(#216b3c,#155443)!important;border-radius:4px;padding:2px!important}
+@media(orientation:landscape) and (max-height:550px){body.mc-v95 .mc-tile-title{font-size:15px!important}body.mc-v95 .mc-tile-art img{object-fit:contain!important}}
+/* Real art only: exact native avatar values, clean illustrations without baked labels. */
+body.mc-v95 .mc-home-tiles{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;grid-auto-columns:minmax(0,1fr)!important;justify-content:stretch!important;justify-items:stretch!important}
+body.mc-v95 .mc-home-tiles .mode-card{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;justify-self:stretch!important}
+body.mc-v95 .mc-tile-title{box-sizing:border-box!important;max-width:100%!important;width:100%!important;margin:0!important;align-self:stretch!important}
+body.mc-v95 .mc-tile-art{box-sizing:border-box!important;min-width:0!important;max-width:100%!important;flex:1}
+body.mc-v95 #setup-modal .mc-quick-cards img{height:100%!important;width:100%!important;object-fit:contain!important;object-position:center}
+body.mc-v95 #setup-modal .mc-quick-clock{display:flex;align-items:center}
+body.mc-v95 #setup-modal .mc-quick-clock img{height:auto!important;width:235%!important;max-width:none!important;object-fit:fill!important}
+body.mc-v95 #setup-modal .mc-quick-infinity{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse,#4c942d,#175c43 65%,transparent)}
+body.mc-v95 #setup-modal .mc-quick-infinity svg{width:93%;height:95%;filter:drop-shadow(0 3px 4px #3b2b0d)}
+body.mc-v95 [data-mc-portrait]{background-image:url(mc-v95-avatars.webp)!important;background-repeat:no-repeat!important;background-size:500% 200%!important;color:transparent!important;text-shadow:none!important;border-color:#ffc663!important}
+body.mc-v95 [data-mc-portrait] .rank-label-mini{color:#fff7cd!important}
+body.mc-v95 [data-mc-portrait="0"]{background-position:0 0!important}body.mc-v95 [data-mc-portrait="1"]{background-position:25% 0!important}body.mc-v95 [data-mc-portrait="2"]{background-position:50% 0!important}body.mc-v95 [data-mc-portrait="3"]{background-position:75% 0!important}body.mc-v95 [data-mc-portrait="4"]{background-position:100% 0!important}
+body.mc-v95 [data-mc-portrait="5"]{background-position:0 100%!important}body.mc-v95 [data-mc-portrait="6"]{background-position:25% 100%!important}body.mc-v95 [data-mc-portrait="7"]{background-position:50% 100%!important}body.mc-v95 [data-mc-portrait="8"]{background-position:75% 100%!important}body.mc-v95 [data-mc-portrait="9"]{background-position:100% 100%!important}
+body.mc-v95 :is(.mc-avatar-grid button,.avatar-option)[data-mc-portrait]{aspect-ratio:1;min-height:0;padding:0!important;overflow:hidden}
+body.mc-v95 :is(.mc-avatar-grid button,.avatar-option)[data-mc-portrait].selected{border:3px solid #fff3a0!important;box-shadow:0 0 0 2px #dfb542,0 0 8px #f4e980}
+body.mc-v95 .mc-avatar-grid{grid-auto-rows:auto;gap:6px;max-width:335px;margin:auto}
+body.mc-v95 #profile-modal .mc-avatar-grid button{width:100%!important}
+body.mc-v95 .avatar-option[data-mc-portrait]{width:min(100%,52px)!important;height:auto!important}
+/* Give the portrait atlas priority over legacy modal background shorthand. */
+body.mc-v95 [data-mc-portrait="0"]{--mc-portrait-pos:0 0}body.mc-v95 [data-mc-portrait="1"]{--mc-portrait-pos:25% 0}body.mc-v95 [data-mc-portrait="2"]{--mc-portrait-pos:50% 0}body.mc-v95 [data-mc-portrait="3"]{--mc-portrait-pos:75% 0}body.mc-v95 [data-mc-portrait="4"]{--mc-portrait-pos:100% 0}
+body.mc-v95 [data-mc-portrait="5"]{--mc-portrait-pos:0 100%}body.mc-v95 [data-mc-portrait="6"]{--mc-portrait-pos:25% 100%}body.mc-v95 [data-mc-portrait="7"]{--mc-portrait-pos:50% 100%}body.mc-v95 [data-mc-portrait="8"]{--mc-portrait-pos:75% 100%}body.mc-v95 [data-mc-portrait="9"]{--mc-portrait-pos:100% 100%}
+body.mc-v95 :is(#profile-modal,#rival-modal,#settings-container-tab) [data-mc-portrait]{background-image:url(mc-v95-avatars.webp)!important;background-repeat:no-repeat!important;background-size:500% 200%!important;background-position:var(--mc-portrait-pos)!important;color:transparent!important;text-shadow:none!important}
