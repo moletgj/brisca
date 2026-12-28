@@ -165,3 +165,69 @@ body{background:radial-gradient(ellipse at 50% 20%,#174b58,#0b3344 62%,#062532);
  #play .card-name,.pick .card-name{position:relative;z-index:1}
  .eye-mark{z-index:2}
 }
+
+/* v84: priority to the 16 faces, with a persistent rival question just below the turn. */
+#play .meta{grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);row-gap:5px}
+#play #rivalClue{grid-column:1/-1;min-width:0;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;border:1px solid #80b7bd;background:linear-gradient(100deg,#123b50,#285d68);color:#fff3d4;padding:4px 7px;min-height:28px;box-shadow:0 2px 0 #092732}
+#play #rivalClue .clue-who{color:#d7eef4;white-space:nowrap;font-size:clamp(9px,2.7vw,12px);padding-right:7px}
+#play #rivalClue .clue-question{font-size:clamp(11px,3.3vw,15px);line-height:1.15}
+#play #rivalClue .clue-answer{font-size:clamp(10px,3.2vw,14px)}
+#play #rivalClue.has-question{border-color:#f1c47b;background:linear-gradient(100deg,#284f68,#346574);box-shadow:0 2px 0 #092732,inset 0 0 0 1px #e6b56c32}
+#play #rivalClue[data-new]{animation:rival-clue-arrive .85s ease-out}
+@keyframes rival-clue-arrive{0%{box-shadow:0 0 0 2px #ffe2a0,0 0 15px #ffd787;background:#527c79}100%{box-shadow:0 2px 0 #092732,inset 0 0 0 1px #e6b56c32}}
+#play .card-front .portrait,.pick .card-front .portrait{width:100%;height:auto;max-height:none;max-width:100%;aspect-ratio:1;align-self:start;justify-self:center; border-radius:6px}
+#play .card-name,.pick .card-name{z-index:1;position:relative;padding:2px 1px;line-height:1.05;font-size:clamp(10px,3.4vw,14px)}
+#play .eye-mark,.pick .eye-mark{z-index:2}
+@media (orientation:portrait){
+ #app:has(#play:not([hidden])){padding-inline:6px;gap:4px}
+ #app:has(#play:not([hidden])) .top{height:clamp(40px,6dvh,52px)}
+ #play{gap:4px}
+ #play .meta{gap:4px;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr)}
+ #play .secret{padding:3px 4px;gap:5px}
+ #play .secret>.portrait{width:clamp(45px,14vw,62px)}
+ #play .secret-text #secretName{font-size:clamp(16px,4.7vw,22px)}
+ #play #turnIcon{font-size:16px}
+ #play #turnLabel{font-size:clamp(13px,3.6vw,16px)}
+ #play .board,.pick .board{gap:4px}
+ #play .control-col,#play .question{gap:4px}
+ #play .question-heading{font-size:11px}
+ #play .question-tools{gap:4px}
+ #play .game-tool{min-height:43px;padding:3px 2px;box-shadow:0 2px 0 #a47746;display:grid;grid-template-columns:26px minmax(0,1fr);align-content:center;align-items:center;gap:3px;justify-items:center}
+ #play .tool-icon{width:26px;height:26px}
+ #play .game-tool b{font-size:clamp(9px,2.7vw,12px);text-align:left}
+ #play #guessBtn{min-height:39px}
+ #play #guessBtn b{font-size:17px}
+}
+@media(max-height:660px) and (orientation:portrait){
+ #app:has(#play:not([hidden])) .top{height:38px}
+ #play .secret>.portrait{width:41px}
+ #play #rivalClue{min-height:23px;padding:2px 5px}
+ #play #rivalClue .clue-who{font-size:9px;padding-right:4px}
+ #play #rivalClue .clue-question{font-size:10px}
+ #play .game-tool{min-height:35px;grid-template-columns:23px minmax(0,1fr);gap:2px}
+ #play .tool-icon{width:23px;height:23px}
+ #play .game-tool b{font-size:9px}
+ #play #guessBtn{min-height:33px}
+ #play #guessBtn b{font-size:15px}
+ #play .card-name,.pick .card-name{font-size:10px;padding:1px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #play #rivalClue{min-height:24px;padding:2px 5px}
+ #play #rivalClue .clue-who{font-size:10px}
+ #play .card-front .portrait,.pick .card-front .portrait{width:auto;height:100%;max-height:100%;align-self:center}
+}
+@media(prefers-reduced-motion:reduce){#play #rivalClue[data-new]{animation:none}}
+/* The name plate covers the lower edge of the portrait (no sliver of art below). */
+#play .card-front,.pick .card-front{grid-template-rows:minmax(0,1fr) 18px}
+#play .card-name,.pick .card-name{position:absolute;bottom:0;left:1px;right:1px;border-radius:0 0 6px 6px;min-height:18px;display:grid;place-items:center}
+@media(max-height:660px) and (orientation:portrait){
+ #play #turnIcon{display:none}
+ #play .turn{gap:2px;padding:3px 2px}
+ #play .card-front,.pick .card-front{grid-template-rows:minmax(0,1fr) 14px}
+ #play .card-front .portrait,.pick .card-front .portrait{width:clamp(44px,17vw,58px);height:auto;max-height:none;align-self:center}
+ #play .card-name,.pick .card-name{min-height:14px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #play .card-front,.pick .card-front{grid-template-rows:minmax(0,1fr) 17px}
+ #play .card-name,.pick .card-name{min-height:17px}
+}
