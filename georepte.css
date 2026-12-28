@@ -233,3 +233,213 @@ body[data-screen="home"] .home-actions{display:grid;grid-template-columns:1fr;ga
 .cup-stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}.cup-stages span{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;color:#b9d1da;font-size:11px;font-weight:800}.cup-stages b{display:grid;place-items:center;background:#214457;border:2px solid #718a91;border-radius:50%;width:30px;height:30px;color:#fff4d8}.cup-stages .current b{background:#e5b64e;color:#503815;border-color:#ffeab3;box-shadow:0 0 10px #e6a84d88}.cup-stages .done b{background:#267b55;border-color:#93d0a6}.cup-match span{display:flex;align-items:center;justify-content:center;gap:5px;font-weight:800}.cup-match .pilot{width:26px;height:26px;flex-shrink:0}.cup-match b{font-style:italic}.ranking-tabs{grid-template-columns:1fr 1fr}.ranking-tabs button{min-height:44px}
 .division-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:9px 0}.division-tab{display:grid;place-items:center;min-height:44px;background:linear-gradient(#255267,#143449);border:1px solid #6f8998;border-radius:8px;color:#d5e0e5;box-shadow:0 2px #092638;padding:3px}.division-tab b{font:800 19px GeoDisplay,sans-serif}.division-tab small{font-size:9px;line-height:1}.division-tab.chosen{background:linear-gradient(#f6d88c,#c59031);border-color:#ffeab3;color:#4f3518;box-shadow:0 3px #8f5c1f}.division-tab.own:not(.chosen){border:2px solid #ffdc72;color:#ffdc72}.league-tab .season-progress{margin:8px 0}#hub[data-scene="league"] .league-banner{height:92px}#hub[data-scene="league"] .standing{min-height:44px;padding-top:5px;padding-bottom:5px}#hub[data-scene="league"] .tip{font-size:11px;margin:5px auto}#hub[data-scene="league"] .primary,#hub[data-scene="league"] .secondary{min-height:43px;margin-top:8px}.score-card details{border-bottom:1px solid #ba9b69;padding:8px 0}.score-card summary{font-weight:900;cursor:pointer}
 @media(max-height:650px) and (orientation:portrait){#hub[data-scene="league"] .league-banner{height:58px}.division-tab{min-height:36px}.division-tab b{font-size:16px}.division-tab small{font-size:8px}#hub[data-scene="league"] .standing{min-height:36px;padding:3px 6px}#hub[data-scene="league"] .primary,#hub[data-scene="league"] .secondary{min-height:37px;margin-top:5px}}
+
+/* Home only — fit six illustrated modes and utilities in the actual game viewport.
+   All other scenes preserve the exact v88 styles, while very short windows can scroll. */
+body[data-screen="home"]{--homebar:50px;--homepad:8px}
+body[data-screen="home"] .gamebar{height:var(--homebar);padding:5px 10px;gap:7px}
+body[data-screen="home"] .gamebar #full{min-height:35px;width:35px}
+body[data-screen="home"] .gamebar .portal{min-height:35px}
+body[data-screen="home"] #stage{padding:var(--homepad) 10px;max-width:790px}
+body[data-screen="home"] #home{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(240px,1fr) auto;gap:9px;min-height:0;height:calc(100dvh - var(--homebar) - 2*var(--homepad) - env(safe-area-inset-bottom,0px))}
+body[data-screen="home"] .hero{margin:0;position:relative;min-width:0;isolation:isolate;border-radius:17px;border:1px solid #d5ab4750;box-shadow:0 3px 8px #001c29;overflow:hidden;padding:0;height:clamp(128px,24dvh,205px)}
+body[data-screen="home"] .hero-art{position:absolute;inset:0;height:100%;margin:0;border-radius:0;background-size:cover;background-position:center 42%}
+body[data-screen="home"] .hero-art:after{inset:32% 0 0;background:linear-gradient(180deg,transparent 0,#082a4090 62%,#062435ef 100%)}
+body[data-screen="home"] .hero-title{position:absolute;left:8px;right:8px;bottom:8px;margin:0;text-align:center;z-index:2}
+body[data-screen="home"] .hero-title .eyebrow{font-size:clamp(8px,2.4vw,10px)!important;margin:0 0 3px;text-shadow:0 2px 3px #001924}
+body[data-screen="home"] .hero h1{font-size:clamp(35px,12vw,53px);margin:0 0 3px;line-height:1;text-shadow:0 2px #fef1ab,0 4px #c77912,1px 5px #7a2517,-1px 5px #7a2517,0 6px 6px #001c29}
+body[data-screen="home"] .tagline{font-size:clamp(10px,3vw,13px);padding:3px 12px 2px;margin:2px 0 0;box-shadow:0 2px #8c531a}
+body[data-screen="home"] .stats{margin:0;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+body[data-screen="home"] .stats div{min-height:47px;padding:5px 4px 5px 29px;border-radius:12px}
+body[data-screen="home"] .stats b{font-size:clamp(18px,5.3vw,23px)}
+body[data-screen="home"] .stats small{font-size:clamp(8px,2.5vw,10px);margin-top:3px}
+body[data-screen="home"] .stats .stat-emblem{font-size:clamp(19px,5.6vw,23px);left:6px}
+body[data-screen="home"] .mode-grid{min-width:0;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(76px,1fr));gap:9px}
+body[data-screen="home"] .mode{height:100%;min-height:0;border-radius:15px;box-shadow:0 3px #9c691d,0 5px 8px #03182680,inset 0 0 0 1px #fff}
+body[data-screen="home"] .mode .tile-art{flex:1 1 0;min-height:30px;width:100%;height:auto;aspect-ratio:auto}
+body[data-screen="home"] .mode-label{min-height:44px;flex-shrink:0;padding:4px 4px 5px}
+body[data-screen="home"] .mode strong{font-size:clamp(16px,4.6vw,22px);line-height:1.02}
+body[data-screen="home"] .mode small{font-size:clamp(8px,2.5vw,10px);line-height:1.12;margin-top:3px}
+body[data-screen="home"] .home-actions{margin:0;display:block;min-width:0}
+body[data-screen="home"] .mini-actions{width:100%;margin:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+body[data-screen="home"] .home-tool,body[data-screen="home"] #resume.home-tool{width:auto;min-width:0;margin:0;padding:4px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;font:800 clamp(10px,2.9vw,13px)/1.02 GeoText,system-ui,sans-serif;letter-spacing:-.02em;white-space:normal;text-align:center;border-radius:11px}
+body[data-screen="home"] .home-tool .tool-icon{font:800 16px/1 GeoDisplay,system-ui,sans-serif}
+body[data-screen="home"] .home-tool[data-action="help"] .tool-icon{width:17px;height:17px;display:grid;place-items:center;border:1px solid #ffe7a3;border-radius:50%;font-size:13px;color:#ffe7a3}
+@media(max-height:650px) and (orientation:portrait){
+ body[data-screen="home"]{--homebar:45px;--homepad:6px}
+ body[data-screen="home"] #stage{padding:var(--homepad) 8px}
+ body[data-screen="home"] #home{grid-template-rows:auto auto minmax(222px,1fr) auto;gap:6px}
+ body[data-screen="home"] .hero{height:clamp(108px,23dvh,147px);border-radius:13px}
+ body[data-screen="home"] .hero-title{bottom:6px}
+ body[data-screen="home"] .hero h1{font-size:clamp(31px,11vw,42px)}
+ body[data-screen="home"] .hero .eyebrow{font-size:8px!important;margin-bottom:1px}
+ body[data-screen="home"] .tagline{font-size:10px;padding:2px 9px;margin:1px 0 0}
+ body[data-screen="home"] .stats div{min-height:40px;padding:4px 3px 4px 25px;border-radius:10px}
+ body[data-screen="home"] .stats b{font-size:18px}
+ body[data-screen="home"] .stats small{font-size:8px;margin-top:2px}
+ body[data-screen="home"] .stats .stat-emblem{left:5px;font-size:19px}
+ body[data-screen="home"] .mode-grid{gap:7px;grid-template-rows:repeat(3,minmax(70px,1fr))}
+ body[data-screen="home"] .mode{border-radius:12px}
+ body[data-screen="home"] .mode-label{min-height:35px;padding:3px 3px}
+ body[data-screen="home"] .mode strong{font-size:15px;line-height:1.04}
+ body[data-screen="home"] .mode small{font-size:8px;margin-top:2px}
+ body[data-screen="home"] .home-tool,body[data-screen="home"] #resume.home-tool{min-height:38px;font-size:10px;gap:2px}
+ body[data-screen="home"] .home-tool .tool-icon{font-size:14px}
+}
+@media(max-height:515px) and (orientation:portrait){
+ body[data-screen="home"] #home{height:auto;grid-template-rows:auto auto auto auto}
+ body[data-screen="home"] .mode-grid{grid-template-rows:repeat(3,minmax(78px,auto))}
+ body[data-screen="home"] .mode .tile-art{min-height:39px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body[data-screen="home"]{--homebar:44px;--homepad:6px}
+ body[data-screen="home"] #stage{padding:var(--homepad) 10px}
+ body[data-screen="home"] #home{grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:minmax(100px,1fr) auto auto;gap:7px 10px;align-items:stretch}
+ body[data-screen="home"] .hero{grid-column:1;grid-row:1;height:auto;align-self:stretch}
+ body[data-screen="home"] .hero-title{bottom:7px}
+ body[data-screen="home"] .hero h1{font-size:44px}
+ body[data-screen="home"] .stats{grid-column:1;grid-row:2;align-self:stretch}
+ body[data-screen="home"] .stats div{min-height:45px}
+ body[data-screen="home"] .mode-grid{grid-column:2;grid-row:1/4;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(70px,1fr));gap:7px}
+ body[data-screen="home"] .mode-label{min-height:35px;padding:3px 4px}
+ body[data-screen="home"] .mode strong{font-size:17px}
+ body[data-screen="home"] .mode small{font-size:8px}
+ body[data-screen="home"] .home-actions{grid-column:1;grid-row:3}
+ body[data-screen="home"] .home-tool,body[data-screen="home"] #resume.home-tool{font-size:10px;min-height:40px}
+}
+@media(orientation:landscape) and (max-height:325px){
+ body[data-screen="home"] #home{height:auto;min-height:220px}
+}
+@media(min-width:650px) and (min-height:521px){
+ body[data-screen="home"] #home{height:auto;min-height:calc(100dvh - var(--homebar) - 2*var(--homepad));grid-template-rows:auto auto auto auto}
+ body[data-screen="home"] .hero{height:clamp(190px,32dvh,280px)}
+ body[data-screen="home"] .mode-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(126px,auto))}
+ body[data-screen="home"] .mode .tile-art{min-height:85px}
+}
+/* Art atlas cells keep their true aspect ratio; cover-crop instead of stretching
+   in modern mobile browsers. The previous background is the compatible fallback. */
+@supports (width:1cqw){
+ body[data-screen="home"] .mode .tile-art{container-type:size;overflow:hidden;background-image:none}
+ body[data-screen="home"] .mode .tile-art::before{content:'';position:absolute;left:50%;top:50%;width:max(100cqw,calc(100cqh * 2.444444));height:max(100cqh,calc(100cqw / 2.444444));transform:translate(-50%,-50%);background-image:url(geo-tiles.webp);background-repeat:no-repeat;background-size:400% 300%;background-position:inherit}
+}
+
+/* GeoRepte home: display the complete original globe + racer artwork, with the
+   title and tagline in their own row. Never crop, dim, or cover the illustration. */
+body[data-screen="home"] .hero{
+ display:flex;flex-direction:column;justify-content:center;align-items:stretch;
+ height:clamp(195px,32dvh,270px);
+ background:linear-gradient(180deg,#0b3042 0%,#082636 100%);
+}
+body[data-screen="home"] .hero-art{
+ position:relative;inset:auto;flex:1 1 auto;width:100%;height:auto;min-height:0;
+ margin:0;border-radius:0;background-position:center;background-size:contain;
+}
+body[data-screen="home"] .hero-art:after{display:none}
+body[data-screen="home"] .hero-title{
+ position:static;inset:auto;flex:0 0 auto;margin:0;padding:3px 6px 6px;
+ text-align:center;background:linear-gradient(180deg,#0a2b3d,#082333);
+}
+body[data-screen="home"] .hero-title .eyebrow{margin:0 0 2px}
+body[data-screen="home"] .hero h1{font-size:clamp(32px,10.5vw,43px);margin:0 0 3px}
+body[data-screen="home"] .tagline{margin:2px 0 0;padding:2px 12px}
+@media(max-height:650px) and (orientation:portrait){
+ body[data-screen="home"] .hero{height:clamp(142px,31dvh,178px)}
+ body[data-screen="home"] .hero-title{padding:1px 5px 4px}
+ body[data-screen="home"] .hero-title .eyebrow{font-size:7.5px!important;margin:0 0 1px}
+ body[data-screen="home"] .hero h1{font-size:clamp(28px,9vw,36px);margin:0 0 1px}
+ body[data-screen="home"] .tagline{font-size:10px;margin:1px 0 0;padding:1px 8px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body[data-screen="home"] .hero{height:auto;align-self:stretch}
+ body[data-screen="home"] .hero-title{padding:2px 4px 5px}
+ body[data-screen="home"] .hero h1{font-size:36px;margin:0 0 1px}
+ body[data-screen="home"] .tagline{font-size:11px;margin:1px 0 0}
+}
+@media(min-width:650px) and (min-height:521px){
+ body[data-screen="home"] .hero{height:clamp(235px,36dvh,340px)}
+}
+
+/* GeoRepte — approved illustrated submenus. Art-only WebP assets; all labels,
+   values, charts, controls and achievement states are real dynamic HTML/SVG. */
+.geo-sub-icon{display:inline-block;width:64px;height:64px;flex-shrink:0;background-image:url(geo-submenu-icons.webp);background-repeat:no-repeat;background-size:400% 400%;vertical-align:middle;filter:drop-shadow(0 3px 2px #001c29a0)}
+.geo-art-flag{background-position:0 0}.geo-art-capital{background-position:33.333% 0}.geo-art-map{background-position:66.667% 0}.geo-art-shape{background-position:100% 0}
+.geo-art-river{background-position:0 33.333%}.geo-art-mountain{background-position:33.333% 33.333%}.geo-art-monument{background-position:66.667% 33.333%}.geo-art-border{background-position:100% 33.333%}
+.geo-art-cup{background-position:0 66.667%}.geo-art-passport{background-position:33.333% 66.667%}.geo-art-perfect{background-position:66.667% 66.667%}.geo-art-ascent{background-position:100% 66.667%}
+.geo-art-wins{background-position:0 100%}.geo-art-races{background-position:33.333% 100%}.geo-art-pilot{background-position:66.667% 100%}.geo-art-helmet{background-position:100% 100%}
+.geo-illustrated-action{display:flex;align-items:center;justify-content:center;gap:8px;min-height:53px;padding:5px 9px;margin:10px 0 0;font-size:clamp(18px,5.2vw,24px);text-align:center;line-height:1.04}
+.geo-illustrated-action .geo-sub-icon{width:37px;height:37px;filter:drop-shadow(0 1px 1px #8e5929)}.geo-illustrated-action span{min-width:0}
+/* Pilot garage. Real name controls sit above the separate car illustration. */
+.geo-pilot-garage{display:flex;flex-direction:column;align-items:center;gap:15px;position:relative;isolation:isolate;padding:20px 10px 0;overflow:hidden;border:2px solid #d5a856;border-radius:20px;box-shadow:0 5px #84501c,0 12px 20px #0006;background:linear-gradient(180deg,#071d2b12,#082a3a22 48%,#071e30 70%),url(geo-submenu-garage.webp) center top/100% auto no-repeat,#092b3c}
+.geo-pilot-id{width:95%;position:relative;display:grid;grid-template-columns:37% minmax(0,1fr);align-items:center;gap:8px;padding:14px 12px 10px;border:3px solid #e6bb78;border-radius:15px;background:radial-gradient(ellipse at 30% 20%,#fff5d8,#eee0b6 70%,#d1af73);box-shadow:inset 0 0 0 2px #fff3cc,0 5px #755122,0 9px 14px #0009;transform:rotate(-1.6deg);color:#163d40}
+.geo-pilot-id:before{content:'';position:absolute;inset:5px;border:1px solid #a68b56;border-radius:10px;pointer-events:none}
+.geo-pilot-id:after{content:'';position:absolute;left:8px;top:8px;width:32px;height:25px;background:repeating-conic-gradient(#15494b 0 25%,#efdbb2 0 50%) 0 0/12px 12px;opacity:.85}
+.geo-pilot-lanyard{position:absolute;width:37px;height:28px;top:-18px;left:50%;transform:translateX(-50%);border:2px solid #b9763e;border-radius:7px;background:linear-gradient(90deg,#6a3616,#b46c35 48%,#82471e);box-shadow:inset 0 0 0 2px #c2895366,0 3px #4c2312;z-index:2}
+.geo-pilot-id .geo-art-pilot{width:100%;height:auto;aspect-ratio:1;z-index:1;filter:drop-shadow(0 3px 2px #77502060)}
+.geo-pilot-identity{display:grid;gap:9px;min-width:0;z-index:1;text-align:center}.geo-pilot-identity span{font:800 clamp(12px,4vw,16px)/1.1 GeoDisplay,sans-serif}.geo-pilot-identity b{display:block;color:#ffefc5;background:linear-gradient(#174e50,#092e36);border:2px solid #d3b36e;border-radius:7px;padding:8px 4px;font:800 clamp(19px,6.5vw,29px)/1.1 GeoDisplay,sans-serif;overflow-wrap:anywhere;box-shadow:0 2px #a18b55}
+.geo-pilot-panel{background:linear-gradient(150deg,#205556,#082f3a 75%);border:2px solid #e4b85c;border-radius:19px;box-shadow:inset 0 0 0 2px #1d5b5e,0 4px #865122,0 6px 12px #0008;padding:14px 13px 15px;width:100%;text-align:center;position:relative}
+.geo-pilot-panel label{display:block;font:800 clamp(21px,6vw,27px)/1 GeoDisplay,sans-serif;color:#fff0c8;text-shadow:0 2px #0b1821;letter-spacing:-.02em;margin:0 0 10px}
+.geo-pilot-panel label:before,.geo-pilot-panel label:after{content:'';display:inline-block;width:24px;height:16px;background:repeating-conic-gradient(#ffe8b1 0 25%,transparent 0 50%) 0 0/9px 9px;vertical-align:1px;margin:0 7px;transform:skew(-10deg)}
+.geo-pilot-panel .join-input{display:block;width:100%;padding:11px 12px;color:#12383b;background:linear-gradient(#fff7df,#f0d7a1);border:2px solid #efcc7e;box-shadow:inset 0 0 0 2px #aa7c43,inset 0 2px 6px #7f572b33,0 3px #12313a;border-radius:13px;font:800 21px/1.1 GeoDisplay,sans-serif;text-align:left}
+.geo-pilot-panel input::placeholder{color:#536e65}.geo-pilot-panel p{font-size:13px;line-height:1.3;color:#ffefcf;margin:12px 0 10px}
+.geo-pilot-panel .primary{max-width:280px;margin:5px auto 0;border-radius:22px;min-height:47px;font-size:22px}
+.geo-pilot-car{width:calc(100% + 20px);height:auto;aspect-ratio:1.84;flex-shrink:0;background:url(geo-submenu-garage.webp) center 80%/100% auto no-repeat;position:relative;margin:-5px -10px 0;border-top:1px solid #95704450}
+.geo-pilot-car:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#092e3b90,transparent 15%);pointer-events:none}
+/* Scores: a live gauge, normalized chart, real recent rows, public ranking entry. */
+.geo-scores-dashboard{display:grid;gap:16px;min-width:0}
+.geo-score-hero{position:relative;display:grid;grid-template-columns:44% minmax(0,1fr);align-items:end;gap:5px;min-height:174px;padding:10px 8px 5px;background:linear-gradient(0deg,#052e3aea,#0a394544 45%,transparent 80%),url(geo-submenu-rally.webp) center 61%/cover no-repeat;border:2px solid #d3aa5e;border-radius:16px;box-shadow:0 3px #754b22;overflow:hidden}
+.geo-speedometer{width:100%;height:auto;max-height:147px;justify-self:start;filter:drop-shadow(0 5px 5px #001522a0)}
+.geo-record-badge{align-self:end;text-align:center;position:relative;color:#153a37;background:linear-gradient(#ffeeb2,#eab64a);border:2px solid #ffdc80;border-radius:17px;box-shadow:0 3px #915b21,inset 0 0 0 2px #b77c28,0 6px 9px #001d2b88;padding:0 5px 8px;min-width:0}
+.geo-record-badge>span{display:block;color:#fff1cf;background:linear-gradient(#d04730,#8a201d);border:1.5px solid #ffe093;border-radius:15px;padding:5px 3px;margin:-12px 0 4px;font:800 clamp(14px,4.2vw,18px)/1 GeoDisplay,sans-serif;text-shadow:0 2px #661a15}
+.geo-record-badge strong{font:800 italic clamp(30px,8.2vw,40px)/1 GeoDisplay,sans-serif;white-space:nowrap;letter-spacing:-.035em;text-shadow:0 1px #fff2aa}.geo-record-badge strong small{font-size:.53em;letter-spacing:0}
+.geo-score-panel{position:relative;background:radial-gradient(ellipse at 30% 0,#23535a,#082f3d 70%);border:2px solid #e5b557;border-radius:17px;box-shadow:0 3px #9c682a,inset 0 0 0 2px #3a5b4f,0 5px 9px #0005;padding:17px 9px 8px;min-width:0}
+.geo-score-panel h3{position:absolute;top:-15px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;margin:0;padding:4px 14px 5px;border:2px solid #ffda7c;border-radius:19px;background:linear-gradient(#d44836,#84221e);color:#fff1c8;font:800 italic clamp(15px,4.75vw,21px)/1 GeoDisplay,sans-serif;white-space:nowrap;text-shadow:0 2px #611c13;box-shadow:0 3px #89541f,0 4px 6px #0005;text-align:center}
+.geo-score-chart{display:block;width:100%;height:auto;overflow:visible;margin:1px 0 0}.geo-chart-note{text-align:center;font-size:11px;line-height:1.1;color:#e4e6d6;margin:0 0 2px}
+.geo-empty-graph{position:relative;min-height:114px;display:grid;place-items:center;text-align:center}.geo-empty-grid{position:absolute;inset:6px 10px;background:repeating-linear-gradient(0deg,#bece9b24 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,#bece9b24 0 1px,transparent 1px 37px);border-left:1px solid #cfa75e;border-bottom:1px solid #cfa75e;opacity:.7}.geo-empty-graph p{position:relative;font-size:13px;background:#082f3de0;color:#ffe8b4;border:1px solid #c9a051;border-radius:9px;padding:7px 10px;margin:5px 10px}
+.geo-recent-panel{padding-top:19px}.geo-result-row{display:grid;grid-template-columns:32px minmax(0,1fr) max-content max-content;gap:6px;align-items:center;border:1px solid #54837f;border-radius:10px;background:linear-gradient(100deg,#145057,#092b3b);padding:4px 6px;margin:4px 0;box-shadow:0 2px #06212c;color:#fff1cd}
+.geo-result-row>.geo-sub-icon{width:30px;height:30px}.geo-result-main{min-width:0;display:grid;gap:1px;line-height:1.04}.geo-result-main b{font:800 14px GeoDisplay,sans-serif;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.geo-result-main small{font-size:9px;color:#cbd9ce;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.geo-result-row time{font-size:10px;color:#fbeac2;text-align:right;white-space:nowrap}.geo-result-row strong{font:800 15px/1 GeoDisplay,sans-serif;white-space:nowrap;color:#3b250c;background:linear-gradient(#fff3b8,#eeb63c);padding:6px 7px;border-radius:8px;border:1px solid #ffe3a2;box-shadow:0 2px #8e5c25;text-shadow:0 1px #fff2b0}
+.geo-no-results{text-align:center;color:#e6e3ca;font-size:13px;padding:8px 2px;margin:3px 0}.geo-more-results summary{cursor:pointer;color:#ffe1a3;font-size:12px;text-align:center;padding:5px}.geo-scores-dashboard>.geo-illustrated-action{margin:0}
+/* Trophy cabinet: wood grain, shelf bevels and spotlights. */
+.geo-trophy-room{display:grid;gap:10px;background:radial-gradient(ellipse at 50% 20%,#234a53,#092e3d 70%);border:1px solid #2b5b67;border-radius:18px;padding:5px 3px 6px}
+.geo-cabinet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 0;position:relative;overflow:hidden;padding:7px 5px 9px;border:7px solid #9a531f;border-top-color:#bd7130;border-bottom-color:#613513;border-radius:15px;background:repeating-linear-gradient(93deg,#fff3ca05 0 3px,#2f130b08 4px 9px,transparent 14px 17px),linear-gradient(90deg,#492409,#6a3415 20%,#3f200d 50%,#6a3415 80%,#492409);box-shadow:inset 0 2px 10px #1a0907,inset 3px 0 #e69b4c66,inset -3px 0 #532607,0 5px #573109,0 9px 13px #0006}
+.geo-award{position:relative;isolation:isolate;display:grid;grid-template-rows:auto auto auto;align-content:space-between;justify-items:center;min-width:0;gap:3px;padding:4px 4px 8px;background:radial-gradient(ellipse at 50% 4%,#f1ae5540 0,#af662514 40%,transparent 62%),linear-gradient(90deg,#00000010,transparent 40%,#00000012);border-bottom:7px solid #a65c29;box-shadow:inset 0 -2px #e6a361,0 3px #51290e;min-height:145px}
+.geo-award:before{content:'';position:absolute;top:0;left:50%;width:35px;height:5px;transform:translateX(-50%);border-radius:50%;background:#ffeeb3;box-shadow:0 0 9px 2px #ffca65,0 6px 21px 5px #ffb95566;z-index:0}
+.geo-award-spot{width:100%;display:grid;place-items:center;z-index:1;min-height:0}.geo-award-spot .geo-sub-icon{width:clamp(70px,24vw,105px);height:clamp(70px,24vw,105px);filter:drop-shadow(0 5px 3px #1e0a04bb)}
+.geo-award.locked .geo-award-spot .geo-sub-icon{filter:grayscale(.85) sepia(.35) brightness(.77) drop-shadow(0 4px 3px #1e0a04bb)}
+.geo-award-label{max-width:100%;width:100%;min-height:27px;display:grid;place-items:center;text-align:center;color:#3f260d;font:800 clamp(11px,3.55vw,15px)/1.03 GeoDisplay,sans-serif;background:linear-gradient(#fff1a7,#e3a940);border:1.5px solid #ffd783;border-radius:13px;padding:4px 5px;text-shadow:0 1px #fff3b2;box-shadow:0 2px #73461e,0 3px 4px #1c0d0a88}
+.geo-award-count{min-width:57px;max-width:100%;text-align:center;border:2px solid #d9a64a;background:linear-gradient(#16616a,#103b4b);color:#fff2cf;border-radius:18px;font:800 clamp(19px,6.3vw,26px)/1 GeoDisplay,sans-serif;letter-spacing:-.025em;padding:3px 12px;box-shadow:0 2px #603a11,inset 0 1px #83b3a866}
+.geo-award.locked .geo-award-count{background:linear-gradient(#50463b,#302b2a);border-color:#b78f4c;color:#ded6c6}.geo-trophy-room>.geo-illustrated-action{margin:3px 8px 0;width:calc(100% - 16px)}
+/* Training: art-led categories and compact functional controls. */
+.geo-training-dashboard{display:grid;gap:9px;min-width:0}
+.geo-training-banner{height:94px;position:relative;overflow:hidden;border:2px solid #d7ae5e;border-radius:15px;background:linear-gradient(0deg,#082d3bc9,transparent 62%),url(geo-submenu-rally.webp) center 61%/cover no-repeat;box-shadow:0 3px #765020;display:flex;align-items:flex-end;justify-content:center}
+.geo-training-banner h3{font:800 italic clamp(19px,5.8vw,25px)/1 GeoDisplay,sans-serif;color:#fff1c8;text-shadow:0 2px #082a36;background:linear-gradient(#23535e,#0b3042);border:1.5px solid #f3c76e;border-radius:13px;padding:5px 16px 6px;margin:0 8px 5px;text-align:center;box-shadow:0 2px #84541f}
+.geo-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+.geo-category{height:67px;display:flex;align-items:center;justify-content:flex-start;gap:5px;padding:3px 6px 3px 3px;min-width:0;position:relative;overflow:hidden;border:1.5px solid #d2a35a;background:linear-gradient(145deg,#244f65,#102e42 65%);border-radius:13px;box-shadow:0 3px #64441f,inset 0 1px #8ba9ae;color:#fff2cf;text-align:left}
+.geo-category .geo-sub-icon{width:59px;height:59px}.geo-category span:not(.geo-sub-icon){font:800 clamp(13px,3.8vw,17px)/1.08 GeoDisplay,sans-serif;min-width:0;overflow-wrap:anywhere;text-shadow:0 2px #06222c}
+.geo-category.chosen{border:2px solid #ffe68d;background:linear-gradient(#168a81,#10505e);box-shadow:0 0 11px #ffd76177,0 3px #8c5a22,inset 0 0 0 1px #ffe4a0}
+.geo-train-filters{display:grid;gap:7px}
+.geo-continent-control,.geo-level-control{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;border:1.5px solid #d8ad60;background:linear-gradient(#244f5d,#10303e);border-radius:13px;box-shadow:0 3px #785023;padding:4px 6px;color:#fff1c9}
+.geo-continent-control label,.geo-level-label{display:flex;align-items:center;gap:4px;font:800 14px/1 GeoDisplay,sans-serif;white-space:nowrap;margin:0}
+.geo-continent-control .geo-sub-icon,.geo-level-label .geo-sub-icon{width:27px;height:27px}
+.geo-continent-control select{margin:0;width:60%;min-width:0;background:linear-gradient(#fff4d0,#f1d39a);color:#1d3d42;border:1.5px solid #e1bc6d;border-radius:10px;padding:6px 7px;font:800 14px/1 GeoText,sans-serif;box-shadow:0 2px #7c511f}
+.geo-level-control{padding:4px}.geo-level-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;flex:1;min-width:0}
+.geo-difficulty{display:flex;justify-content:center;align-items:center;gap:2px;padding:2px 4px;min-width:0;min-height:35px;border:1.5px solid #d6ad61;border-radius:10px;text-align:center;color:#fff6d5;font:800 12px/1 GeoDisplay,sans-serif;text-shadow:0 2px #102a1b;box-shadow:0 2px #67401c}
+.geo-difficulty.easy{background:linear-gradient(#4c9e57,#255e3b);}.geo-difficulty.medium{background:linear-gradient(#e9aa31,#a26b18);}.geo-difficulty.hard{background:linear-gradient(#c64c3c,#822b28);}
+.geo-difficulty .geo-sub-icon{width:23px;height:23px}.geo-difficulty.easy .geo-sub-icon{filter:hue-rotate(70deg)}.geo-difficulty.hard .geo-sub-icon{filter:hue-rotate(-35deg) saturate(1.3)}.geo-difficulty.chosen{border:2px solid #ffe38a;box-shadow:0 0 8px #ffc9579c,0 3px #73501c}
+.geo-train-status{display:grid;grid-template-columns:1fr 1.15fr;gap:6px;align-items:stretch}
+.geo-train-status>div{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;border:1.5px solid #d0a25a;border-radius:12px;background:linear-gradient(#25535e,#0b2f3e);color:#fff1cc;text-align:center;padding:4px 5px;box-shadow:0 2px #76501f}
+.geo-train-status .geo-sub-icon{width:30px;height:30px}.geo-train-status b{font:800 13px/1.08 GeoDisplay,sans-serif;overflow-wrap:anywhere}.geo-train-status small{display:block;color:#e1e3cc;font-size:10px;line-height:1.1;margin-bottom:3px}.geo-train-status>div>span:not(.geo-sub-icon){min-width:0}
+.geo-training-dashboard>.geo-illustrated-action{margin:1px 0 0}.geo-train-warning{text-align:center;font-size:12px;color:#ffdd85;padding:5px 7px;background:#5d3524;border:1px solid #d0a25a;border-radius:8px;margin:0}
+@media(max-height:650px) and (orientation:portrait){
+ .geo-illustrated-action{min-height:43px;font-size:18px;gap:6px;padding:4px 6px;margin-top:8px}.geo-illustrated-action .geo-sub-icon{width:29px;height:29px}
+ .geo-pilot-garage{gap:9px;padding:15px 7px 0;border-radius:15px}.geo-pilot-id{padding:8px 8px 7px;gap:6px}.geo-pilot-lanyard{width:29px;height:20px;top:-12px}.geo-pilot-id:after{width:23px;height:19px;left:5px;top:5px}.geo-pilot-identity{gap:5px}.geo-pilot-identity b{font-size:23px;padding:5px 4px}.geo-pilot-panel{padding:9px 10px 10px;border-radius:14px}.geo-pilot-panel label{font-size:22px;margin-bottom:7px}.geo-pilot-panel label:before,.geo-pilot-panel label:after{width:17px;height:12px;margin:0 5px}.geo-pilot-panel .join-input{font-size:18px;padding:8px 10px}.geo-pilot-panel p{font-size:11px;margin:9px 0 6px}.geo-pilot-panel .primary{min-height:39px;font-size:19px;padding:7px 9px}.geo-pilot-car{width:calc(100% + 14px);margin:-4px -7px 0;aspect-ratio:2}
+ .geo-scores-dashboard{gap:13px}.geo-score-hero{min-height:119px;padding:7px 5px 4px;grid-template-columns:44% 1fr}.geo-speedometer{max-height:106px}.geo-record-badge{padding-bottom:5px;border-radius:13px}.geo-record-badge>span{font-size:14px;padding:4px 3px;margin:-11px 0 3px}.geo-record-badge strong{font-size:29px}.geo-score-panel{padding:15px 6px 6px;border-radius:13px}.geo-score-panel h3{font-size:17px;top:-13px;padding:3px 11px 4px}.geo-chart-note{font-size:9px}.geo-empty-graph{min-height:91px}.geo-recent-panel{padding-top:15px}.geo-result-row{grid-template-columns:26px minmax(0,1fr) max-content max-content;gap:4px;padding:3px 4px;margin:3px 0}.geo-result-row>.geo-sub-icon{width:24px;height:24px}.geo-result-main b{font-size:13px}.geo-result-main small{font-size:8px}.geo-result-row time{font-size:9px}.geo-result-row strong{font-size:13px;padding:5px 5px}.geo-no-results{font-size:12px;padding:5px 3px}
+ .geo-trophy-room{gap:7px;padding:4px 2px}.geo-cabinet{border-width:5px;padding:5px 3px 6px;gap:4px 0;border-radius:12px}.geo-award{padding:3px 3px 5px;gap:2px;border-bottom-width:5px;min-height:111px}.geo-award:before{width:25px;height:4px}.geo-award-spot .geo-sub-icon{width:69px;height:69px}.geo-award-label{font-size:11px;min-height:24px;padding:3px 4px}.geo-award-count{font-size:20px;min-width:50px;padding:2px 9px}
+ .geo-training-dashboard{gap:6px}.geo-training-banner{height:70px;border-radius:12px}.geo-training-banner h3{font-size:18px;padding:3px 10px 4px;margin-bottom:4px}.geo-category-grid{gap:5px}.geo-category{height:51px;gap:3px;padding:2px 3px;border-radius:10px}.geo-category .geo-sub-icon{width:44px;height:44px}.geo-category span:not(.geo-sub-icon){font-size:12px}.geo-train-filters{gap:5px}.geo-continent-control,.geo-level-control{padding:3px 4px;border-radius:10px;gap:3px}.geo-continent-control label,.geo-level-label{font-size:12px;gap:2px}.geo-continent-control .geo-sub-icon,.geo-level-label .geo-sub-icon{width:21px;height:21px}.geo-continent-control select{font-size:12px;padding:5px 6px}.geo-level-grid{gap:3px}.geo-difficulty{min-height:29px;font-size:10px;padding:2px 3px;gap:1px}.geo-difficulty .geo-sub-icon{width:18px;height:18px}.geo-train-status{gap:4px}.geo-train-status>div{gap:3px;padding:3px 4px;border-radius:10px}.geo-train-status .geo-sub-icon{width:24px;height:24px}.geo-train-status b{font-size:11px}.geo-train-status small{font-size:9px;margin-bottom:2px}.geo-train-warning{font-size:10px;padding:4px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .geo-pilot-garage{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:8px;padding:14px 10px 7px;align-items:center;background-size:55% auto}.geo-pilot-id{grid-column:1;grid-row:1;max-width:310px;justify-self:center;padding:8px}.geo-pilot-id .geo-art-pilot{max-width:100px;height:auto}.geo-pilot-panel{grid-column:2;grid-row:1/3;align-self:center;max-width:390px;padding:11px}.geo-pilot-car{grid-column:1;grid-row:2;width:100%;max-width:330px;justify-self:center;margin:0;aspect-ratio:2.4}
+ .geo-scores-dashboard{grid-template-columns:1fr 1fr;gap:14px 12px;align-items:start}.geo-score-hero{grid-column:1;grid-row:1;min-height:135px}.geo-speedometer{max-height:110px}.geo-score-panel:not(.geo-recent-panel){grid-column:2;grid-row:1}.geo-recent-panel{grid-column:1;grid-row:2}.geo-scores-dashboard>.geo-illustrated-action{grid-column:2;grid-row:2;align-self:start}.geo-score-panel h3{font-size:18px}
+ .geo-cabinet{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 0;border-width:5px;padding:4px}.geo-award{min-height:100px;gap:2px;padding:3px 4px 6px;border-bottom-width:5px}.geo-award-spot .geo-sub-icon{width:64px;height:64px}.geo-award-label{font-size:12px;min-height:23px}.geo-award-count{font-size:18px;padding:2px 8px}.geo-trophy-room>.geo-illustrated-action{min-height:40px;font-size:18px}.geo-trophy-room>.geo-illustrated-action .geo-sub-icon{width:28px;height:28px}
+ .geo-training-dashboard{grid-template-columns:minmax(0,39%) minmax(0,1fr);gap:7px 9px;align-items:stretch}.geo-training-banner{grid-column:1;grid-row:1;height:80px}.geo-category-grid{grid-column:2;grid-row:1/4;gap:5px}.geo-category{height:53px;gap:4px}.geo-category .geo-sub-icon{width:44px;height:44px}.geo-category span:not(.geo-sub-icon){font-size:14px}.geo-train-filters{grid-column:1;grid-row:2;gap:5px}.geo-train-status{grid-column:1;grid-row:3;gap:4px}.geo-training-dashboard>.geo-illustrated-action{grid-column:2;grid-row:4;min-height:40px;font-size:19px}.geo-training-dashboard>.geo-illustrated-action .geo-sub-icon{width:29px;height:29px}.geo-train-warning{grid-column:1;grid-row:4}.geo-continent-control label,.geo-level-label{font-size:12px}.geo-continent-control .geo-sub-icon,.geo-level-label .geo-sub-icon{width:21px;height:21px}.geo-difficulty{font-size:10px}.geo-difficulty .geo-sub-icon{width:18px;height:18px}.geo-train-status b{font-size:11px}
+}

@@ -52,3 +52,26 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+
+Ampliació a 2.000 preguntes (28-12-2026)
+----------------------------------------
+Es mantenen íntegrament les dades de v88. S'afegeixen 84 preguntes de muntanyes i
+60 de rius, amb el mateix criteri d'intersecció interior conservadora de les dades
+Natural Earth de domini públic, i 356 preguntes de llocs del patrimoni cultural
+de la UNESCO. Els distractors procedeixen de llocs diferents, inscrits en països
+diferents, amb una única adscripció territorial per a cada lloc seleccionat.
+Font dels llocs: UNESCO, World Heritage List – UNESCO DataHub, dataset whc001:
+https://data.unesco.org/explore/dataset/whc001/
+API de dades factuals: https://data.unesco.org/api/explore/v2.1/catalog/datasets/whc001/exports/json
+Consultada el 28-12-2026. Únicament s'han utilitzat identificador, denominació,
+categoria cultural, codis ISO, caràcter no transfronterer i any d'inscripció.
+S'han adaptat al català els títols i s'han creat els enunciats i opcions.
+Atribució: © UNESCO / World Heritage Centre. Dataset sota Creative Commons
+Attribution-ShareAlike 4.0 International, https://creativecommons.org/licenses/by-sa/4.0/
+La subsecció de 356 noves preguntes patrimonials (IDs amb prefix
+monument-unesco-) es distribueix sota CC BY-SA 4.0 com a adaptació atribuïda.
+Aquesta llicència específica afecta només aquesta subsecció derivada del dataset UNESCO,
+no el codi del joc, ni el banc preexistent, ni les banderes o la cartografia
+que conserven les seves respectives llicències. No s'incorporen descripcions narratives,
+fotografies ni vídeos de la UNESCO. Font concreta a la fitxa de cada pregunta.
+Es conserven topònims oficials quan no hi ha una forma catalana inequívoca.
