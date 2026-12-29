@@ -149,3 +149,404 @@ dialog .theme-choices button:disabled{opacity:.56}
  .rack-large .fruit-key{height:44px;min-height:44px;max-height:44px;padding:1px}
  .rack-large .fruit-key .fruit{width:min(100%,39px);max-height:39px}
 }
+
+/* V98 · L'illa dels enigmes. Native controls over original tropical art. */
+@font-face{font-family:IslandDisplay;src:url(mena-display.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{--ink:#082e35;--gold:#ffcf24;--play-width:min(100%,520px)}
+body{font-family:IslandDisplay,MenaText,system-ui,sans-serif}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;clip:rect(0,0,0,0)!important;overflow:hidden!important;padding:0!important;margin:-1px!important;border:none!important;white-space:nowrap!important}
+.stone{font-family:IslandDisplay,MenaText,system-ui,sans-serif;color:#092e32;background:linear-gradient(160deg,#fff8dc 0%,#ffe8ae 46%,#f7d081 100%);border:2px solid #d89c42;border-radius:20px;box-shadow:inset 0 0 0 2px #fff3c6,inset 0 -4px 1px #b878283d,0 3px 0 #9c602a,0 5px 9px #0e292c9c;text-shadow:0 1px #fff8cc;font-weight:800}
+.stone.gold,.stone[aria-pressed=true]{background:linear-gradient(160deg,#fff48d 0%,#ffd237 53%,#ffb405 95%);border-color:#e7ad24;box-shadow:inset 0 0 0 2px #fffca0,inset 0 -4px 1px #d98113,0 3px 0 #9d5a19,0 5px 9px #162918b0}
+.stone.coral{background:linear-gradient(160deg,#ffdbb3,#ffb08d 56%,#f17b60);border-color:#f6b88e;box-shadow:inset 0 0 0 2px #ffdfb9,inset 0 -4px 0 #c95d43,0 3px 0 #a94c37,0 5px 9px #12383580;color:#542b21}
+.stone.green{background:linear-gradient(150deg,#b6e955,#249c42 45%,#087735);color:#fffce2;border-color:#f6cb45;box-shadow:inset 0 0 0 2px #fff3c6,inset 0 -4px 0 #006a31,0 3px 0 #97631b,0 5px 9px #153a3c80;text-shadow:0 2px #064822}
+.stone[aria-pressed=true]{outline:2px solid #fff9a7;outline-offset:1px}
+.big{font-size:clamp(22px,6.1vw,32px);line-height:1;min-height:54px}
+.home{height:100dvh;min-height:0;max-width:520px}
+.home-top{inset:max(8px,env(safe-area-inset-top)) 12px auto}
+.hero-title{top:26.8%;transform:translateY(-46%) rotate(-1deg);font-family:IslandDisplay,MenaText,system-ui,sans-serif;font-weight:900;font-size:clamp(27px,9vw,54px);line-height:.95;letter-spacing:-.03em}
+.home-actions{left:8%;right:8%;top:51%;gap:clamp(6px,1.05vh,11px)}
+.home-actions .big{min-height:clamp(47px,9.1vh,81px);font-size:clamp(23px,6.8vw,33px);border-radius:29px;position:relative;padding:8px 13px 8px 57px;line-height:.94}
+.home-actions .big>svg{position:absolute;left:15px;width:32px;height:32px;filter:drop-shadow(0 1px 0 #fff4ad);stroke-width:2.5}
+.home-actions .resume{min-height:clamp(32px,5vh,45px);font-size:clamp(15px,4.5vw,20px);padding:5px 12px 5px 30px}
+.home-actions .resume>svg{width:20px;height:20px;left:12px}
+.home-foot{inset:auto 10px max(10px,env(safe-area-inset-bottom))}
+.home-foot .badge{min-height:42px;font-size:15px;border-radius:18px}
+.home-foot .badge span{font-size:12px}
+.home-foot .badge svg{color:#8f4b00;fill:#ffd02a}
+.island-top h1{font-size:clamp(22px,6.2vw,30px);letter-spacing:-.024em;font-weight:850}
+.island-top .badge{border-radius:13px;font-size:17px}
+.adventure{height:100dvh;min-height:0}
+.adventure .island-top{background:linear-gradient(#006b8cbc,#006b8c00);padding-bottom:13px}
+.map-trail{height:100%;overflow:auto;touch-action:pan-y}
+.map-island{position:relative;width:100%;aspect-ratio:1/5.15;background:#12663f url(sudoku-trail-v98.webp) center center/100% 100% no-repeat;min-height:1900px}
+.map-zone{display:contents}
+.map-banner{top:var(--top);font-size:clamp(15px,5vw,23px);line-height:1.04;transform:translate(-50%,-50%);padding:5px 13px;text-align:center;max-width:92%;white-space:normal;z-index:2}
+.map-banner small{font-size:.77em}
+.map-node{left:var(--left);top:var(--top);font-family:IslandDisplay,system-ui,sans-serif;width:clamp(50px,16vw,81px);height:clamp(48px,13vw,73px);font-size:clamp(25px,7vw,35px);border:2px solid #b27836;box-shadow:inset 0 0 0 2px #fff2ca,0 3px #935c25,0 6px 8px #00322eaa;line-height:.9;gap:0}
+.map-node .star-row svg{width:15px;height:15px}
+.map-node.current{background:linear-gradient(150deg,#ffec58,#ffb119);border:3px solid #fff29a}
+.map-node.locked{background:linear-gradient(150deg,#f9eacc,#dbbe91);color:#204247;opacity:1}
+.free,.gameplay{background:#076c76 url(sudoku-hero.webp) center/100% 100% no-repeat}
+.free{display:flex;flex-flow:column nowrap;height:100dvh;min-height:0;overflow:auto}
+.free .island-top>h1{font-size:clamp(24px,6.4vw,31px)}
+.free-art{flex:1;min-height:clamp(110px,21vh,210px);max-height:30vh;background:url(sudoku-hero.webp) center/cover no-repeat;margin:0 5px;border-radius:14px;box-shadow:0 5px 12px #00362e37;mask-image:linear-gradient(#000 85%,transparent)}
+.free .options{width:95%;padding:0 0 12px;margin:0 auto;display:grid;align-content:space-between;gap:clamp(10px,2.4vh,24px);text-align:center;flex:none}
+.options h2{font-family:IslandDisplay,system-ui,sans-serif;font-size:clamp(25px,7.2vw,35px);font-weight:850;margin:0 auto;width:90%;min-height:52px;padding:8px;line-height:1}
+.options fieldset{margin:0;border:0}
+.size-segments,.diff-segments{gap:7px}
+.size-choice.stone{display:flex;flex-flow:column nowrap;justify-content:center;gap:4px;padding:5px 7px;border-radius:19px;min-height:112px;font-size:clamp(28px,8vw,37px);line-height:.9}
+.mini-board{--mini-line:#c59c5d;display:block;position:relative;aspect-ratio:1;width:min(100%,92px);border:3px solid #58401d;border-radius:10px;background-color:#fff8df;background-image:linear-gradient(to right,var(--mini-line) 1px,transparent 1px),linear-gradient(to bottom,var(--mini-line) 1px,transparent 1px);background-size:calc(100% / var(--mini-n)) calc(100% / var(--mini-n));box-shadow:inset 0 0 0 2px #ffedb9,0 2px 3px #6c4a2035;overflow:hidden}
+.mini-board>span{position:absolute;width:calc(100% / var(--mini-n));height:calc(100% / var(--mini-n));top:3%;left:3%}
+.mini-board>span+span{inset:auto 7% 7% auto}
+.difficulty.stone{display:flex;flex-flow:column nowrap;gap:0;min-height:65px;font-size:clamp(16px,5.6vw,24px);border-radius:18px;line-height:1.03}
+.diff-0.stone[aria-pressed=true]{background:linear-gradient(#bddd44,#179343);border-color:#ffe679;color:#fff4c9;text-shadow:0 2px #145c29;box-shadow:inset 0 0 0 2px #e6f597,0 3px 0 #78531e,0 5px 9px #21381d7f}
+.diff-0 svg{fill:#bfee4e;stroke:#277044}
+.diff-1 svg{fill:#c08415;color:#7e4212}
+.diff-2.stone{background:linear-gradient(#ffd2b2,#fb8a72);color:#692b23}
+.diff-2 svg{fill:#c52e21;color:#782018}
+.diff-2.stone[aria-pressed=true]{outline:2px solid #fff6a3;box-shadow:inset 0 0 0 2px #fff2b0,0 3px 0 #a34a24,0 0 12px #ffda38}
+.options .big{min-height:clamp(56px,8.5vh,80px);font-size:clamp(23px,6.7vw,32px);width:96%;margin:auto}
+.gameplay{height:100dvh;min-height:0;overflow:auto;display:flex;flex-flow:column nowrap}
+.gameplay .island-top h1{font-size:clamp(21px,6.2vw,30px);min-height:43px}
+.gameplay .island-top{flex:none}
+.play-layout{width:100%;display:flex;flex:none;flex-flow:column nowrap;gap:0;padding:0 10px max(8px,env(safe-area-inset-bottom));align-items:stretch}
+.board-side{display:grid;grid-template-rows:auto auto;justify-items:center;min-width:0}
+.game-stars{display:flex;justify-content:flex-end;align-items:flex-end;position:relative;gap:7px;margin:0 0 8px;width:100%;height:clamp(35px,10.5vh,100px)}
+.game-mascot{position:absolute;inset:auto auto -9px -5px;width:48%;height:100%;background:url(sudoku-hero.webp) left center/cover no-repeat;border-radius:10px 24px 0 0;mask-image:linear-gradient(to right,#000 79%,transparent 100%);pointer-events:none}
+.game-stars .rating-badge,.game-stars .size-badge{z-index:1;min-height:36px;padding:3px 8px;border-radius:18px;margin-bottom:4px}
+.game-stars .rating-badge svg{width:clamp(21px,7vw,29px);height:auto}
+.game-stars .size-badge{font-size:22px;line-height:1}
+.board-frame{--board:#593514;--cell:#fff4d5;--given:#fff0c8;--cell-line:#7b572e;width:100%;padding:clamp(8px,2.7vw,14px);border-radius:22px;border-width:2.5px;border-color:#e6ac47;background:linear-gradient(140deg,#ffe5a0,#f4c270 58%,#e0a249);box-shadow:inset 0 0 0 2px #fff3c5,inset 0 -5px 0 #b77630,0 5px 0 #98612a,0 10px 12px #003b327d}
+.board{border:3px solid var(--board);border-radius:13px}
+.square-cell{border-width:.6px;border-color:var(--cell-line);border-radius:0}
+.square-cell.given .fruit{filter:none}
+.square-cell.block-left{border-left:3px solid var(--board)}
+.square-cell.block-top{border-top:3px solid var(--board)}
+.square-cell.selected{background:#fff7d9;box-shadow:inset 0 0 0 3px #1598e4,inset 0 0 0 5px #bdfaff,0 0 7px #00aaff}
+.square-cell.selected.conflict{background:#ffafa2}
+.square-cell .fruit{width:85%;max-width:90px}
+.fruit-rack,.fruit-rack:not(.rack-large){max-width:100%;width:100%;margin:12px auto 10px;gap:5px}
+.fruit-key{border-radius:18px;border:2px solid #e8ad55;min-height:42px;padding:3px}
+.fruit-key .fruit{max-width:74px}
+.tools button{min-height:47px;font-size:clamp(14px,4.5vw,21px);line-height:1;border-radius:16px;gap:5px}
+.tools button svg{width:21px;height:21px}
+.tools button:disabled{opacity:.68}
+.notice{font-family:IslandDisplay,MenaText,system-ui,sans-serif;font-size:clamp(14px,4.4vw,19px);font-weight:750;color:#12383a;background:linear-gradient(#fff4d1,#ffdfa4);border:2px solid #ce9c54;box-shadow:inset 0 0 0 2px #fff1c8,0 2px #966128;text-shadow:none;border-radius:17px;padding:5px 8px;margin:10px 0 5px;line-height:1.18}
+.help-apply{min-height:37px}
+.rack-large .fruit-key{border-radius:12px}
+.gameplay:has(.rack-large) .board-frame{max-width:min(100%,calc(100dvh - 242px))}
+dialog[data-kind]{padding:0;max-height:100dvh}
+dialog[data-kind]:not([data-kind=pause]){width:min(100%,520px);height:100dvh;max-height:100dvh;border:0;border-radius:0;color:#092e32;background:#056e73 url(sudoku-hero.webp) center/100% 100% no-repeat;box-shadow:0 0 90px #00181ec0;overflow:auto;scrollbar-width:thin}
+dialog[data-kind] .dialog-top{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;padding:8px 10px;position:sticky;top:0;z-index:4;background:linear-gradient(#035f78b0,transparent)}
+dialog[data-kind] .dialog-top h2{margin:0;min-height:44px;font-size:clamp(23px,6.7vw,31px);padding:4px 8px;line-height:1.04}
+.dialog-content{display:flex;flex-flow:column nowrap;padding:0 12px 12px;gap:7px;align-items:stretch;width:100%}
+dialog[data-kind] .big{width:96%;max-width:none;min-height:53px;font-size:clamp(22px,6vw,28px);margin:2px auto;border-radius:27px}
+dialog[data-kind] p{font-size:16px;margin:0;line-height:1.15}
+dialog[data-kind=victory] .dialog-top{padding:0;height:0}
+.victory-art{background:url(sudoku-hero.webp) center/cover no-repeat;min-height:clamp(180px,41vh,380px);position:relative;border-radius:0 0 28px 28px;display:grid;place-items:end center;padding-bottom:15px;mask-image:linear-gradient(#000 88%,#000b)}
+.victory-art .star-row{filter:drop-shadow(0 1px 8px #fff02a);gap:8px;margin-bottom:13px}
+.victory-art .star-row svg{width:clamp(45px,15vw,70px);height:auto;fill:#ffdb34;stroke:#876005;stroke-width:1.1}
+.victory-art .star-row span:not(.earned) svg{fill:#f4d0a5;opacity:.8}
+.victory-title.stone{font-size:clamp(33px,10vw,50px);margin:-8px 0 0;position:relative;padding:9px 5px;width:100%;line-height:1;z-index:1;border-radius:26px}
+.result-line.stone{font-weight:850;min-height:48px;width:96%;margin:6px auto!important;font-size:clamp(22px,6vw,30px);padding:5px 6px}
+.victory-note{color:#fff4d6;text-shadow:0 2px 3px #005033;padding:5px 0;text-align:center}
+.collection-art,.daily-art{height:clamp(105px,20vh,188px);background:url(sudoku-hero.webp) center 44%/cover no-repeat;border-radius:15px;mask-image:linear-gradient(#000 83%,transparent)}
+.collection-balance{font-size:clamp(14px,4.65vw,20px);padding:5px 6px;min-height:42px;gap:5px}
+.collection-balance>svg{height:23px;width:23px;fill:#ffd334;stroke:#85470b}
+dialog[data-kind=collection] .theme-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 0}
+dialog[data-kind=collection] .theme-card{height:clamp(139px,21.5vh,205px);min-height:0;padding:7px;display:flex;flex-flow:column nowrap;justify-content:space-between;align-items:center;gap:3px;border-radius:20px;font-size:clamp(18px,5.7vw,24px);line-height:.93;isolation:isolate;overflow:hidden}
+.theme-card:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#ffebaecc 0%,#fff5b900 45%,#f6d69d4d),url(sudoku-hero.webp) center/cover;opacity:.9}
+.theme-card.theme-lagoon:before{background:linear-gradient(#adf8ffcc,transparent 55%,#95edeabb),url(sudoku-map.webp) right 62%/180%}
+.theme-card.theme-coral:before{background:linear-gradient(#dfd5ffb3,#ff89b15c,#ff8e90bf),url(sudoku-hero.webp) center/cover}
+.theme-card.theme-forest:before{background:linear-gradient(#d7fca9b3,transparent 55%,#a2e584bb),url(sudoku-map.webp) center top/120%}
+.theme-card.theme-sand .mini-board{background-color:#fff4c9}
+.theme-card.theme-lagoon .mini-board{background-color:#caffdf;--mini-line:#55a99b}
+.theme-card.theme-coral .mini-board{background-color:#ffd5c1;--mini-line:#d58d81}
+.theme-card.theme-forest .mini-board{background-color:#d6ffb5;--mini-line:#76a950}
+.theme-card .mini-board{width:min(61%,84px);border-radius:7px}
+.theme-card .theme-price{font-size:clamp(12px,4.0vw,17px);border:1px solid #d39732;border-radius:12px;width:100%;min-height:27px;padding:3px 2px;box-shadow:inset 0 0 0 1px #fff3c5,0 2px #a16a2a;gap:3px;white-space:nowrap}
+.theme-card:disabled{opacity:1!important;filter:saturate(.89)}
+.theme-card[aria-pressed=true]{box-shadow:0 0 0 2px #ffe039,0 0 15px #ffe440;border-color:#ffd934}
+.collection-note,.rule-note{font-size:13px!important;font-weight:700;color:#fff8da;background:#073f46b8;padding:5px 6px;border-radius:10px}
+.rules-mascot{height:clamp(95px,17vh,155px);background:url(sudoku-hero.webp) center 40%/cover no-repeat;position:relative;border-radius:13px;overflow:hidden}
+.rules-mascot>p{position:absolute;right:5px;top:6px;font-size:clamp(18px,5vw,23px)!important;width:48%;min-height:66%;padding:7px;line-height:.99!important}
+.rule-copy{display:grid;gap:5px;background:linear-gradient(#fff1c0,#f6d99b);border:2px solid #dfa447;box-shadow:inset 0 0 0 2px #fff6ce,0 3px #9a622b;border-radius:21px;padding:7px}
+.rule-item{display:grid;grid-template-columns:43% 1fr;align-items:center;justify-items:center;gap:7px;min-height:57px;background:#ffe4ad5e;border-radius:14px;padding:4px 8px}
+.rule-item>b{font-size:clamp(18px,5.5vw,23px);min-height:40px;padding:3px 8px;min-width:90%;line-height:1.02;text-align:center}
+.rule-grid{display:grid;background:#fff8d8;border:2px solid #416e27;border-radius:6px;overflow:hidden;--example-cell:clamp(26px,8vw,35px)}
+.rule-grid span:not(.fruit){width:var(--example-cell);height:var(--example-cell);display:grid;place-items:center;border:1px solid #ad8b4a;padding:1px}
+.rule-row{grid-template-columns:repeat(4,1fr)}
+.rule-column{grid-template-columns:1fr;grid-template-rows:repeat(4,1fr)}
+.rule-column{--example-cell:clamp(18px,5.7vw,24px)}
+.rule-block{grid-template-columns:repeat(2,1fr)}
+.rule-tip.stone{padding:6px 9px;min-height:48px;display:flex;gap:8px;font-size:clamp(14px,4.5vw,20px);text-align:left;line-height:1.06}
+.rule-tip svg{stroke:#87520b;fill:#ffe264}
+.daily-banner{font-size:clamp(21px,6vw,30px)!important;min-height:50px;padding:6px 9px;max-width:100%;line-height:.98!important}
+.daily-rating .star-row svg{width:clamp(33px,11vw,49px);height:auto;filter:drop-shadow(0 0 5px #ffe344)}
+.calendar-board{padding:7px;max-width:100%;width:100%;margin:0 auto}
+.calendar-board h3{text-transform:capitalize;font-size:clamp(20px,6vw,28px);margin:0;line-height:1.12}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;line-height:1}
+.calendar-grid b{font-size:clamp(14px,4.7vw,18px);padding:2px 0}
+.cal-day{display:grid;place-items:center;min-height:clamp(24px,4.3vh,33px);font-size:clamp(16px,5vw,20px);border-radius:7px;background:#fff0c0;border:1px solid #c9a264;box-shadow:inset 0 1px #fff6db}
+.cal-day.cal-done{background:linear-gradient(#c9f480,#71bd36);border-color:#66a536;color:#225c1a}
+.cal-day.cal-today{outline:2px solid #ffae21;outline-offset:0}
+.daily-count{font-size:clamp(18px,5.6vw,23px)!important;padding:6px;min-height:37px}
+dialog[data-kind=pause]{width:min(91vw,410px);max-height:94dvh;padding:0 12px 12px;background:linear-gradient(145deg,#ffe4a8,#ffe9b7 40%,#dfa45e);border:4px solid #b68035;box-shadow:inset 0 0 0 3px #ffebac,0 5px #9c602a,0 12px 35px #032f2ba9;border-radius:28px;overflow:auto}
+dialog[data-kind=pause] .dialog-top{grid-template-columns:1fr;padding:9px 0 0;position:static;background:none}
+dialog[data-kind=pause] .dialog-top h2{min-height:49px;font-size:clamp(25px,7vw,33px);padding:5px}
+dialog[data-kind=pause] .dialog-content{padding:0 0 4px;gap:8px}
+.pause-art{height:clamp(80px,16vh,142px);background:url(sudoku-hero.webp) center 37%/cover no-repeat;border-radius:17px;mask-image:linear-gradient(#000 80%,transparent)}
+dialog[data-kind=pause] .big{margin:0 auto;width:100%;min-height:51px;line-height:1}
+dialog[data-kind=pause] [data-a=portal][data-remena-medallo]{height:44px!important;margin:4px auto 0}
+@media(orientation:portrait) and (max-width:350px){
+ .hero-title{font-size:clamp(24px,8.85vw,32px)}
+ .home-actions{gap:6px;top:50.5%}
+ .home-actions .big{min-height:clamp(43px,8.8vh,64px);padding-left:42px;font-size:clamp(19px,6.4vw,26px)}
+ .home-actions .big>svg{width:27px;height:27px;left:11px}
+ .home-actions .resume{min-height:31px;font-size:15px}
+ .home-actions .resume>svg{width:18px;height:18px}
+ .home-foot .badge{min-height:37px;font-size:13px;padding:3px 6px}
+ .island-top h1{font-size:20px;min-height:40px}
+ .gameplay .island-top h1{min-height:37px;font-size:20px}
+ .free .options{gap:12px}
+ .free-art{max-height:24vh;min-height:90px}
+ .size-choice.stone{min-height:98px;font-size:27px}
+ .size-choice .mini-board{width:min(100%,66px)}
+ .difficulty.stone{min-height:52px;font-size:17px}
+ .options h2{min-height:43px;font-size:25px}
+ .options .big{min-height:48px;font-size:23px}
+ .play-layout{padding-inline:7px}
+ .game-stars{height:clamp(31px,6vh,45px);margin-bottom:5px}
+ .game-stars .rating-badge,.game-stars .size-badge{min-height:29px;padding:1px 6px;margin-bottom:0}
+ .game-stars .size-badge{font-size:18px}
+ .game-stars .rating-badge svg{width:21px}
+ .game-mascot{width:42%;height:118%}
+ .board-frame{padding:8px}
+ .fruit-rack,.fruit-rack:not(.rack-large){margin:8px auto 7px;gap:4px}
+ .fruit-key{border-radius:13px}
+ .tools button{min-height:42px;padding:3px;font-size:15px;gap:3px}
+ .tools button svg{width:16px;height:16px}
+ .notice{font-size:13px;margin:8px 0 4px;padding:4px 7px}
+ .gameplay:has(.rack-large) .board-frame{max-width:min(100%,calc(100dvh - 248px))}
+ .gameplay:has(.rack-large) .rack-large{margin:7px auto;gap:3px}
+ .rack-large .fruit-key{height:36px;min-height:36px;max-height:36px;padding:1px}
+ .rack-large .fruit-key .fruit{width:min(100%,32px);max-height:32px}
+ .dialog-content{padding:0 10px 10px;gap:6px}
+ dialog[data-kind] .big{min-height:44px;font-size:21px}
+ .rules-mascot{height:80px}
+ .rule-tip.stone{min-height:42px;font-size:13px}
+ dialog[data-kind] .dialog-top h2{font-size:24px;min-height:39px}
+ .rule-item{padding:2px 5px}
+ .rule-copy{gap:3px;padding:5px}
+ .rule-item>b{font-size:17px}
+ .rule-grid{--example-cell:23px}
+ .rule-column{--example-cell:17px}
+ .rule-note{font-size:11px!important}
+ .collection-art,.daily-art{height:100px}
+ .theme-card .mini-board{width:min(60%,66px)}
+ dialog[data-kind=collection] .theme-card{height:134px;font-size:17px}
+ .collection-note{font-size:12px!important}
+}
+@media(orientation:landscape) and (max-height:570px){
+ .view{--play-width:min(100%,920px)}
+ .home{background:linear-gradient(90deg,transparent 30%,#042f3860 54%,#05484b 100%),url(sudoku-hero.webp) left 32%/53% auto no-repeat,#073740;max-width:920px}
+ .hero-title{top:26%;left:5%;right:auto;width:36%;font-size:34px}
+ .home-actions{left:52%;right:6%;top:45%;gap:8px}
+ .home-actions .big{min-height:47px;font-size:25px}
+ .home-actions .resume{min-height:36px;font-size:18px}
+ .map-island{width:min(100%,510px);margin:0 auto}
+ .free{display:grid;grid-template-columns:minmax(0,45%) minmax(0,55%);grid-template-rows:53px minmax(0,1fr);align-items:center;overflow:auto;height:100dvh}
+ .free .island-top{grid-column:1/-1}
+ .free-art{width:100%;height:100%;min-height:0;max-height:none;background-size:cover;mask-image:linear-gradient(90deg,#000 80%,transparent)}
+ .free .options{width:95%;margin:0 auto;padding:0 0 10px;gap:8px}
+ .options h2{font-size:25px;min-height:40px}
+ .size-choice.stone{min-height:90px;font-size:24px}
+ .size-choice .mini-board{width:56px}
+ .difficulty.stone{min-height:48px;font-size:18px}
+ .options .big{min-height:48px;font-size:22px}
+ .gameplay .island-top{padding:4px 12px 5px}
+ .gameplay .island-top h1{font-size:24px;min-height:36px}
+ .play-layout{display:grid;grid-template-columns:min(43%,calc(100dvh - 94px)) minmax(0,1fr);align-items:center;gap:15px;padding:0 10px 8px;max-width:870px}
+ .game-stars{height:30px;margin-bottom:4px}
+ .game-stars .rating-badge,.game-stars .size-badge{min-height:26px;padding:2px 6px;margin-bottom:0}
+ .game-stars .rating-badge svg{width:20px}
+ .game-stars .size-badge{font-size:18px}
+ .game-mascot{width:40%;height:115%}
+ .board-frame,.gameplay:has(.rack-large) .board-frame{max-width:100%;padding:7px}
+ .fruit-rack,.fruit-rack:not(.rack-large){margin:0 auto 10px;max-width:360px;gap:5px}
+ .fruit-key{border-radius:13px}
+ .rack-large{grid-template-columns:repeat(9,minmax(0,1fr))!important}
+ .rack-large .fruit-key{min-height:33px;padding:2px}
+ .tools button{font-size:17px;min-height:42px}
+ .notice{font-size:15px}
+ dialog[data-kind]:not([data-kind=pause]){width:min(100%,780px)}
+ dialog[data-kind] .dialog-top{padding:4px 10px;position:sticky}
+ dialog[data-kind] .dialog-top h2{min-height:36px;font-size:24px}
+ dialog[data-kind] .dialog-content{width:100%;max-width:none;padding:0 14px 10px;gap:6px}
+ dialog[data-kind] .big{font-size:20px;min-height:40px}
+ dialog[data-kind=collection] .dialog-content{display:grid;grid-template-columns:30% 1fr;grid-template-rows:auto auto auto auto;align-content:start}
+ dialog[data-kind=collection] .collection-art{grid-column:1;grid-row:1/3;height:100%;min-height:151px}
+ dialog[data-kind=collection] .theme-choices{grid-column:2;grid-row:2/4;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ dialog[data-kind=collection] .theme-card{height:156px;font-size:18px;padding:5px}
+ dialog[data-kind=collection] .theme-price{font-size:12px}
+ dialog[data-kind=collection] .collection-balance{grid-column:2;grid-row:1}
+ dialog[data-kind=collection] .collection-note{grid-column:1}
+ dialog[data-kind=collection] .big{grid-column:1/-1}
+ dialog[data-kind=rules] .dialog-content{display:grid;grid-template-columns:40% 1fr;grid-template-rows:auto auto auto auto;align-items:center}
+ dialog[data-kind=rules] .rules-mascot{height:130px;grid-row:1/3}
+ dialog[data-kind=rules] .rule-copy{grid-column:2;grid-row:1/4;gap:3px}
+ dialog[data-kind=rules] .rule-item{min-height:50px;padding:2px 4px}
+ dialog[data-kind=rules] .rule-grid{--example-cell:24px}
+ dialog[data-kind=rules] .rule-column{--example-cell:19px}
+ dialog[data-kind=rules] .rule-tip{grid-column:1;font-size:14px}
+ dialog[data-kind=rules] .rule-note{grid-column:1/-1}
+ dialog[data-kind=rules] .big{grid-column:1/-1}
+ dialog[data-kind=daily] .dialog-content{display:grid;grid-template-columns:44% 1fr;align-items:center}
+ dialog[data-kind=daily] .daily-art{height:98px}
+ dialog[data-kind=daily] .daily-banner{grid-column:1;font-size:22px!important}
+ dialog[data-kind=daily] .daily-rating{grid-column:1}
+ dialog[data-kind=daily] .calendar-board{grid-column:2;grid-row:1/4}
+ dialog[data-kind=daily] .cal-day{min-height:23px}
+ dialog[data-kind=daily] .daily-count{grid-column:2}
+ dialog[data-kind=victory] .dialog-content{display:grid;grid-template-columns:57% 1fr;align-items:center;min-height:100dvh}
+ dialog[data-kind=victory] .celebration{grid-row:1/3}
+ dialog[data-kind=victory] .victory-art{height:190px;min-height:0}
+ dialog[data-kind=victory] .victory-title{font-size:29px}
+ dialog[data-kind=victory] .result-line{font-size:22px;min-height:35px}
+ dialog[data-kind=victory] .victory-note{font-size:14px}
+ dialog[data-kind=pause] .pause-art{height:65px}
+ dialog[data-kind=pause] .big{min-height:43px}
+}
+/* The established original art remains the source of the mascot and island scenes.
+   These are live CSS crops, not screenshots: no baked lettering or UI. */
+.free,.gameplay,dialog[data-kind]:not([data-kind=pause]){
+ background-color:#08777a;
+ background-image:url(sudoku-hero.webp);
+ background-size:100% 204%;
+ background-position:center bottom;
+ background-repeat:no-repeat;
+}
+.free-art,.rules-mascot,.pause-art,.collection-art,.daily-art,.victory-art{
+ background-image:linear-gradient(180deg,#0aa6db22,#00736a00),url(sudoku-hero.webp);
+ background-size:100% 100%,100% auto;
+ background-position:center,center 5%;
+ background-repeat:no-repeat;
+ isolation:isolate;
+}
+.free-art,.collection-art,.daily-art,.victory-art{
+ background-image:url(sudoku-hero.webp);
+ background-size:100% auto;
+ background-position:center 46%;
+ overflow:hidden;
+}
+.free-art:before,.collection-art:before,.daily-art:before,.victory-art:before{
+ content:"";position:absolute;inset:0 auto auto 0;width:54%;height:100%;
+ background:url(sudoku-hero.webp) center 6%/100% auto no-repeat;
+ mask-image:linear-gradient(to right,#000 65%,transparent);
+ z-index:0;pointer-events:none;
+}
+.free-art,.collection-art,.daily-art{position:relative}
+.victory-art{background-size:100% auto;background-position:center 47%}
+.victory-art:before{width:53%;height:58%;background-position:center 4%;mask-image:linear-gradient(to right,#000 65%,transparent)}
+.victory-art .star-row{position:relative;z-index:2;margin-bottom:12%;filter:drop-shadow(0 1px 5px #fff23a)}
+.rules-mascot,.pause-art{background-size:100% auto;background-position:center 6%}
+.game-mascot{background-image:url(sudoku-hero.webp);background-size:100% auto;background-position:left 6%}
+.theme-card:before{background-image:linear-gradient(#ffebaecc 0%,#fff5b900 45%,#f6d69d4d),url(sudoku-hero.webp);background-position:center,bottom;background-size:cover,100% auto}
+.theme-card.theme-coral:before{background-image:linear-gradient(#dfd5ffb3,#ff89b15c,#ff8e90bf),url(sudoku-map.webp);background-size:cover,150%;background-position:center,right 85%}
+@media(orientation:landscape) and (max-height:570px){
+ .free,.gameplay,dialog[data-kind]:not([data-kind=pause]){background-size:100% 250%;background-position:center bottom}
+ .free-art{background-size:100% auto;background-position:center 45%;margin:0}
+ .free-art:before{height:64%;width:65%}
+}
+dialog[data-kind=pause] .dialog-top{grid-template-columns:1fr auto}
+dialog[data-kind=pause] .dialog-top h2{grid-column:1;grid-row:1}
+dialog[data-kind=pause] .dialog-top .square{grid-column:2;grid-row:1}
+/* Approved illustrated fragments are decorative assets only. All controls, labels,
+   stars, game boards, prices, and dialogs remain native and data-driven. */
+.free-art,.free-art:before{background-image:url(sudoku-setup-v98.webp);background-position:center;background-size:cover}
+.free-art:before{content:none}
+.game-mascot{background-image:url(sudoku-game-mascot-v98.webp);background-position:left center;background-size:auto 100%;width:48%}
+.collection-art,.victory-art{background-image:url(sudoku-chest-v98.webp);background-position:center;background-size:cover}
+.daily-art{background-image:url(sudoku-daily-chest-v98.webp);background-position:center;background-size:cover}
+.collection-art:before,.daily-art:before,.victory-art:before{content:none}
+.victory-art{background-size:100% auto;background-position:center top;background-color:#085a56;background-repeat:no-repeat;min-height:clamp(210px,42vh,390px);background-image:linear-gradient(180deg,transparent 58%,#075c55 92%),url(sudoku-chest-v98.webp);background-size:100% 100%,100% auto}
+.victory-art .star-row{margin-bottom:5px}
+.rules-mascot,.pause-art{background-image:url(sudoku-game-mascot-v98.webp);background-size:cover;background-position:left center}
+@media(orientation:landscape) and (max-height:570px){.victory-art{min-height:0}.free-art{background-size:cover}}
+.home-actions .home-illustration{position:absolute;left:11px;width:46px;height:46px;display:grid;place-items:center;filter:drop-shadow(0 2px 1px #8e511366)}
+.home-actions .home-illustration svg{width:100%;height:100%;padding:0}
+.home-actions .big:not(.resume){padding-left:60px}
+.victory-art{background-size:100% 100%,cover;background-position:center,center 40%;mask-image:none;border-radius:20px;min-height:clamp(210px,42vh,360px)}
+.victory-art .star-row{margin-bottom:5px}
+dialog[data-kind=pause] .dialog-top{grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:6px;padding:8px 0}
+dialog[data-kind=pause] .dialog-top .pause-art{grid-column:1/-1;grid-row:1;width:100%;height:clamp(92px,17vh,145px);background-image:url(sudoku-setup-v98.webp);background-position:center 36%;mask-image:linear-gradient(#000 84%,transparent)}
+dialog[data-kind=pause] .dialog-top h2{grid-column:1;grid-row:2}
+dialog[data-kind=pause] .dialog-top .square{grid-column:2;grid-row:2}
+dialog[data-kind=pause] .dialog-content{gap:10px}
+dialog[data-kind=pause] .big.green{min-height:60px}
+@media(orientation:portrait) and (max-width:350px) and (max-height:620px){
+ .home-actions .home-illustration{left:10px;width:35px;height:35px}
+ .home-actions .big:not(.resume){padding-left:44px}
+ dialog[data-kind=collection] .collection-art{height:74px}
+ dialog[data-kind=collection] .theme-card{height:119px}
+ dialog[data-kind=collection] .theme-card .mini-board{width:58px}
+ dialog[data-kind=collection] .collection-note{font-size:11px!important;padding:3px}
+ dialog[data-kind=collection] .big{min-height:39px}
+ dialog[data-kind=daily] .daily-art{height:76px}
+ dialog[data-kind=daily] .daily-banner{min-height:40px;font-size:20px!important}
+ dialog[data-kind=daily] .daily-rating .star-row svg{width:31px}
+ dialog[data-kind=daily] .calendar-grid{gap:3px}
+ dialog[data-kind=daily] .cal-day{min-height:21px;font-size:16px}
+ dialog[data-kind=daily] .daily-count{min-height:31px;font-size:17px!important}
+ dialog[data-kind=daily] .big{min-height:39px;font-size:20px}
+ .rack-large .fruit-key{height:40px;min-height:40px;max-height:40px}
+ .rack-large .fruit-key .fruit{width:min(100%,36px);max-height:36px}
+ .gameplay:has(.rack-large) .board-frame{max-width:min(100%,calc(100dvh - 256px))}
+ .victory-art{min-height:200px}
+}
+@media(orientation:landscape) and (max-height:570px){
+ .home{background-position:center,left 12%}
+ .home-actions .home-illustration{width:34px;height:34px;left:12px}
+ .home-actions .big:not(.resume){padding-left:48px}
+ .map-trail{background:#08726d url(sudoku-hero.webp) center bottom/cover no-repeat}
+ .map-island{box-shadow:0 0 45px #00352c}
+ dialog[data-kind=rules] .rules-mascot{height:96px;grid-row:1}
+ dialog[data-kind=rules] .dialog-content{grid-template-rows:auto auto auto auto auto;gap:4px;padding-bottom:7px}
+ dialog[data-kind=rules] .rule-copy{grid-row:1/4;gap:2px}
+ dialog[data-kind=rules] .rule-item{min-height:42px}
+ dialog[data-kind=rules] .rule-grid{--example-cell:24px}
+ dialog[data-kind=rules] .rule-column{--example-cell:17px}
+ dialog[data-kind=rules] .rule-tip{min-height:39px;padding:4px 7px;font-size:13px}
+ dialog[data-kind=rules] .rule-note{font-size:11px!important}
+ dialog[data-kind=pause] .dialog-top .pause-art{height:72px}
+ dialog[data-kind=pause] .big.green{min-height:47px}
+ dialog[data-kind=victory] .victory-art{min-height:0;height:190px}
+}
+@media(orientation:portrait) and (max-width:350px) and (max-height:620px){
+ .gameplay:has(.rack-large) .board-frame{max-width:min(100%,calc(100dvh - 272px))}
+}
+/* Keep the whole toucan and chest in the reward illustration, without cropping its beak. */
+.victory-art{
+ background-image:linear-gradient(180deg,transparent 46%,#09715724 63%,#00534899),url(sudoku-chest-v98.webp),url(sudoku-hero.webp);
+ background-size:100% 100%,100% auto,100% 210%;
+ background-position:center,center top,center bottom;
+ background-color:#067a70;
+ min-height:clamp(210px,35vh,330px);
+}
+.victory-art .star-row{margin-bottom:10px}
+.rules-mascot{background-image:url(sudoku-setup-v98.webp);background-size:cover;background-position:center 37%}
+@media(orientation:portrait) and (max-width:350px) and (max-height:620px){.victory-art{min-height:200px}}
+@media(orientation:landscape) and (max-height:570px){dialog[data-kind=victory] .victory-art{min-height:0;height:190px}}
+.victory-art{
+ background-image:linear-gradient(180deg,#0b7d6622,#00654c55),url(sudoku-hero.webp);
+ background-size:100% 100%,100% 210%;background-position:center,center bottom;
+}
+.victory-art:before{
+ content:"";position:absolute;inset:0 0 auto;width:100%;height:auto;aspect-ratio:436/177;
+ background:url(sudoku-chest-v98.webp) center/100% 100% no-repeat;
+ mask-image:linear-gradient(#000 71%,transparent);z-index:0;pointer-events:none;
+}
+@media(orientation:portrait) and (max-width:350px) and (max-height:620px){
+ dialog[data-kind=daily] .daily-art{height:64px;background-position:center top}
+ dialog[data-kind=daily] .calendar-board{padding:5px 7px}
+}

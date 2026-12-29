@@ -581,3 +581,30 @@ body[data-screen="game"] #game .race-scenery{display:none}
  body[data-screen="game"] #game #visual>.map-wrap{max-height:135px}
  body[data-screen="game"] #game #feedback{font-size:11px}
 }
+
+/* v98: selected Grand Prix badge illustration includes the title itself.
+   Keep the real semantic heading and tagline for assistive technology. */
+body[data-screen="home"] .hero{
+ height:min(calc((100vw - 20px)*.578),30dvh,360px);
+ background:#0a2b3d;box-shadow:0 3px 8px #001c29;
+}
+body[data-screen="home"] .hero-art{
+ flex:1 1 0;background:#0a2b3d url(geo-grand-prix-v98.webp) center/contain no-repeat;
+ height:100%;width:100%;border-radius:0;
+}
+body[data-screen="home"] .hero-title{
+ position:absolute!important;inset:auto!important;width:1px!important;height:1px!important;
+ overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;padding:0!important;
+ margin:-1px!important;border:0!important;
+}
+@media(max-height:650px) and (orientation:portrait){
+ body[data-screen="home"] .hero{height:min(calc((100vw - 16px)*.578),30dvh);}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body[data-screen="home"] .hero{height:auto;align-self:stretch}
+}
+@media(min-width:650px) and (min-height:521px){
+ body[data-screen="home"] .hero{height:clamp(235px,36dvh,340px)}
+}
+body[data-screen="home"] .stats div{padding-left:34px}
+@media(max-height:650px) and (orientation:portrait){body[data-screen="home"] .stats div{padding-left:30px}}
