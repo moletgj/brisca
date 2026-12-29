@@ -10,14 +10,14 @@ function statStart(game,mode){stats?.abandon(statsGame);statsGame=stats?.start(g
 function statFinish(){if(statsGame!==null){stats?.finish(statsGame);statsGame=null}}
 let recovered=false;
 let prefs=Object.assign({},defaultPrefs,read(prefKey)||{}),g,blocked=false,timer=null,noticeTimer=null;
-let lan={mode:'solo'},soloBackup=null;
+let lan={mode:'solo'},soloBackup=null,party=null;
 const online=()=>lan.mode==='host'||lan.mode==='guest';
 const recoveryId='botifarra-online';
 const recovery=()=>window.RemenaRecovery;
 
 const remoteSeat=()=>lan.mode==='host'?lan.seat:lan.mode==='guest'?(4-lan.seat)%4:-1;
 function read(key){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
-function save(){try{if(lan.mode==='solo')localStorage.setItem(k,JSON.stringify(g));localStorage.setItem(prefKey,JSON.stringify(prefs))}catch{}}
+function save(){try{if(lan.mode==='solo'&&!partyMode())localStorage.setItem(k,JSON.stringify(g));localStorage.setItem(prefKey,JSON.stringify(prefs))}catch{}}
 function restored(){let x=read(k);if(x&&x.version===2&&x.hands?.length===4&&['declare','double','play','trickEnd','handEnd','gameEnd'].includes(x.phase)){recovered=true;return B.ensureHistory(x)};return B.newGame({...prefs,dealer:0})}
 g=restored();
 const suitColors={oros:'#dba62b',copes:'#bd4535',espases:'#3a8596',bastos:'#54864c'};
@@ -52,6 +52,7 @@ function render(){
  for(let p=1;p<4;p++){let elem=$('seat'+p),h=g.hands[p].length;let seatBadge=elem.querySelector('.ai-badge');seatBadge.textContent=p===remoteSeat()?'Amic':'Màquina';seatBadge.classList.toggle('human-badge',p===remoteSeat());elem.querySelector('.dealer').textContent=p===g.dealer?'R':'';elem.classList.toggle('turn',g.turn===p&&!['handEnd','gameEnd','trickEnd'].includes(g.phase));
   elem.querySelector('.back-hand').innerHTML=h?Array.from({length:Math.min(5,h)},()=>'<div class="back-card"></div>').join('')+badge(h):'';
   let call=g.callLog.filter(o=>o.p===p).at(-1);elem.querySelector('.seat-call').textContent=['declare','double'].includes(g.phase)?call?.label||'':''}
+ if(partyMode()&&partyReady)partyRenderSeats();
  for(let p=0;p<4;p++){let slot=$('slot'+p),t=g.trick.find(o=>o.p===p);slot.innerHTML=t?cardHTML(t.card):'';slot.classList.toggle('winner',g.phase==='trickEnd'&&g.turn===p)}
  $('tableBrand').classList.toggle('hidden',g.trick.length>0);
  let legalIds=new Set(g.phase==='play'&&g.turn===0?B.legal(g.hands[0],g.trick,g.trump,0,g.variant).map(B.id):[]);
@@ -61,7 +62,7 @@ function render(){
  $('handLabel').textContent='TU · '+g.hands[0].length+' CARTES'+(g.dealer===0?' · REPARTEIXES':'');
  const a=$('humanActions');a.innerHTML='';
  const btn=(label,action,s,secondary=false)=>{let b=document.createElement('button');b.type='button';b.className='action-btn'+(secondary?' secondary':'');b.innerHTML=(s?suitSVG(s):'')+label;b.addEventListener('click',action);a.appendChild(b)};
- let msg='',help=online()?'En línia · 2 persones · 2 màquines':'Amb 3 màquines · a 101 punts';
+ let msg='',help=partyMode()&&partyReady?'Sala · '+Object.keys(partyMap).length+' persones · '+(4-Object.keys(partyMap).length)+' IA':online()?'En línia · 2 persones · 2 màquines':'Amb 3 màquines · a 101 punts';
  if(g.phase==='declare'){
   msg=g.turn===0?'Tria el triomf':names[g.turn]+' tria el triomf…';
   if(g.turn===0){B.SUITS.forEach(s=>btn(B.LABEL[s],()=>action('declare',s),s));btn('Botifarra',()=>action('declare','botifarra'),'botifarra');if(g.bidder===g.dealer)btn('Delego',()=>action('declare','delega'),null,true);help='Sense triomf: ×2'}
@@ -71,15 +72,16 @@ function render(){
  }else if(g.phase==='play'){msg=g.turn===0?'Et toca jugar':names[g.turn]+' juga…';if(g.turn===0)help=prefs.assist?legalIds.size+' cartes permeses':'Tria una carta';}
  else if(g.phase==='trickEnd'){msg=g.turn===0?'Has guanyat la basa':names[g.turn]+' guanya la basa';help='+'+B.scoreTrick(g.trick)+' punts de mà'}
  else {msg=g.phase==='gameEnd'?'Partida acabada':'Mà acabada';help='Puntuació actualitzada'}
- if(online()&&!lan.connected)msg='Partida en pausa';else if(lan.mode==='guest'&&lan.pending)msg='Sincronitzant…';$('game').dataset.turnState=(online()&&!lan.connected)||(lan.mode==='guest'&&lan.pending)?'paused':['declare','double','play'].includes(g.phase)?(g.turn===0?'human':'other'):g.phase==='trickEnd'?(g.turn%2===0?'won':'resolved'):'neutral';$('game').dataset.phase=g.phase;$('turnText').textContent=msg;$('legalText').textContent=help;
+ if(online()&&!lan.connected)msg=partyMode()?((partyRoom?.peers||[]).some(p=>p.slot===0&&p.left)?'L’amfitrió ha abandonat':'Partida en pausa · Esperant jugadors'):'Partida en pausa';else if(lan.mode==='guest'&&lan.pending)msg='Sincronitzant…';$('game').dataset.turnState=(online()&&!lan.connected)||(lan.mode==='guest'&&lan.pending)?'paused':['declare','double','play'].includes(g.phase)?(g.turn===0?'human':'other'):g.phase==='trickEnd'?(g.turn%2===0?'won':'resolved'):'neutral';$('game').dataset.phase=g.phase;$('turnText').textContent=msg;$('legalText').textContent=help;
  save();
 }
 function move(fn){
  if(blocked||(online()&&!lan.connected)||lan.mode==='guest')return;
  clearTimeout(timer);try{fn();changed()}catch(e){notice(e.message)}
 }
-function changed(){if(lan.mode==='host'){lan.rev++;publish()}render();schedule()}
+function changed(){if(lan.mode==='host'){lan.rev++;if(partyMode())partyPublish();else publish()}render();schedule()}
 function action(kind,value){
+ if(partyMode()){partyAction(kind,value);return}
  if(blocked||(online()&&!lan.connected))return;
  if(lan.mode==='guest'){
   if(!lan.connected||lan.pending)return;
@@ -98,11 +100,12 @@ function schedule(){
  if(g.phase==='handEnd'||g.phase==='gameEnd'){showResult();return}
  if(lan.mode==='guest')return;
  if(g.phase==='trickEnd')timer=setTimeout(()=>move(()=>B.finishTrick(g)),Math.max(800,prefs.speed+250));
- else if(g.turn!==0&&(lan.mode!=='host'||g.turn!==lan.seat))timer=setTimeout(()=>move(()=>B.aiStep(g)),prefs.speed);
+ else if(g.turn!==0&&(lan.mode!=='host'||(partyMode()?!Object.values(partyMap||{}).includes(g.turn):g.turn!==lan.seat)))timer=setTimeout(()=>move(()=>B.aiStep(g)),prefs.speed);
 }
 function showModal(html){clearTimeout(timer);blocked=true;$('modalContent').innerHTML=html;$('modal').classList.remove('hidden')}
 function closeModal(){blocked=false;$('modal').classList.add('hidden');render();schedule()}
 function newGame(){
+ if(partyMode()){partyRematch();return}
  blocked=false;$('modal').classList.add('hidden');g=B.newGame({...prefs,dealer:0});statStart('botifarra',lan.mode==='host'?'online-host':'solo');changed()
 }
 function scoreBars(values,cap,cls=''){
@@ -120,8 +123,8 @@ function showResult(){
  '<div class="result-equation">'+calculation+'</div>'+
  '<div class="cumulative"><div class="cum-title">Marcador de la partida <span>Objectiu 101</span></div><div class="cum-score">'+[0,1].map(i=>'<div class="'+(i?'opponents':'allies')+'"><div><small>'+teamLabel[i]+'</small><strong>'+g.scores[i]+'</strong></div><div class="progress-track"><i style="width:'+Math.min(100,g.scores[i]/101*100)+'%"></i></div><span>'+ (g.scores[i]-r.earned[i])+' + '+r.earned[i]+'</span></div>').join('')+'</div></div>'+
  '<div class="modal-actions result-actions"><button class="action-btn secondary" id="scoreHistory">Històric de mans</button>'+
- (online()?'<button class="action-btn secondary" id="leaveResult">Sortir</button>'+(final?'<button class="action-btn secondary" id="forgetLan">Oblida la partida</button>':''):'')+
- (lan.mode==='guest'?'<span class="waiting-host">Espera l’amfitrió</span>':'<button class="action-btn" id="nextHand">'+(final?'Nova partida':'Següent mà')+'</button>')+'</div>');
+ (online()?'<button class="action-btn secondary" id="leaveResult">Sortir</button>'+(final&&!partyMode()?'<button class="action-btn secondary" id="forgetLan">Oblida la partida</button>':''):'')+
+ (lan.mode==='guest'?'<span class="waiting-host">Espera l’amfitrió</span>':'<button class="action-btn" id="nextHand">'+(final?(partyMode()?'Revanja · mateixa sala':'Nova partida'):'Següent mà')+'</button>')+'</div>');
  addForget();$('scoreHistory').onclick=showHistory;
  if($('leaveResult'))$('leaveResult').onclick=confirmLeave;
  if($('nextHand'))$('nextHand').onclick=()=>{blocked=false;$('modal').classList.add('hidden');if(online()&&!lan.connected){disconnected();return}if(final)newGame();else move(()=>B.startHand(g))};
@@ -137,11 +140,12 @@ function showHistory(){
  $('closeHistory').onclick=()=>['handEnd','gameEnd'].includes(g.phase)?showResult():closeModal();
 }
 function settings(){
+ if(partyMode()){partyStatus();return}
  if(lan.mode!=='solo'){lanStatus();return}
  showModal('<span class="boti-menu-kicker">Botifarra · Taula de joc</span><h2 id="modalTitle">Configuració</h2><p class="boti-menu-intro">A 101 punts · tu i una màquina contra dues màquines.</p><div class="boti-options"><div class="boti-field"><label for="ruleSelect">Modalitat (propera partida)</label><select id="ruleSelect"><option value="occidental">Lliure / occidental</option><option value="oriental">Obligada / oriental</option><option value="oriental-carrega">Obligada amb excepció de càrrega</option></select></div><div class="boti-field"><label for="speedSelect">Ritme de joc</label><select id="speedSelect"><option value="350">Ràpid</option><option value="650">Normal</option><option value="1150">Tranquil</option></select></div><label class="boti-toggle"><input id="assistCheck" type="checkbox"> Ressaltar les cartes permeses</label><label class="boti-toggle"><input id="santCheck" type="checkbox"> Permetre Sant Vicenç també amb Botifarra (propera partida)</label></div><div class="modal-actions"><button id="localGame" class="action-btn secondary">Juga en línia</button><button id="portalHome" class="action-btn secondary">Menú principal</button><button id="ruleHelp" class="action-btn secondary">Com es juga</button><button id="restart" class="action-btn secondary">Nova partida</button><button id="close" class="action-btn">Continua</button></div>');
  $('ruleSelect').value=prefs.variant;$('speedSelect').value=String(prefs.speed);$('assistCheck').checked=prefs.assist;$('santCheck').checked=prefs.santBotifarra;
  function collect(){prefs.variant=$('ruleSelect').value;prefs.speed=Number($('speedSelect').value);prefs.assist=$('assistCheck').checked;prefs.santBotifarra=$('santCheck').checked;save()}
- $('portalHome').onclick=()=>window.LaTaula?.goHome();$('localGame').onclick=()=>{collect();lanMenu()};$('close').onclick=()=>{collect();closeModal()};$('ruleHelp').onclick=()=>{collect();help()};$('restart').onclick=()=>{collect();showModal('<h2>Començar de nou?</h2><p>Es perdrà el marcador de la partida actual.</p><div class="modal-actions"><button id="cancelRestart" class="action-btn secondary">Cancel·la</button><button id="confirmRestart" class="action-btn">Nova partida</button></div>');$('cancelRestart').onclick=settings;$('confirmRestart').onclick=newGame};
+ $('portalHome').onclick=()=>window.LaTaula?.goHome();$('localGame').onclick=()=>{collect();partyNavigate()};$('close').onclick=()=>{collect();closeModal()};$('ruleHelp').onclick=()=>{collect();help()};$('restart').onclick=()=>{collect();showModal('<h2>Començar de nou?</h2><p>Es perdrà el marcador de la partida actual.</p><div class="modal-actions"><button id="cancelRestart" class="action-btn secondary">Cancel·la</button><button id="confirmRestart" class="action-btn">Nova partida</button></div>');$('cancelRestart').onclick=settings;$('confirmRestart').onclick=newGame};
 }
 function help(fromMenu=false){
  const sample=(s,n,caption,win=false)=>'<figure class="bh-card'+(win?' bh-wins':'')+'">'+cardHTML({s,n})+'<figcaption>'+caption+'</figcaption></figure>';
@@ -158,7 +162,7 @@ function help(fromMenu=false){
 window.showBotiHelp=()=>help(true);
 function recent(){
  if(!g.lastTrick.length)return; let w=B.winner(g.lastTrick,g.trump);
- showModal('<h2>Darrera basa</h2><p>'+names[w.p]+' · '+B.scoreTrick(g.lastTrick)+' punts recollits</p><div class="last-grid">'+g.lastTrick.map(o=>'<div>'+names[o.p]+cardHTML(o.card)+'</div>').join('')+'</div><div class="modal-actions"><button id="closeRecent" class="action-btn">Continua</button></div>');$('closeRecent').onclick=closeModal;
+ showModal('<h2>Darrera basa</h2><p>'+esc(names[w.p])+' · '+B.scoreTrick(g.lastTrick)+' punts recollits</p><div class="last-grid">'+g.lastTrick.map(o=>'<div>'+esc(names[o.p])+cardHTML(o.card)+'</div>').join('')+'</div><div class="modal-actions"><button id="closeRecent" class="action-btn">Continua</button></div>');$('closeRecent').onclick=closeModal;
 }
 // Internet mode: reuse the same authenticated, encrypted WebSocket relay as Brisca.
 // All game rules and hidden hands remain on the host. A room is exclusive to Botifarra.
@@ -225,7 +229,7 @@ function recoveryMenu(x){
 function invitation(){const u=new URL(location.href);u.search='?v=3';u.hash=new URLSearchParams({game:'botifarra',room,key}).toString();return u.href}
 function stopSocket(){clearTimeout(retryTimer);const old=relay;relay=null;pendingSentTo=null;old?.close()}
 function leaveLan(){window.LaTaula?.goHome()}
-window.RemenaExitHooks={pause(){const was=blocked;blocked=true;clearTimeout(timer);return was},resume(was){blocked=was;if(!blocked)schedule()},cleanup(){save();persistOnline();stats?.abandon(statsGame);statsGame=null;stopped=true;stopSocket();clearTimeout(timer)}}
+window.RemenaExitHooks={pause(){const was=blocked;blocked=true;clearTimeout(timer);return was},resume(was){blocked=was;if(!blocked)schedule()},cleanup(){if(partyMode()){partyExit();return}save();persistOnline();stats?.abandon(statsGame);statsGame=null;stopped=true;stopSocket();clearTimeout(timer)}}
 async function lanMenu(){
  let x=savedOnline();if(!x){
   if(recovery()?.hasMetadata?.(recoveryId))showModal('<h2 id="modalTitle">Recuperant la partida…</h2><p>Buscant l’última còpia desada de forma segura.</p>');
@@ -311,19 +315,119 @@ function receive(msg){
  }
 }
 function lanStatus(){
+ if(partyMode()){partyStatus();return}
  if(lan.mode.startsWith('host')){hostLobby(lan.connected?'Rival connectat.':'Esperant l’altre jugador…');return}
  if(!lan.connected){guestLobby();return}
  showModal('<h2 id="modalTitle">Partida en línia</h2><p>Connectats · '+(lan.seat===2?'Som companys':'Som rivals')+'</p><div class="modal-actions"><button class="action-btn secondary" id="leaveLan">Sortir</button><button class="action-btn secondary" id="forgetLan">Oblida la partida</button><button class="action-btn" id="resumeLan">Continua</button></div>');addForget();$('leaveLan').onclick=confirmLeave;$('resumeLan').onclick=closeModal
 }
 function confirmLeave(){window.LaTaula?.goHome()}
-$('settings').onclick=settings;$('recent').onclick=recent;$('scoreBoard').onclick=showHistory;$('wifi').onclick=()=>lan.mode==='solo'?lanMenu():lanStatus();
-window.addEventListener('pagehide',()=>{save();persistOnline();stopped=true;stopSocket();clearTimeout(timer)});
-function wakeOnline(){if(forgotten||lan.mode==='solo')return;const role=lan.mode.startsWith('host')?'host':'guest';if(stopped||!relay?.open){stopped=false;retries=0;stopSocket();connect(role)}}
+// Four-seat rooms. Browser host owns the rules; each guest receives only its own rotated projection.
+const ROOM_SAVE='boti-party-active-v1', PARTY_FORMAT=1;
+let partyRoom=null, partyReady=false, partyMap=null, partyLayout='ally', partyOp=false, partyClosing=false, partyQueue=Promise.resolve(), partyFinishEpoch=-1, partySentEpoch=-1, partySentRev=-1, partyPending=null, partyUnsub=[], partyScannerStop=null;
+const partyMode=()=>party!==null;
+const partyHost=()=>!!partyRoom?.isHost;
+function partyAlias(){try{const raw=localStorage.getItem('remena-player-alias-v1')||'';try{const x=JSON.parse(raw);return typeof x==='string'?x:raw}catch{return raw}}catch{return ''}}
+function partyStored(){return read(ROOM_SAVE)}
+function partyStore(value){try{if(value)localStorage.setItem(ROOM_SAVE,JSON.stringify(value));else localStorage.removeItem(ROOM_SAVE)}catch{}}
+function partyHostStorage(){return partyRoom?'boti-party-host-v1:'+partyRoom.roomId:''}
+function partyInvite(raw){
+ if(typeof raw!=='string'||raw.length>2048)return null;try{const u=new URL(raw.trim(),location.href);if(u.username||u.password||![location.origin,'https://moletgj.github.io','https://remena-play.vivid-parallelogram.workers.dev'].includes(u.origin))return null;
+ const route=u.searchParams.get('joc'), isDirect=u.pathname.endsWith('/botifarra.html')&&u.searchParams.get('mode')==='rooms';
+ if(route!=='botifarra-party-online'&&!isDirect)return null;const p=new URLSearchParams(u.hash.slice(1));const roomId=p.get('room'),key=p.get('key');return /^[a-f0-9]{24}$/.test(roomId||'')&&/^[a-f0-9]{64}$/.test(key||'')?{roomId,key}:null}catch{return null}
+}
+function partyIncoming(){const p=new URLSearchParams(location.hash.slice(1)),roomId=p.get('room'),key=p.get('key');return /^[a-f0-9]{24}$/.test(roomId||'')&&/^[a-f0-9]{64}$/.test(key||'')?{roomId,key}:null}
+function partyEntryURL(){const u=new URL('./',location.href);u.searchParams.set('joc','botifarra-party-online');return u.href}
+function partySetAlias(){const v=($('partyAlias')?.value||partyAlias()).trim().slice(0,24);if(!v){notice('Escriu el teu àlies');$('partyAlias')?.focus();return ''}try{localStorage.setItem('remena-player-alias-v1',v)}catch{}return v}
+function partyStopScanner(){partyScannerStop?.();partyScannerStop=null}
+function partyScan(){
+ partyStopScanner();const v=$('partyVideo'),s=$('partyScanStatus');if(!v||!s)return;$('partyScanBox').hidden=false;let stopped=false,stream=null,t=0;
+ function stop(){stopped=true;clearTimeout(t);stream?.getTracks().forEach(x=>x.stop());v.srcObject=null;v.pause()};partyScannerStop=stop;
+ $('partyScanCancel').onclick=()=>{stop();$('partyScanBox').hidden=true};
+ if(!navigator.mediaDevices?.getUserMedia||(!window.BarcodeDetector&&!window.jsQR)){s.textContent='Càmera no disponible. Posa l’enllaç d’invitació.';return}
+ s.textContent='Apunta al QR de Botifarra';navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:640},height:{ideal:480}},audio:false}).then(async media=>{
+ if(stopped){media.getTracks().forEach(x=>x.stop());return}stream=media;v.srcObject=media;await v.play();let decoder=null;try{if(window.BarcodeDetector)decoder=new BarcodeDetector({formats:['qr_code']})}catch{}
+ const c=document.createElement('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});async function tick(){if(stopped)return;try{if(v.readyState>=2&&v.videoWidth){let codes=[];if(decoder)try{codes=(await decoder.detect(v)).map(x=>x.rawValue)}catch{decoder=null};if(!codes.length&&window.jsQR&&ctx){let d=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight));c.width=Math.round(v.videoWidth*d);c.height=Math.round(v.videoHeight*d);ctx.drawImage(v,0,0,c.width,c.height);let frame=ctx.getImageData(0,0,c.width,c.height),q=window.jsQR(frame.data,frame.width,frame.height);if(q?.data)codes=[q.data]};for(const code of codes){if(partyInvite(code)){$('partyInvite').value=code;stop();$('partyScanBox').hidden=true;notice('Invitació llegida');return}s.textContent='Aquest QR no és de Botifarra'}}}catch{}if(!stopped)t=setTimeout(tick,180)}tick()
+ }).catch(()=>{if(!stopped){stop();s.textContent='No s’ha pogut obrir la càmera. Enganxa l’enllaç.'}})
+}
+function partyError(err){return ({'room_full':'La sala és plena.','room-full':'La sala és plena.','room-started':'La partida ja ha començat.','race-started':'La partida ja ha començat.','not-found':'La sala no és disponible o ha caducat.','expired':'La sala ha caducat.','forbidden':'La invitació no és vàlida.','offline':'Connexió no disponible.'})[err?.code]||'No s’ha pogut connectar. Revisa l’enllaç i la xarxa.'}
+function partyNavigate(){try{if(window.parent!==window&&window.parent.LaTaula?.openLink){window.parent.LaTaula.openLink(new URL('botifarra.html?mode=rooms',location.href).href);return}}catch{}partyMenu()}
+function partyMenu(){
+ partyStopScanner();party='menu';clearTimeout(timer);stats?.abandon(statsGame);statsGame=null;const inv=partyIncoming(),saved=partyStored(),canResume=window.RemenaRooms?.hasResume?.('botifarra');
+ const alias=esc(partyAlias()),variant=prefs.variant,service=window.RemenaRooms?.available?.();
+ showModal('<div class="party-panel party-home"><span class="boti-menu-kicker">Botifarra · Sala multijugador</span><h2 id="modalTitle">Juga en línia</h2><p>Fins a quatre persones. Les places lliures juguen amb IA. Dos equips, a 101 punts.</p><div class="party-fields"><label for="partyAlias">El teu àlies</label><input id="partyAlias" maxlength="24" autocomplete="nickname" value="'+alias+'" placeholder="El teu nom">'+(!inv?'<label for="partyRules">Modalitat</label><select id="partyRules"><option value="occidental">Lliure / occidental</option><option value="oriental">Obligada / oriental</option><option value="oriental-carrega">Obligada amb càrrega</option></select>':'')+'</div><div class="party-buttons">'+(canResume?'<button class="action-btn primary" id="partyResume">Recupera la sala</button>':'')+(inv?'<button class="action-btn" id="partyJoinDirect">Uneix-te a la partida</button>':'<button class="action-btn" id="partyCreate">Crea una sala</button><div class="party-join"><label for="partyInvite">Tens una invitació?</label><input id="partyInvite" type="url" placeholder="Enganxa l’enllaç privat" autocomplete="off" maxlength="2048"><div class="party-buttons-inline"><button class="action-btn secondary" id="partyScan">Escaneja QR</button><button class="action-btn secondary" id="partyJoin">Uneix-te</button></div><div id="partyScanBox" hidden><video id="partyVideo" playsinline muted></video><p id="partyScanStatus" role="status">Obrint càmera…</p><button class="action-btn secondary" id="partyScanCancel">Cancel·la</button></div></div>')+'</div><p id="partyStatus" role="status">'+(service?'Connexió privada · Sense compte ni instal·lació':'Servei multijugador encara no disponible')+'</p><div class="party-buttons-inline"><a class="action-btn secondary" href="botifarra.html?mode=solo">Juga en solitari</a><a class="action-btn secondary" href="botifarra.html?mode=legacy">Mode clàssic (2)</a><button class="action-btn secondary" id="partyPortal">Torna a Remena</button></div></div>');
+ if($('partyRules'))$('partyRules').value=variant;
+ $('partyPortal').onclick=()=>{partyStopScanner();party=null;window.LaTaula?.goHome()};
+ const proceed=async(kind,invite)=>{if(partyOp)return;const alias=partySetAlias();if(!alias)return;partyStopScanner();if(kind==='create'&&$('partyRules')){prefs.variant=$('partyRules').value;save()}
+ if(canResume&&kind!=='resume'&&!(invite&&saved?.roomId===invite.roomId)){if(!confirm('Tens una sala desada. Vols abandonar-la i entrar a una altra?'))return;try{const old=await window.RemenaRooms.resume({game:'botifarra'});await old.leave();}catch{}partyStore(null)}
+ if(invite&&saved?.roomId===invite.roomId&&canResume)kind='resume';partyOpen(kind,alias,invite)};
+ if($('partyResume'))$('partyResume').onclick=()=>proceed('resume');if($('partyCreate'))$('partyCreate').onclick=()=>proceed('create');if($('partyJoinDirect'))$('partyJoinDirect').onclick=()=>proceed('join',inv);
+ if($('partyJoin'))$('partyJoin').onclick=()=>{const parsed=partyInvite($('partyInvite').value);if(!parsed){$('partyStatus').textContent='Enganxa un enllaç de Botifarra vàlid.';return}proceed('join',parsed)};
+ if($('partyScan'))$('partyScan').onclick=partyScan;
+ for(const id of ['partyResume','partyCreate','partyJoin','partyJoinDirect','partyScan'])if($(id))$(id).disabled=!service;
+}
+function partyTeardown(){partyStopScanner();for(const unsub of partyUnsub)try{unsub()}catch{}partyUnsub=[];clearTimeout(timer);partyRoom?.disconnect();partyRoom=null;partyReady=false;partyMap=null;partyPending=null;partyQueue=Promise.resolve();partyFinishEpoch=-1;partySentEpoch=-1;partySentRev=-1}
+async function partyOpen(kind,alias,invite){
+ if(partyOp)return;partyOp=true;partyClosing=false;partyTeardown();rememberSolo();party='connecting';lan={mode:'hostLobby',connected:false,rev:-1};
+ showModal('<div class="party-panel"><span class="boti-menu-kicker">Botifarra · Sala privada</span><h2 id="modalTitle">Connectant…</h2><p role="status">Preparant una connexió segura.</p></div>');
+ try{const R=window.RemenaRooms,opts={game:'botifarra',alias,capacity:4,entryUrl:partyEntryURL(),invite};const r=await R[kind](opts);partyRoom=r;party='room';partyStore({roomId:r.roomId,host:r.isHost});partyUnsub.push(r.on('state',partyState),r.on('checkpoint',partyCheckpoint),r.on('message',partyMessage),r.on('error',e=>{notice(partyError(e))}));partyState(r)}
+ catch(e){partyRoom?.disconnect();partyRoom=null;party='menu';partyMenu();if($('partyStatus'))$('partyStatus').textContent=partyError(e)}finally{partyOp=false;if(partyRoom?.phase==='lobby')partyLobby()}
+}
+function partyPeers(){return (partyRoom?.peers||[]).filter(p=>!p.left).sort((a,b)=>a.slot-b.slot)}
+function partyProposedMap(){const order=partyLayout==='ally'?[0,2,1,3]:[0,1,2,3],map={};partyPeers().filter(p=>p.online).forEach((p,i)=>{map[p.slot]=order[i]});return map}
+function partyMapValid(map){if(!map||typeof map!=='object'||Array.isArray(map)||map[0]!==0)return false;const keys=Object.keys(map),values=Object.values(map);return keys.length>=1&&keys.length<=4&&keys.every(k=>/^[0-3]$/.test(k))&&values.every(x=>Number.isSafeInteger(x)&&x>=0&&x<4)&&new Set(values).size===values.length}
+function partyAllConnected(){return !!partyRoom?.online&&!!partyMap&&Object.keys(partyMap).every(slot=>partyPeers().some(p=>String(p.slot)===slot&&p.online))}
+function partyRelativeSeat(p){const seat=partyHost()?0:(partyMap?.[partyRoom?.slot]??0),actual=(p+seat)%4,slot=Object.keys(partyMap||{}).find(k=>partyMap[k]===actual);return slot===undefined?null:partyPeers().find(pe=>String(pe.slot)===slot)||{slot:Number(slot),alias:'Jugador',online:false}}
+function partyRenderSeats(){for(let p=1;p<4;p++){const pe=partyRelativeSeat(p),el=$('seat'+p),label=el.querySelector('.seat-label>span');names[p]=pe?String(pe.alias||'Jugador').slice(0,24):(p===2?'Company IA':'Rival IA '+p);label.textContent=names[p];label.title=names[p];const badge=el.querySelector('.ai-badge');badge.textContent=pe?(pe.online?'Jugador':'Desconnectat'):'Màquina';badge.classList.toggle('human-badge',!!pe);el.dataset.partyOnline=pe?(pe.online?'1':'0'):'bot'}}
+function partyQR(link){const panel=$('partyQR');if(!panel)return;panel.replaceChildren();if(typeof window.qrcode!=='function')return;try{const qr=window.qrcode(0,'M');qr.addData(link,'Byte');qr.make();const n=qr.getModuleCount(),pad=4,scale=5,c=document.createElement('canvas');c.width=c.height=(n+8)*scale;c.setAttribute('role','img');c.setAttribute('aria-label','QR privat de Botifarra');const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='black';for(let r=0;r<n;r++)for(let col=0;col<n;col++)if(qr.isDark(r,col))ctx.fillRect((col+pad)*scale,(r+pad)*scale,scale,scale);panel.append(c)}catch{panel.textContent='QR no disponible; copia l’enllaç.'}}
+function partyLobby(){
+ if(!partyRoom||partyRoom.phase!=='lobby')return;const host=partyHost();partyReady=false;partyPending=null;lan.mode=host?'hostLobby':'guestLobby';lan.connected=!!partyRoom.online;
+ if(!$('partyLobby')){showModal('<div class="party-panel" id="partyLobby"><span class="boti-menu-kicker">Botifarra · Sala multijugador</span><h2 id="modalTitle">'+(host?'La teva sala':'Sala de partida')+'</h2><div class="party-lobby-status"><strong id="partyCount">Esperant jugadors</strong><span>2–4 persones · IA per completar</span></div><div class="party-table-preview" id="partySeats"></div>'+(host?'<div class="party-arrangement"><label for="partyLayout">Primer convidat</label><select id="partyLayout"><option value="ally">Al meu equip</option><option value="rival">A l’equip rival</option></select></div><div class="party-share"><div id="partyQR"></div><div><strong>Convida amics</strong><textarea id="partyLink" readonly rows="2" aria-label="Enllaç privat"></textarea><div class="party-buttons-inline"><button class="action-btn secondary" id="partyCopy">Copia</button><button class="action-btn secondary" id="partyShare">Comparteix</button></div></div></div><button id="partyStart" class="action-btn party-primary">Comença la partida</button>':'<p class="party-waiting">Espera que l’amfitrió comenci la partida.</p>')+'<p id="partyLobbyState" role="status"></p><div class="party-buttons-inline"><button id="partyPause" class="action-btn secondary">Torna a Remena</button><button id="partyLeave" class="action-btn secondary">Abandona la sala</button></div></div>');
+ $('partyPause').onclick=()=>window.LaTaula?.goHome();$('partyLeave').onclick=partyLeave;
+ if(host){$('partyLayout').value=partyLayout;$('partyLayout').onchange=()=>{partyLayout=$('partyLayout').value;partyLobby()};$('partyLink').value=partyRoom.inviteUrl;partyQR(partyRoom.inviteUrl);$('partyCopy').onclick=async()=>{try{await navigator.clipboard.writeText(partyRoom.inviteUrl);notice('Enllaç copiat')}catch{$('partyLink').select();notice('Copia l’enllaç seleccionat')}};$('partyShare').onclick=()=>navigator.share?navigator.share({title:'Botifarra · Remena',url:partyRoom.inviteUrl}).catch(()=>{}):$('partyCopy').click();$('partyStart').onclick=partyStart}
+ }
+ blocked=true;$('modal').classList.remove('hidden');const peers=partyPeers(),map=host?partyProposedMap():Object.fromEntries(peers.filter(p=>p.online).map(p=>[p.slot,p.slot])),connected=peers.filter(p=>p.online).length;$('partyCount').textContent=connected+' / 4 jugadors connectats';
+ $('partySeats').innerHTML=[2,3,1,0].map(seat=>{const sid=Object.keys(map).find(k=>map[k]===seat),pe=sid===undefined?null:peers.find(x=>String(x.slot)===sid);return '<div class="party-seat '+(seat%2?'team-b':'team-a')+' '+(pe&&!pe.online?'offline':'')+'" data-seat="'+seat+'"><span>'+ (seat===0?'♛':seat%2?'●':'◆')+'</span><div><strong>'+esc(pe?.alias||'IA')+'</strong><small>'+(pe?(pe.slot===0?'Amfitrió':pe.online?'Jugador':'Desconnectat'):'Plaça lliure · IA')+(host?' · '+(seat%2?'Equip B':'Equip A'):'')+'</small></div></div>'}).join('');
+ if(host){for(const pe of peers.filter(p=>p.slot!==0&&!p.online)){const button=document.createElement('button');button.className='action-btn secondary';button.type='button';button.textContent='Allibera '+pe.alias;button.onclick=()=>partyRoom.removeSeat(pe.slot).catch(e=>notice(partyError(e)));$('partySeats').append(button)}$('partyStart').disabled=partyOp||!partyRoom.online||connected<2||connected!==peers.length;}
+ $('partyLobbyState').textContent=partyRoom.online?(connected<2?'Convida almenys una persona.':'Les places lliures seran màquines.'):'Reconnectant la sala…';
+}
+async function partyStart(){if(!partyHost()||partyOp||partyRoom.phase!=='lobby')return;const map=partyProposedMap();if(!partyMapValid(map)||Object.keys(map).length<2||partyPeers().some(p=>!p.online))return;partyOp=true;$('partyStart').disabled=true;
+ const r=partyRoom,initial={format:PARTY_FORMAT,epoch:r.epoch,rev:1,map,game:B.newGame({...prefs,dealer:0})};partySaveHost(initial);try{await r.start();if(!partyReady){partyCheckpoint({body:initial,epoch:r.epoch});partyPublish(true)}}catch(e){notice(partyError(e));if(r.online&&r.phase==='lobby'){try{localStorage.removeItem(partyHostStorage())}catch{}partyLobby()}}finally{partyOp=false;if(r.phase==='lobby')partyLobby()}}
+function partyValidFull(x){try{return x&&Array.isArray(x.hands)&&x.hands.every(h=>Array.isArray(h)&&h.every(cardValid))&&Array.isArray(x.queue)&&x.queue.every(p=>integer(p,3))&&validGame(L.project(x,0))}catch{return false}}
+function partySaveHost(data){try{localStorage.setItem(partyHostStorage(),JSON.stringify(data))}catch{}}
+function partyHostData(){return {format:PARTY_FORMAT,epoch:partyRoom.epoch,rev:lan.rev,map:{...partyMap},game:JSON.parse(JSON.stringify(g))}}
+function partyGuestData(data,seat){return {format:PARTY_FORMAT,epoch:data.epoch,rev:data.rev,map:{...data.map},seat,game:L.project(data.game,seat)}}
+function partyPublish(force=false){if(!partyHost()||!partyReady||!partyMapValid(partyMap))return;const r=partyRoom,d=partyHostData();partySaveHost(d);if(!r.online)return;if(!force&&partySentEpoch===d.epoch&&partySentRev>=d.rev)return;partySentEpoch=d.epoch;partySentRev=d.rev;
+ partyQueue=partyQueue.catch(()=>{}).then(async()=>{if(partyRoom!==r||r.epoch!==d.epoch||!r.online)return;const writes=[r.checkpoint(0,d),...Object.entries(d.map).filter(([slot])=>slot!=='0').map(([slot,seat])=>r.checkpoint(Number(slot),partyGuestData(d,seat)))];const outcomes=await Promise.allSettled(writes);if(outcomes.some(x=>x.status==='rejected')){partySentRev=-1;notice('Esperant sincronització…')}if(d.game.phase==='gameEnd'&&r.phase==='playing'&&partyFinishEpoch!==d.epoch&&outcomes.every(x=>x.status==='fulfilled')){partyFinishEpoch=d.epoch;try{await r.finish()}catch{partyFinishEpoch=-1}}})
+}
+function partyCheckpoint(msg){const r=partyRoom,d=msg?.body;if(!r||r.phase==='lobby'||!d||d.format!==PARTY_FORMAT||d.epoch!==r.epoch||msg.epoch!==r.epoch||!integer(d.rev)||d.rev<1||!partyMapValid(d.map)||!(r.slot in d.map))return;
+ if(partyHost()){if(partyReady&&d.rev<=lan.rev)return;if(!partyValidFull(d.game))return;const start=!partyReady;partyMap=d.map;g=d.game;partyReady=true;lan={mode:'host',connected:partyAllConnected(),rev:d.rev};partySaveHost(d);clearOverlay();if(start)statStart('botifarra','online-host');render();schedule();return}
+ if(d.seat!==d.map[r.slot]||!validGame(d.game)||(partyReady&&d.rev<lan.rev))return;const first=!partyReady;const previous=g.phase;partyMap=d.map;g=d.game;partyReady=true;lan={mode:'guest',seat:d.seat,connected:partyAllConnected(),rev:d.rev,pending:false};if(partyPending&&partyPending.rev<d.rev)partyPending=null;lan.pending=!!partyPending;if(first||previous==='handEnd'&&g.phase!=='handEnd'||previous==='gameEnd'&&g.phase!=='gameEnd')clearOverlay();if(first)statStart('botifarra','online-guest');render();schedule();if(partyPending&&lan.connected&&partyPending.rev===d.rev&&!partyPending.sent){partyPending.sent=true;partySendAction(partyPending)}
+}
+function partyState(){if(!partyRoom||partyClosing)return;const r=partyRoom,prev=lan.connected;if(r.phase==='lobby'){if(partyReady){partyReady=false;partyMap=null;partyPending=null;partySentRev=-1;partyFinishEpoch=-1;stats?.abandon(statsGame);statsGame=null}partyLobby();return}
+ if(!partyReady){if(partyHost()){const local=read(partyHostStorage());if(local&&local.epoch===r.epoch&&partyValidFull(local.game)){partyCheckpoint({body:local,...{epoch:r.epoch}});partyPublish(true);return}}
+ if(!$('partyLoading'))showModal('<div class="party-panel" id="partyLoading"><h2 id="modalTitle">Recuperant la partida…</h2><p>Esperant l’estat desat de la sala.</p><button class="action-btn secondary" id="partyCloseLoading">Torna a Remena</button></div>');$('partyCloseLoading').onclick=()=>window.LaTaula?.goHome();return}
+ if(partyHost()&&r.phase==='playing'){const left=(r.peers||[]).filter(p=>p.left&&p.slot!==0&&p.slot in partyMap);if(left.length){for(const p of left)delete partyMap[p.slot];lan.rev++;notice('Un jugador ha abandonat. La seva plaça passa a IA.');partyPublish(true)}}
+ lan.connected=partyAllConnected();if(!lan.connected){clearTimeout(timer);if(partyPending)partyPending.sent=false}if(partyHost()&&lan.connected&&!prev)partyPublish(true);if(!partyHost()&&lan.connected&&!prev&&partyPending){partyPending.sent=true;partySendAction(partyPending)}render();if(!$('partyGameStatus'))schedule()
+}
+function partySendAction(pending){const r=partyRoom;if(!r||!lan.connected)return;r.send(0,'action',{rev:pending.rev,kind:pending.kind,value:pending.value}).catch(()=>{if(partyPending===pending){pending.sent=false;notice('Jugada desada. Esperant connexió…')}})}
+function partyAction(kind,value){if(!partyReady||blocked||!lan.connected||g.turn!==0)return;if(partyHost()){move(()=>L.applyAction(g,0,kind,value));return}if(lan.pending)return;partyPending={rev:lan.rev,kind,value,sent:true};lan.pending=true;partySendAction(partyPending);render()}
+function partyMessage(msg){const r=partyRoom;if(!r||!partyReady||msg?.epoch!==r.epoch)return;const b=msg.body;
+ if(partyHost()&&msg.kind==='action'&&Number.isSafeInteger(msg.from)){const seat=partyMap?.[msg.from];if(!Number.isSafeInteger(seat)||seat===0||!b)return;try{if(!lan.connected||r.phase!=='playing'||b.rev!==lan.rev||!Number.isSafeInteger(b.rev))throw Error('Partida canviada');L.applyAction(g,seat,b.kind,b.value);changed()}catch{r.send(msg.from,'reject',{rev:b.rev}).catch(()=>{});partyPublish(true)}return}
+ if(!partyHost()&&msg.from===0&&msg.kind==='reject'&&partyPending&&b?.rev===partyPending.rev){partyPending=null;lan.pending=false;notice('Jugada no vàlida. Torna-ho a provar.');render()}
+}
+async function partyRematch(){if(!partyHost()||partyOp)return;if(partyRoom.phase!=='finished'){notice('Esperant el resultat de la sala…');showResult();return}partyOp=true;try{await partyRoom.rematch();partyReady=false;partyMap=null;partyPending=null;partyLobby()}catch(e){notice(partyError(e));if(partyReady&&g.phase==='gameEnd')showResult()}finally{partyOp=false;if(partyRoom?.phase==='lobby')partyLobby()}}
+function partyStatus(){if(!partyRoom){partyMenu();return}if(partyRoom.phase==='lobby'){partyLobby();return}const out=partyPeers().map(p=>'<li>'+esc(p.alias)+' · '+(p.online?'Connectat':'Sense connexió')+'</li>').join('');showModal('<div class="party-panel" id="partyGameStatus"><span class="boti-menu-kicker">Botifarra · Sala privada</span><h2 id="modalTitle">Jugadors</h2><ul class="party-roster">'+out+'</ul><p>'+ (lan.connected?'Tots connectats.':'La partida està en pausa fins que es reconnectin.')+'</p><div class="party-buttons-inline"><button class="action-btn secondary" id="partyPause">Torna a Remena</button><button class="action-btn secondary" id="partyLeave">Abandona sala</button><button class="action-btn" id="resumeLan">Continua</button></div></div>');$('partyPause').onclick=()=>window.LaTaula?.goHome();$('partyLeave').onclick=partyLeave;$('resumeLan').onclick=closeModal}
+async function partyLeave(){if(!partyRoom||!confirm('Vols abandonar aquesta sala? No podràs recuperar-hi la teva plaça.'))return;partyClosing=true;const r=partyRoom;try{await r.leave()}catch{}try{if(r.isHost)localStorage.removeItem(partyHostStorage())}catch{}partyStore(null);partyTeardown();partyClosing=false;party='menu';lan={mode:'solo'};if(soloBackup)g=soloBackup;partyMenu()}
+function partyExit(){partyStopScanner();clearTimeout(timer);if(partyRoom&&partyHost()&&partyReady)partySaveHost(partyHostData());partyClosing=true;partyRoom?.disconnect();stats?.abandon(statsGame);statsGame=null}
+
+$('settings').onclick=settings;$('recent').onclick=recent;$('scoreBoard').onclick=showHistory;$('wifi').onclick=()=>partyMode()?partyStatus():lan.mode==='solo'?partyNavigate():lanStatus();
+window.addEventListener('pagehide',()=>{if(partyMode()){partyExit();return}save();persistOnline();stopped=true;stopSocket();clearTimeout(timer)});
+function wakeOnline(){if(partyMode())return;if(forgotten||lan.mode==='solo')return;const role=lan.mode.startsWith('host')?'host':'guest';if(stopped||!relay?.open){stopped=false;retries=0;stopSocket();connect(role)}}
 window.addEventListener('online',wakeOnline);
-window.addEventListener('offline',()=>{if(lan.mode!=='solo'&&!stopped){stopSocket();disconnected('Sense connexió. Partida desada.');reconnect(lan.mode.startsWith('host')?'host':'guest')}});
-window.addEventListener('pageshow',e=>{if(e.persisted)wakeOnline()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!stopped)wakeOnline()});
-window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(lan.mode!=='solo')lanStatus();else if(soloEntry&&blocked&&!['handEnd','gameEnd'].includes(g.phase))closeModal()}});
-render();if(soloEntry){if(!recovered)statStart('botifarra','solo');schedule()}else lanMenu();
+window.addEventListener('offline',()=>{if(partyMode()){if(partyReady){lan.connected=false;clearTimeout(timer);render()}return}if(lan.mode!=='solo'&&!stopped){stopSocket();disconnected('Sense connexió. Partida desada.');reconnect(lan.mode.startsWith('host')?'host':'guest')}});
+window.addEventListener('pageshow',e=>{if(e.persisted){if(partyMode()&&partyClosing){partyOpen('resume',partyAlias());return}wakeOnline()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)partyStopScanner();else if(!stopped)wakeOnline()});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(partyMode())partyStatus();else if(lan.mode!=='solo')lanStatus();else if(soloEntry&&blocked&&!['handEnd','gameEnd'].includes(g.phase))closeModal()}});
+render();if(soloEntry){if(!recovered)statStart('botifarra','solo');schedule()}else if(new URLSearchParams(location.search).get('mode')==='rooms'){partyMenu()}else lanMenu();
 })();
 

@@ -4,18 +4,19 @@ const E = window.Conquesta, maps = window.ConquestaWorld;
 let W=maps.classic;
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
-const COLORS = ['#399de4', '#e7a139', '#77b747', '#b86bd0'];
-const LIGHT = ['#b2dfff', '#ffe4a0', '#e1ffa8', '#f3ccff'];
-const SHADE = ['#195384', '#825115', '#3b651d', '#633780'];
-const NAMES = ['Blau', 'Taronja', 'Verd', 'Lila'];
-const ART = ['cq-blue.webp', 'cq-orange.webp', 'cq-green.webp', 'cq-purple.webp'];
+const COLORS = ['#399de4', '#e7a139', '#77b747', '#b86bd0','#d95f51','#20a99f'];
+const LIGHT = ['#b2dfff', '#ffe4a0', '#e1ffa8', '#f3ccff','#ffc1b7','#8dffe8'];
+const SHADE = ['#195384', '#825115', '#3b651d', '#633780','#7b2936','#195667'];
+const NAMES = ['Blau', 'Taronja', 'Verd', 'Lila','Roig','Turquesa'];
+const ART = ['cq-blue.webp', 'cq-orange.webp', 'cq-green.webp', 'cq-purple.webp','cq-red.svg','cq-teal.svg'];
 const OLD='remena.conquesta.v1', KEY='remena.conquesta.v3';
 const icons = { reinforce: 'Reforça', attack: 'Ataca', move: 'Mou tropes', end: 'Torn complet' };
 const dots = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const portrait = matchMedia('(orientation:portrait)');
 const compactPortrait = matchMedia('(orientation:portrait) and (max-height:590px)');
 const map = $('map');
-let s = null, a = null, b = null, busy = false, token = 0, exitPending = false;
+let s = null, a = null, b = null, busy = false, token = 0, exitPending = false, roomUI=null;
+const online=()=>!!roomUI?.active, playerName=i=>s?.roomPlayers?.[i]?.alias||NAMES[i];
 let noticeTimer, tracking = null, lastShown = null, announcedWin = false;
 let MW=W.width,MH=W.height,regions=[],zoom=1,cx=MW/2,cy=MH/2,legacyBoard=null;
 const points=new Map(), MAX_ZOOM=4, MIN_ZOOM=1, names=()=>E.namesFor(s), neighbors=i=>E.graphFor(s)[i];
@@ -209,7 +210,7 @@ function buildMap(){
 function load(key=KEY) {
   try {
     const x = JSON.parse(localStorage.getItem(key));
-    if (!E.valid(x)) return null;
+    if (!E.valid(x)||x.roomPlayers) return null;
     if (x.winner!==null && (!Number.isInteger(x.winner)||x.winner<0||x.winner>=x.n)) return null;
     if (x.last && (!Number.isInteger(x.last.a)||!Number.isInteger(x.last.b)||!E.namesFor(x)[x.last.a]||!E.namesFor(x)[x.last.b]||!Array.isArray(x.last.ad)||!Array.isArray(x.last.dd))) x.last=null;
     if (!Array.isArray(x.history)) x.history=[];
@@ -217,7 +218,7 @@ function load(key=KEY) {
   } catch { return null; }
 }
 function save(){
-  if(!s)return;
+  if(!s||online())return;
   try {localStorage.setItem(s.version===3?KEY:OLD,JSON.stringify(s));$('saveWarning').hidden=true;}
   catch {$('saveWarning').hidden=false;}
 }
@@ -227,7 +228,7 @@ function telemetry(event) {
     const t = parent.RemenaTelemetry;
     if(event==='start'){
       if(tracking) t?.abandon(tracking);
-      tracking = t?.start('conquesta',s.humans===1?'solo':'local') || null;
+      tracking = t?.start('conquesta',online()?'online':s.humans===1?'solo':'local') || null;
     } else if (tracking) {
       if(event==='finish') t?.finish(tracking); else t?.abandon(tracking);
       tracking = null;
@@ -240,7 +241,7 @@ function info(txt) {
   clearTimeout(noticeTimer);
   noticeTimer=setTimeout(()=>$('toast').classList.remove('show'),2100);
 }
-function playable() { return !!(s && !busy && !exitPending && !$('occupationDialog').open && !$('battleDialog').open && s.turn<s.humans && s.winner===null); }
+function playable() { return !!(s && !busy && !exitPending && !$('occupationDialog').open && !$('battleDialog').open && !s.pendingBattle && !s.pendingOccupation && (online()?roomUI.canAct():s.turn<s.humans) && s.winner===null); }
 function canTarget(origin,i) {
   return origin!==null && (s.phase==='attack'?E.legalAttack(s,origin,i):s.phase==='move'?E.legalMove(s,origin,i):false);
 }
@@ -284,7 +285,7 @@ function paintMap() {
     r.group.classList.toggle('empty',t.units===1);
     r.group.setAttribute('aria-disabled',String(!eligible));
     r.group.setAttribute('aria-pressed',String(isOrigin||isDest));
-    r.group.setAttribute('aria-label',names()[i]+', '+NAMES[t.owner]+', '+t.units+(t.units===1?' tropa':' tropes')+(isDest?', destí seleccionat':isOrigin?', origen seleccionat':isTarget?', destí disponible':''));
+    r.group.setAttribute('aria-label',names()[i]+', '+playerName(t.owner)+', '+t.units+(t.units===1?' tropa':' tropes')+(isDest?', destí seleccionat':isOrigin?', origen seleccionat':isTarget?', destí disponible':''));
     if(isTarget&&!isDest) $('outlines').append(svg('path',{d:r.path,class:'target-under'}),svg('path',{d:r.path,class:'target-outline'}));
   });
   for(const line of $('seaRoutes').children){
@@ -309,7 +310,7 @@ function paintPlayers() {
   const leader=s.winner===null?s.turn:s.winner;
   document.documentElement.style.setProperty('--accent',LIGHT[leader]);
   $('turn').hidden=false;
-  $('turnLabel').textContent=(s.winner===null?'Torn ':'Guanya ')+NAMES[leader];
+  $('turnLabel').textContent=(s.winner===null?'Torn ':'Guanya ')+playerName(leader);
   $('round').textContent='· R'+s.round;
   $('round').setAttribute('aria-label','Ronda '+s.round);
   const controlled=E.count(s,leader);
@@ -319,11 +320,12 @@ function paintPlayers() {
   $('missionFill').style.width=Math.min(100,controlled/E.goal(s)*100)+'%';
   $('players').replaceChildren(...Array.from({length:s.n},(_,i)=>{
     const count=E.count(s,i), troopCount=E.troops(s,i);
-    const card=el('div','player'+(i===leader?' current':'')+(count===0?' eliminated':''));
+    const peer=online()?roomUI.room?.peers?.find(x=>x.slot===s.roomPlayers[i].slot):null;
+    const card=el('div','player'+(i===leader?' current':'')+(count===0?' eliminated':'')+(online()&&peer?.slot===roomUI.room.slot?' room-me':'')+(online()&&i<s.humans&&!peer?.online?' room-offline':''));
     card.style.setProperty('--team',LIGHT[i]);
-    card.setAttribute('aria-label',NAMES[i]+': '+count+' de '+E.goal(s)+' regions, '+troopCount+' tropes'+(i>=s.humans?', màquina':''));
+    card.setAttribute('aria-label',playerName(i)+': '+count+' de '+E.goal(s)+' regions, '+troopCount+' tropes'+(i>=s.humans?', màquina':peer&&!peer.online?', desconnectat':peer?.slot===roomUI?.room?.slot&&online()?', tu':''));
     const img=el('img','player-pawn');img.src=ART[i];img.alt='';
-    const name=el('strong',null,NAMES[i]);if(i>=s.humans) name.append(el('i',null,'IA'));
+    const name=el('strong',null,playerName(i));name.title=playerName(i);if(i>=s.humans&&!online())name.append(el('i',null,'IA'));else if(online()&&peer?.slot===roomUI.room.slot)name.append(el('i',null,'TU'));
     const stats=el('small');stats.append(el('b',null,count+'/'+E.goal(s)),document.createTextNode(' · ♟ '+troopCount));
     card.append(img,name,stats);return card;
   }));
@@ -338,7 +340,7 @@ function paintActions() {
     n.classList.toggle('done',idx<phaseIndex);
     if(phase===id) n.setAttribute('aria-current','step'); else n.removeAttribute('aria-current');
   }
-  $('phaseTitle').textContent=won?'Conquesta completa':!human?'Juga el '+NAMES[s.turn].toLowerCase():icons[phase];
+  $('phaseTitle').textContent=won?'Conquesta completa':!human?(online()?'Torn de '+playerName(s.turn):'Juga el '+playerName(s.turn).toLowerCase()):icons[phase];
   const preview=human&&attack&&a!==null&&b!==null;
   const previewLabel=$('combatPreview');
   previewLabel.hidden=!preview;
@@ -350,7 +352,7 @@ function paintActions() {
   $('pool').textContent=s.pool+' '+(s.pool===1?'tropa':'tropes');
   $('aiControls').hidden=!busy||won;
   $('aiSkip').disabled=aiSkip;
-  const help = won?'El '+NAMES[s.winner].toLowerCase()+' domina el mapa.':!human?(aiSkip?'Resolent els torns rivals…':aiMessage||'La màquina està jugant.'):
+  const help = won?(online()?playerName(s.winner):'El '+playerName(s.winner).toLowerCase())+' domina el mapa.':!human?(online()?roomUI.status():aiSkip?'Resolent els torns rivals…':aiMessage||'La màquina està jugant.'):
     reinforce?(a===null?'Toca una regió teva per posar-hi tropes.':'Afegeix una tropa o posa-hi tots els reforços.'):
     attack?(b!==null?'Llança els daus per atacar '+names()[b]+'.':a!==null?'◆ Origen daurat. Toca un rival amb × coral.':hasAttack?'Tria una regió teva amb frontera rival.':'Cap atac disponible. Mou tropes o acaba.'):
     move?(b!==null?'Tria quantes tropes vols traslladar.':a!==null?'◆ Origen daurat. Toca un aliat amb → verd.':'Tria una regió teva per moure tropes.'):
@@ -408,18 +410,20 @@ function compareDice(f){
 }
 function render() {
   if(!s) return;
-  if(s.winner!==null&&!s.doneTelemetry) {s.doneTelemetry=true;telemetry('finish');}
+  if(s.winner!==null&&!s.pendingBattle&&!s.pendingOccupation&&!s.doneTelemetry) {s.doneTelemetry=true;telemetry('finish');}
   syncBoard();save();paintPlayers();paintMap();paintActions();paintCombat();
-  if(s.winner!==null&&!announcedWin&&!$('battleDialog').open&&!$('occupationDialog').open){
+  if(s.winner!==null&&!announcedWin&&!s.pendingBattle&&!s.pendingOccupation&&!$('battleDialog').open&&!$('occupationDialog').open){
     announcedWin=true;
     $('winPawn').src=ART[s.winner];
-    $('victoryTitle').textContent='Guanya el '+NAMES[s.winner].toLowerCase()+'!';
+    $('victoryTitle').textContent=online()?'Guanya '+playerName(s.winner)+'!':'Guanya el '+playerName(s.winner).toLowerCase()+'!';
+    $('victoryNew').textContent=online()?'Sala i revenja':'Nova partida';
     $('victoryStats').textContent=E.count(s,s.winner)+' regions dominades · '+s.round+(s.round===1?' ronda':' rondes');
     $('victory').showModal();
   }
 }
 function addUnits(num) {
   if(!playable() || s.phase!=='reinforce' || a===null) return;
+  if(online()){roomUI.act('deploy',{at:a,num});return;}
   if(E.deploy(s,a,num) && s.phase!=='reinforce'){if(!canOrigin(a))a=null;b=null;}
   render();
 }
@@ -444,8 +448,8 @@ $('action').onclick=()=>{
     $('moveDialog').showModal();
   }
 };
-$('beginMove').onclick=()=>{if(playable()&&E.beginMove(s)){a=b=null;render();}};
-$('end').onclick=()=>{if(playable()&&E.end(s)){a=b=null;auto();}};
+$('beginMove').onclick=()=>{if(online()){if(playable())roomUI.act('beginMove');return;}if(playable()&&E.beginMove(s)){a=b=null;render();}};
+$('end').onclick=()=>{if(online()){if(playable())roomUI.act('end');return;}if(playable()&&E.end(s)){a=b=null;auto();}};
 let allAttack=false;
 function updateAttack(){
   const n=$('attackNum').valueAsNumber,max=Number($('attackNum').max);
@@ -466,6 +470,7 @@ $('attackConfirm').onclick=()=>{
   const n=$('attackNum').valueAsNumber,from=a,to=b;
   if(!playable()||!canTarget(from,to)||!Number.isInteger(n)||n<1||n>=s.board[from].units)return;
   $('attackDialog').close();
+  if(online()){roomUI.act('attack',{from,to,num:n});return;}
   const p=battlePlayback={game:s,from,to,turn:s.turn,committed:n,left:n,lossA:0,lossD:0,number:0,result:null,rolling:false,timer:null,stopVisual:null};
   $('battleHeading').textContent='Combat a la frontera';
   $('battleSummary').textContent=names()[from]+' → '+names()[to];
@@ -589,13 +594,15 @@ function restoreBattle(){
   $('battleDialog').showModal();revealBattle(p);
 }
 $('battleSkip').onclick=()=>{if(battlePlayback)revealBattle(battlePlayback);};
-$('battleReroll').onclick=()=>{const p=battlePlayback;if(p&&canReroll(p))rollBattle(p);};
-$('battleStop').onclick=()=>{const p=battlePlayback;if(p&&canReroll(p))$('battleDialog').close();};
-$('battleContinue').onclick=()=>{const p=battlePlayback;if(p&&!p.rolling&&!canReroll(p))$('battleDialog').close();};
+$('battleReroll').onclick=()=>{const p=battlePlayback;if(p&&canReroll(p)){if(online())roomUI.act('reroll');else rollBattle(p);}};
+$('battleStop').onclick=()=>{const p=battlePlayback;if(p&&canReroll(p)){if(online())roomUI.act('dismissBattle');else $('battleDialog').close();}};
+$('battleContinue').onclick=()=>{const p=battlePlayback;if(p&&!p.rolling&&!canReroll(p)){if(online())roomUI.act('dismissBattle');else $('battleDialog').close();}};
 $('battleDialog').addEventListener('cancel',e=>{
+  if(online()){e.preventDefault();if(battlePlayback?.rolling)revealBattle(battlePlayback);return;}
   if(battlePlayback?.rolling){e.preventDefault();revealBattle(battlePlayback);}
 });
 $('battleDialog').addEventListener('close',()=>{
+  if(online())return;
   const completed=battlePlayback;
   if(completed){stopBattleVisual(completed);if(completed.game===s){delete s.pendingBattle;save();}}
   battlePlayback=null;
@@ -623,7 +630,7 @@ function updateOccupation(){
   if(!occupation)return;
   const {min,max,total}=occupation,n=$('occupationNum').valueAsNumber;
   const valid=Number.isInteger(n)&&n>=min&&n<=max;
-  $('occupationConfirm').disabled=!valid;
+  $('occupationConfirm').disabled=!valid||(online()&&!roomUI.canAct());
   $('occupationMinus').disabled=!(n>min);
   $('occupationPlus').disabled=!(n<max);
   $('occupationMin').setAttribute('aria-pressed',String(valid&&n===min));
@@ -640,6 +647,7 @@ $('occupationAll').onclick=()=>{if(occupation){$('occupationNum').value=occupati
 $('occupationConfirm').onclick=()=>{
   const plan=occupation,n=$('occupationNum').valueAsNumber;
   if(!plan||!Number.isInteger(n)||n<plan.min||n>plan.max)return;
+  if(online()){roomUI.act('occupy',{num:n});return;}
   const {from,to,total,source,target}=plan;
   if(s.board[from]===source&&s.board[to]===target&&source.owner===s.turn&&target.owner===s.turn&&source.units+target.units===total&&s.last?.taken&&s.last.a===from&&s.last.b===to){
     source.units=total-n;target.units=n;
@@ -651,6 +659,7 @@ $('occupationConfirm').onclick=()=>{
 $('occupationDialog').addEventListener('cancel',e=>e.preventDefault());
 $('occupationDialog').addEventListener('close',()=>{
   // Reload/exit retains the engine's already-saved minimum garrison.
+  if(online())return;
   if(occupation){occupation=null;render();}
 });
 function updateMove() {
@@ -665,12 +674,14 @@ $('moveNum').oninput=updateMove;
 $('moveMinus').onclick=()=>{$('moveNum').stepDown();updateMove();};
 $('movePlus').onclick=()=>{$('moveNum').stepUp();updateMove();};
 $('moveConfirm').onclick=()=>{
+  if(online()){if(playable()&&roomUI.act('move',{from:a,to:b,num:$('moveNum').valueAsNumber}))$('moveDialog').close();return;}
   if(!playable()||!E.move(s,a,b,$('moveNum').valueAsNumber)) return;
   $('moveDialog').close(); a=b=null; render();
 };
 $('moveCancel').onclick=()=>$('moveDialog').close();
 
 function auto() {
+  if(online()){busy=false;render();return;}
   const id=++token;
   busy=!!(s&&s.winner===null&&s.turn>=s.humans);
   render();
@@ -686,7 +697,7 @@ function auto() {
     if(aiSkip){
       for(let n=0;n<20&&s.winner===null&&s.turn>=s.humans;n++)E.ai(s);
     }else{
-      const before=s.board.map(x=>({...x})),phase=s.phase,player=NAMES[s.turn];
+      const before=s.board.map(x=>({...x})),phase=s.phase,player=playerName(s.turn);
       const result=E.ai(s);
       aiFocus=s.board.map((r,i)=>r.owner!==before[i].owner||r.units!==before[i].units?i:-1).filter(i=>i>=0);
       if(phase==='attack'&&result&&typeof result==='object'){
@@ -764,7 +775,7 @@ $('ruleDialog').addEventListener('close',()=>{
 $('menuZoom').onclick=()=>{resetCamera();$('menuDialog').close();};
 $('menuFull').onclick=()=>window.LaTaula?.toggleFullscreen();
 $('menuSetup').onclick=()=>{
-  menuTransition=true;exitPending=false;save();$('menuDialog').close();setup();
+  menuTransition=true;exitPending=false;save();$('menuDialog').close();if(online())roomUI.open();else setup();
 };
 $('menuPortal').addEventListener('click',()=>{
   menuTransition=true;$('menuDialog').close();window.RemenaExitHooks.resume(menuPause);
@@ -772,7 +783,7 @@ $('menuPortal').addEventListener('click',()=>{
 
 $('closeRules').onclick=()=>$('ruleDialog').close();
 $('victoryMap').onclick=()=>$('victory').close();
-$('victoryNew').onclick=()=>{$('victory').close();setup();};
+$('victoryNew').onclick=()=>{$('victory').close();if(online())roomUI.open();else setup();};
 
 const limit=(n,min,max)=>Math.max(min,Math.min(max,n));
 function viewSize(z=zoom){
@@ -937,11 +948,11 @@ $('ownLeave').onclick=()=>{window.RemenaExitHooks.cleanup();location.assign($('r
 window.RemenaExitHooks = {
   pause(){const was=busy;exitPending=true;token++;return was;},
   resume(was){exitPending=false;if(was&&s)auto();},
-  cleanup(){token++;save();telemetry('abandon');}
+  cleanup(){token++;save();roomUI?.cleanup();telemetry('abandon');}
 };
 $('setupGrid').setAttribute('d',W.grid);
 $('setupLand').setAttribute('d',W.land);
-addGradients();buildMap();setup();
+addGradients();buildMap();
 
 document.querySelectorAll('.expand').forEach(btn=>btn.onclick=()=>window.LaTaula.toggleFullscreen());
 window.LaTaula?.syncFullscreen();
@@ -971,3 +982,70 @@ for(const radio of document.querySelectorAll('input[name="map-choice"]'))radio.a
  atlasInput.onchange();
 });
 atlasInput.onchange();
+
+// Online clients render only the authenticated host's revision; all rule changes use roomUI.act.
+function stopOnlineDialogs(){
+ if(battlePlayback){stopBattleVisual(battlePlayback);battlePlayback=null;}
+ occupation=null;
+ for(const id of ['attackDialog','battleDialog','occupationDialog','moveDialog','victory'])if($(id).open)$(id).close();
+}
+function updateOnlineButtons(){
+ if(!online())return;
+ for(const id of ['battleReroll','battleStop','battleContinue','occupationConfirm'])$(id).disabled=!roomUI.canAct()|| (id==='occupationConfirm'&&occupation&&(!Number.isInteger($('occupationNum').valueAsNumber)||$('occupationNum').valueAsNumber<occupation.min||$('occupationNum').valueAsNumber>occupation.max));
+}
+function syncOnlineDialogs(previous){
+ const own=online()&&roomUI.room&&s?.roomPlayers?.[s.turn]?.slot===roomUI.room.slot;
+ const q=s?.pendingBattle;
+ if(!own||!q){
+ if(battlePlayback){stopBattleVisual(battlePlayback);battlePlayback=null}
+ if($('battleDialog').open)$('battleDialog').close();
+ }else{
+ const was=battlePlayback;const animate=!previous||previous.roomEpoch!==s.roomEpoch||previous.pendingBattle?.number!==q.number||previous.pendingBattle?.from!==q.from||previous.pendingBattle?.to!==q.to;
+ if(was)stopBattleVisual(was);
+ const p=battlePlayback={...q,game:s,result:s.last,rolling:true,timer:null,stopVisual:null};
+ $('battleSummary').textContent=names()[q.from]+' → '+names()[q.to];
+ if(!$('battleDialog').open)$('battleDialog').showModal();
+ if(animate&&!reducedBattleMotion.matches){
+ $('battleHeading').textContent='Combat a la frontera';$('battleRemaining').textContent='Espera el resultat d’aquesta tirada.';
+ battleButtons(true);drawBattleDuel(p,false);
+ const started=performance.now(),duration=1050;warmBattle3D();
+ const launch=()=>{if(currentBattle(p)&&p.rolling&&performance.now()-started<350&&battle3D)p.stopVisual=battle3D.play($('battleRollGrid'),started,duration)};
+ if(battle3D)launch();else battle3DLoading?.then(launch);
+ p.timer=setTimeout(()=>{revealBattle(p);updateOnlineButtons()},duration);
+ }else revealBattle(p);
+ }
+ const occ=s?.pendingOccupation;
+ if(own&&occ){occupation=null;if($('occupationDialog').open)$('occupationDialog').close();openOccupation(occ.from,occ.to);}
+ else{occupation=null;if($('occupationDialog').open)$('occupationDialog').close();}
+ updateOnlineButtons();
+}
+if(window.ConquestaRoomsUI){
+ roomUI=new ConquestaRoomsUI({
+ prepare(){
+ if(!s?.roomPlayers){save();token++;telemetry('abandon');s=null;a=b=null;busy=false;announcedWin=false;exitPending=false;}
+ if($('setup').open)$('setup').close();
+ document.body.classList.add('cq-online');
+ },
+ back(){
+ stopOnlineDialogs();s=null;a=b=null;busy=false;announcedWin=false;exitPending=false;document.body.classList.remove('cq-online');setup();
+ },
+ reset(){stopOnlineDialogs();s=null;a=b=null;busy=false;announcedWin=false;exitPending=false;lastShown=null;},
+ apply(next){
+ const previous=s;
+ const changedGame=!previous?.roomPlayers||previous.roomEpoch!==next.roomEpoch;
+ if(changedGame){stopOnlineDialogs();announcedWin=false;lastShown=null;document.body.classList.add('cq-online')}
+ s=next;document.body.dataset.cqPlayers=String(s.n);busy=false;token++;exitPending=false;
+ if(changedGame)telemetry('start');
+ if(previous?.turn!==s.turn||previous?.phase!==s.phase||a!==null&&!canOrigin(a)){a=b=null}
+ if(a!==null&&b!==null&&!canTarget(a,b))b=null;
+ // Hide setup and lobby before showing native battle dialogs.
+ if($('setup').open)$('setup').close();
+ syncBoard();syncOnlineDialogs(previous);render();updateOnlineButtons();
+ },
+ update(){if(s){render();updateOnlineButtons()}},
+ info
+ });
+ $('cqOpenOnline').onclick=()=>roomUI.open();
+ const params=new URLSearchParams(location.search);
+ if(params.get('mode')==='online'||new URLSearchParams(location.hash.slice(1)).has('room'))roomUI.open();else setup();
+}else {$('cqOpenOnline').hidden=true;setup();}

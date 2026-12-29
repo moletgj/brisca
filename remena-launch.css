@@ -1,14 +1,1 @@
-#taula-tools .remena-app-exit{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:2px solid #d5ad63;border-radius:15px;background:linear-gradient(145deg,#fff1ce,#e6bf78);color:#583324;font:800 13px/1 system-ui;box-shadow:0 3px 0 #8e683d;cursor:pointer;flex:none;padding:6px 9px}
-.remena-app-exit span:first-child{font-size:24px;line-height:1}.remena-app-exit:focus-visible,#remena-launch-exit button:focus-visible{outline:3px solid #ffd36a;outline-offset:3px}
-#remena-launch-exit{box-sizing:border-box;width:min(92vw,350px);padding:20px;border:3px ridge #d9b577;border-radius:23px;background:radial-gradient(ellipse at 50% 0%,#285d72,#102e43 70%);color:#fff3ce;text-align:center;box-shadow:0 14px 45px #001c}
-#remena-launch-exit::backdrop{background:#071d2dc9;backdrop-filter:blur(3px)}
-.remena-launch-medal{margin:0 auto 10px;width:62px;height:62px;border:3px solid #e1bc6e;border-radius:50%;background:radial-gradient(circle,#fff1b1,#b77e39);color:#573420;display:grid;place-items:center;font-size:33px;box-shadow:0 3px 14px #0006}
-#remena-launch-exit h2{color:#fff0bf;font:900 24px/1.1 MenaDisplay,Georgia,serif;margin:8px 0}
-#remena-launch-exit p{margin:10px 0 16px;line-height:1.45;font-size:15px}
-.remena-launch-actions{display:grid;gap:10px}
-.remena-launch-actions button{min-height:48px;border:2px solid #e3b76d;border-radius:13px;font:800 15px system-ui;cursor:pointer}
-.remena-launch-actions .stay{background:linear-gradient(#2c915d,#135a42);color:white}
-.remena-launch-actions .leave{background:linear-gradient(#fff0b5,#d8ac64);color:#452f20}
-.remena-launch-actions [hidden]{display:none}
-@media(max-width:680px){#taula-tools .exit-caption{display:none}#taula-tools .remena-app-exit{padding:5px}}
 @media(max-width:380px){#taula-tools #taula-install{min-width:44px!important;width:44px;max-width:44px!important;font-size:0!important;padding:5px!important}#taula-tools #taula-install::before{content:'↓';font:900 23px/1 system-ui}}

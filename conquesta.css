@@ -803,3 +803,54 @@ body{background:linear-gradient(180deg,#055a72,#0a8796 48%,#104358)}
  #battleDialog .battle-remaining{margin:4px 0}
  #battleDialog .battle-roll-grid .dice-win::after{width:16px;height:16px;font-size:11px;right:-7px;top:-7px}
 }
+
+/* Remena multiplayer command room, same atlas palette and native controls. */
+.cq-online-entry{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin:8px 0 0;background:linear-gradient(#327477,#214648);border-color:#b9c9ad;color:#fff4d5}
+.cq-online-entry span{font-size:20px}.cq-online-entry small{font-weight:600;color:#d4ede0;font-size:10px}
+.cq-room{width:min(94vw,480px);max-width:94vw;max-height:calc(100dvh - 12px);overflow:auto;background:linear-gradient(#253f47,#16303d)}
+.cq-room-hero{display:flex;gap:10px;align-items:center;min-height:84px;padding:12px;background:radial-gradient(ellipse at 30% 30%,#477766,#183c42 75%);border-bottom:1px solid #d6b77c99}
+.cq-room-hero img{width:78px;height:68px;object-fit:contain;filter:drop-shadow(0 5px 5px #061c21)}
+.cq-room-hero h2{font-size:clamp(23px,7vw,34px);line-height:1}.cq-room-hero p{margin:4px 0 0;font-size:12px}
+.cq-room-body{padding:10px 12px;display:grid;gap:8px}
+.cq-room section{display:grid;gap:6px;min-width:0}
+.cq-room label{font-size:11px;letter-spacing:.045em;font-weight:800;color:#f7d99a}
+.cq-room input,.cq-room select{width:100%;min-width:0;min-height:40px;padding:7px 10px;border:1px solid #bca16b;border-radius:8px;color:#fff0ca;background:#0d2830;font:700 14px system-ui}
+.cq-room input[readonly]{font-size:11px}
+.cq-room-note{font-size:11px!important;color:#c9ddd9!important;margin:0!important}
+.cq-room-divider{text-align:center;color:#e5c994;font-weight:800;font-size:12px;margin:6px 0 0;border-top:1px solid #b89a6266;padding-top:7px}
+.cq-room-row{display:flex;gap:6px}.cq-room-row button{flex:1}
+.cq-room-invite{display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px;padding:9px;border:1px solid #d6b77c99;border-radius:11px;background:#102d38}
+.cq-room-invite span{font-size:11px;color:#c6ddd4;letter-spacing:.06em}.cq-room-invite b{color:#ffe7ab}
+.cq-room-invite p{margin:3px 0;font-size:12px}.cq-room-invite canvas{width:clamp(86px,29vw,128px);height:auto;max-height:128px;border-radius:7px;image-rendering:pixelated}
+#cqRoomPlayers{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0;padding:0;list-style:none}
+#cqRoomPlayers li{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;gap:2px 6px;padding:7px;border:1px solid color-mix(in srgb,var(--seat) 45%,transparent);border-radius:8px;background:#142b31;min-width:0}
+#cqRoomPlayers li>span{grid-row:span 2;color:var(--seat);font-size:22px;line-height:1;align-self:center}
+#cqRoomPlayers strong{color:var(--seat);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cqRoomPlayers small{font-size:10px;color:#e5e9d8;line-height:1.04}
+#cqRoomPlayers button{grid-column:1/-1;min-height:28px;padding:4px;font-size:10px}
+#cqRoomError{background:#622e30;border:1px solid #f59d91;border-radius:8px;color:#fff3dd;padding:8px;margin:0}
+#cqRoomScanPanel{display:grid;gap:5px}#cqRoomVideo{width:100%;max-height:190px;background:#102329;border-radius:8px;object-fit:contain}
+body.cq-online .player strong,body.cq-online .turn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+body.cq-online .player strong{display:block;}
+body.cq-online .player small{overflow:hidden;text-overflow:ellipsis}
+body.cq-online .player.room-me{box-shadow:inset 0 0 0 1px #fff3ad85}
+body.cq-online .player.room-offline{opacity:.52}
+@media(max-width:730px){body.cq-online .players{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}body.cq-online .player{max-width:none;min-width:0}.cq-room-body{padding:8px 10px}}
+@media(orientation:landscape) and (max-height:500px){body.cq-online .masthead{grid-template-columns:auto auto minmax(0,1fr) auto}body.cq-online .players{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}body.cq-online .player{max-width:none}.cq-room{width:min(96vw,640px)}.cq-room-hero{min-height:50px;padding:5px 9px}.cq-room-hero img{width:50px;height:43px}.cq-room-body{padding:6px 9px}.cq-room-invite canvas{width:82px}.cq-room section{gap:4px}.cq-room input,.cq-room select,.cq-room button{min-height:33px;padding:5px 8px}#cqRoomPlayers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cq-room-share,.cq-room-seat,.cq-room-actions{display:grid;gap:6px;min-width:0}
+.cq-room-actions{position:sticky;bottom:-1px;background:#1a3540;padding:2px 0 4px;box-shadow:0 -4px 12px #16303d6b}
+.cq-room-actions #cqRoomLeave{min-height:32px;font-size:11px;background:linear-gradient(#3e3933,#252822)}
+body.cq-online[data-cq-players="2"] .players{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(orientation:landscape) and (max-height:500px){
+ .cq-room{width:min(96vw,710px)}
+ #cqRoomLobby{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:start;gap:5px 8px}
+ .cq-room-share{grid-column:1;grid-row:1/3;gap:4px}
+ .cq-room-seat{grid-column:2;grid-row:1;gap:4px}
+ .cq-room-actions{grid-column:2;grid-row:2;position:static;gap:4px;padding:0;box-shadow:none;background:none;grid-template-columns:1fr}
+ #cqRoomPlayers{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #cqRoomPlayers li{padding:4px;font-size:10px}
+ #cqRoomPlayers strong{font-size:11px}
+ #cqRoomPlayers small{font-size:9px}
+ .cq-room-invite{padding:6px}
+ .cq-room-note{font-size:10px!important}
+ .cq-room-body>#cqRoomClose{min-height:30px}
+}

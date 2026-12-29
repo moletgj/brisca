@@ -4,13 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Conquesta · Remena!</title>
-  <script src="taula-entry.js?v=75"></script>
+  <script src="taula-entry.js?v=97"></script>
   <link rel="stylesheet" href="taula-ui.css">
-  <link rel="stylesheet" href="conquesta.css?v=75">
+  <link rel="stylesheet" href="conquesta.css?v=97">
   <script defer src="taula-ui.js?v=31"></script>
   <script defer src="conquesta-world.js?v=64"></script>
-  <script defer src="conquesta-engine.js?v=59"></script>
-  <script defer src="conquesta.js?v=94"></script>
+  <script defer src="conquesta-engine.js?v=97"></script>
+  <script defer src="taula-qrcode.js"></script>
+  <script defer src="jsqr-1.4.0.js"></script>
+  <script defer src="remena-rooms-config.js?v=97"></script>
+  <script defer src="remena-rooms.js?v=97"></script>
+  <script defer src="conquesta-room-rules.js?v=97"></script>
+  <script defer src="conquesta-rooms.js?v=97"></script>
+  <script defer src="conquesta.js?v=97"></script>
 </head>
 <body>
   <header class="masthead">
@@ -140,6 +146,7 @@
           <label><input type="radio" name="num" value="4" checked><span><span class="size-art" aria-hidden="true"><img src="cq-blue.webp" alt=""><img src="cq-orange.webp" alt=""><img src="cq-green.webp" alt=""><img src="cq-purple.webp" alt=""></span><b>4</b></span></label>
         </div>
       </fieldset>
+      <button class="cq-online-entry" type="button" id="cqOpenOnline"><span aria-hidden="true">♟</span> Juga en línia <small>2–6 · Sales i QR</small></button>
       <div class="dialog-actions">
         <button class="primary" type="button" id="new">Comença a jugar <span aria-hidden="true">▸</span></button><button type="button" id="cancel" hidden>Cancel·la</button>
       </div>
@@ -205,6 +212,37 @@
   <dialog class="small-dialog" id="moveDialog" aria-labelledby="moveTitle"><div class="dialog-nav"><a class="brand remena-exit remena-link dialog-remena" href="./" aria-label="Torna a Remena!"><span aria-hidden="true">‹</span> Remena!</a></div><h2 id="moveTitle">Trasllada tropes</h2><p id="moveLabel"></p><label for="moveNum">Quantes tropes?</label><div class="stepper"><button id="moveMinus" type="button" aria-label="Resta una tropa">−</button><input id="moveNum" type="number" min="1" value="1" inputmode="numeric"><button id="movePlus" type="button" aria-label="Afegeix una tropa">+</button></div><p id="moveRemaining" class="subtle"></p><div class="dialog-actions"><button id="moveCancel" type="button">Cancel·la</button><button class="primary" id="moveConfirm" type="button">Confirma</button></div></dialog>
   <dialog class="small-dialog victory" id="victory" aria-labelledby="victoryTitle"><div class="dialog-nav"><a class="brand remena-exit remena-link dialog-remena" href="./" aria-label="Torna a Remena!"><span aria-hidden="true">‹</span> Remena!</a></div><img class="win-pawn" id="winPawn" alt=""><span class="eyebrow">PARTIDA ACABADA</span><h2 id="victoryTitle"></h2><p id="victoryStats"></p><div class="dialog-actions"><button id="victoryMap" type="button">Veure el mapa</button><button class="primary" id="victoryNew" type="button">Nova partida</button></div></dialog>
   <dialog class="small-dialog" id="ownExit" aria-labelledby="ownExitTitle"><span class="eyebrow">REMENA!</span><h2 id="ownExitTitle">Vols tornar a Remena!?</h2><p>La partida queda desada en aquest navegador.</p><div class="dialog-actions"><button type="button" id="ownStay" autofocus>No, continua</button><button type="button" class="primary" id="ownLeave">Sí, torna</button></div></dialog>
+  <dialog id="cqRoom" class="cq-room" aria-labelledby="cqRoomTitle">
+   <div class="cq-room-hero"><img src="cq-castle.webp" alt=""><div><span class="eyebrow">CONQUESTA · MULTIJUGADOR</span><h2 id="cqRoomTitle">Juga en línia</h2><p id="cqRoomStatus" role="status"></p></div></div>
+   <div class="cq-room-body">
+    <p id="cqRoomError" role="alert" hidden></p>
+    <section id="cqRoomEntry">
+      <label for="cqRoomAlias">El teu àlies</label><input id="cqRoomAlias" maxlength="24" autocomplete="nickname" placeholder="Nom del jugador">
+      <label for="cqRoomCapacity">Participants a la partida</label>
+      <select id="cqRoomCapacity"><option value="2">2 jugadors</option><option value="3">3 jugadors</option><option value="4" selected>4 jugadors</option><option value="5">5 jugadors</option><option value="6">6 jugadors</option></select>
+      <p class="cq-room-note" id="cqRoomCountPreview"></p>
+      <button id="cqRoomCreate" type="button" class="primary">Crea una sala · ♜</button>
+      <div class="cq-room-divider"><span>O uneix-t’hi</span></div>
+      <label for="cqRoomJoinUrl">Enllaç d’invitació</label><input id="cqRoomJoinUrl" placeholder="Enganxa l’enllaç" inputmode="url" autocomplete="off">
+      <div class="cq-room-row"><button id="cqRoomJoin" type="button">Uneix-te a la sala</button><button id="cqRoomScan" type="button">Escaneja QR</button></div>
+      <div id="cqRoomScanPanel" hidden><video id="cqRoomVideo" playsinline muted></video><button id="cqRoomStopScan" type="button">Tanca la càmera</button></div>
+      <button id="cqRoomResume" type="button">Reprèn una sala desada ↻</button>
+    </section>
+    <section id="cqRoomLobby" hidden>
+      <div class="cq-room-share"><div class="cq-room-invite"><div><span>SALA <b id="cqRoomCode"></b></span><p id="cqRoomCount"></p><p id="cqRoomMapName"></p><label for="cqRoomMap" id="cqRoomMapLabel">Tria el mapa</label><select id="cqRoomMap"><option value="classic">Món clàssic</option><option value="terra">Mapamundi</option><option value="estels">Arxipèlag</option></select></div><canvas id="cqRoomQR" aria-label="Codi QR d’invitació"></canvas></div>
+      <label for="cqRoomLink">Enllaç d’invitació</label><input id="cqRoomLink" readonly>
+      <div class="cq-room-row"><button id="cqRoomCopy" type="button">Copia l’enllaç</button><button id="cqRoomShare" type="button">Comparteix</button></div></div>
+      <div class="cq-room-seat"><ul id="cqRoomPlayers" aria-label="Places a la sala"></ul>
+      <p class="cq-room-note">Les places lliures es completen amb IA. Si es desconnecta el jugador del torn, la partida espera que torni.</p></div>
+      <div class="cq-room-actions"><button id="cqRoomStart" class="primary" type="button">Comença la partida ▸</button>
+      <button id="cqRoomContinue" class="primary" type="button" hidden>Continua la partida</button>
+      <button id="cqRoomRematch" class="primary" type="button" hidden>Revenja a la mateixa sala ↻</button>
+      <button id="cqRoomRetry" type="button" hidden>Reconnecta</button>
+      <button id="cqRoomLeave" type="button" hidden>Abandona la sala</button></div>
+    </section>
+    <button id="cqRoomClose" type="button">Enrere</button>
+   </div>
+  </dialog>
   <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
