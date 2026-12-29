@@ -274,42 +274,71 @@
         };
         let hofState = { cat: 'adventure', sub: 'medium', quickMode:'classic' };
 
+        // Aventura v99. Keep the 25 existing checkpoints and their reward/save
+        // identities. Balance against learning-player finite recall and tap pace,
+        // accounting for 6/10/15 pairs, special-card substitutions, mismatch locks,
+        // repeated −10s bombs and one life penalty after a survival bomb revisit.
         const adventurePath = [
-            // BLOC 1: Introducció (1-5) - Taulers petits i mitjà, sense modificadors
-            { mode: 'time', val: 90, size: 'small', desc: 'Hola Colibrí!', items: {} },           // 1: Intro suau
-            { mode: 'survival', val: 10, size: 'small', desc: 'Primer Repte', items: {} },        // 2: Intro supervivència
-            { mode: 'time', val: 60, size: 'small', desc: 'Més Ràpid!', items: {} },              // 3: Una mica més de pressió
-            { mode: 'time', val: 90, size: 'medium', desc: 'Tauler Mitjà', items: {} },           // 4: Primer mitjà, temps generós
-            { mode: 'survival', val: 15, size: 'medium', desc: 'Resistència', items: {} },        // 5: Supervivència mitjà accessible
+            // 1–5: learn the rules, then the medium board.
+            { mode: 'time', val: 90, size: 'small', desc: 'Hola Colibrí!', items: {} },
+            { mode: 'survival', val: 10, size: 'small', desc: 'Primer Repte', items: {} },
+            { mode: 'time', val: 60, size: 'small', desc: 'Més Ràpid!', items: {} },
+            { mode: 'time', val: 120, size: 'medium', desc: 'Tauler Mitjà', items: {} },
+            { mode: 'survival', val: 18, size: 'medium', desc: 'Resistència', items: {} },
 
-            // BLOC 2: Primers reptes (6-10) - Introducció duels i tauler gran
-            { mode: 'vs', val: 0, size: 'small', desc: 'Duel de Pràctica', aiStats: { mem: 2, forget: 0.7, mistake: 0.5 }, rivalData: { name: 'CPU Fàcil', avatar: '👶' } }, // 6: Primer duel molt fàcil
-            { mode: 'survival', val: 6, size: 'small', desc: 'Precisió', items: {} },             // 7: Supervivència ajustada
-            { mode: 'time', val: 70, size: 'medium', desc: 'Accelera!', items: {} },              // 8: Temps més ajustat
-            { mode: 'time', val: 150, size: 'large', desc: 'El Gran Tauler', items: {} },         // 9: Primer gran, temps generós
-            { mode: 'survival', val: 18, size: 'large', desc: 'Marató', items: {} },              // 10: Supervivència gran accessible
+            // 6–10: practice against a gentle opponent and introduce 30 cards.
+            { mode: 'vs', val: 0, size: 'small', desc: 'Duel de Pràctica', aiStats: { mem: 2, forget: 0.7, mistake: 0.8 }, rivalData: { name: 'CPU Fàcil', avatar: '👶' } },
+            { mode: 'survival', val: 8, size: 'small', desc: 'Precisió', items: {} },
+            { mode: 'time', val: 110, size: 'medium', desc: 'Accelera!', items: {} },
+            { mode: 'time', val: 205, size: 'large', desc: 'El Gran Tauler', items: {} },
+            { mode: 'survival', val: 32, size: 'large', desc: 'Marató', items: {} },
 
-            // BLOC 3: Modificadors (11-15) - Bombes i llanterna
-            { mode: 'time', val: 45, size: 'small', desc: 'Sprint', items: {} },                  // 11: Sprint petit
-            { mode: 'vs', val: 0, size: 'medium', desc: 'Duel de Rivals', aiStats: { mem: 4, forget: 0.5, mistake: 0.3 }, rivalData: { name: 'CPU Normal', avatar: '👦' } }, // 12: Duel normal
-            { mode: 'time', val: 100, size: 'medium', desc: 'Atenció! Bomba', items: { specialSets: 1 } }, // 13: Primera bomba
-            { mode: 'time', val: 90, size: 'medium', desc: 'A les Fosques', special: 'flashlight', items: {} }, // 14: Primera llanterna
-            { mode: 'survival', val: 10, size: 'medium', desc: 'Camp Minat', items: { specialSets: 1 } }, // 15: Supervivència + bomba
+            // 11–15: first hazards; allow enough room to learn their rules.
+            { mode: 'time', val: 55, size: 'small', desc: 'Sprint', items: {} },
+            { mode: 'vs', val: 0, size: 'medium', desc: 'Duel de Rivals', aiStats: { mem: 4, forget: 0.5, mistake: 0.3 }, rivalData: { name: 'CPU Normal', avatar: '👦' } },
+            { mode: 'time', val: 165, size: 'medium', desc: 'Atenció! Bomba', items: { specialSets: 1 } },
+            { mode: 'time', val: 125, size: 'medium', desc: 'A les Fosques', special: 'flashlight', items: {} },
+            { mode: 'survival', val: 16, size: 'medium', desc: 'Camp Minat', items: { specialSets: 1 } },
 
-            // BLOC 4: Dificultat alta (16-20) - Combinacions difícils
-            { mode: 'vs', val: 0, size: 'large', desc: 'Duel de Titans', aiStats: { mem: 7, forget: 0.35, mistake: 0.2 }, rivalData: { name: 'CPU Avançada', avatar: '👨' } }, // 16: Duel difícil
-            { mode: 'time', val: 120, size: 'large', desc: 'Foscor Extrema', special: 'flashlight', items: {} }, // 17: Llanterna gran
-            { mode: 'survival', val: 12, size: 'large', desc: 'Supervivència Gran', items: { specialSets: 2 } }, // 18: Supervivència + bombes
-            { mode: 'survival', val: 4, size: 'small', desc: 'Mort Súbita', items: {} },          // 19: Poca vida (descans tauler petit)
-            { mode: 'time', val: 80, size: 'medium', desc: 'Caos Total', items: { specialSets: 3 } }, // 20: Moltes bombes
+            // 16–20: larger boards, then a short precision challenge.
+            { mode: 'vs', val: 0, size: 'large', desc: 'Duel de Titans', aiStats: { mem: 7, forget: 0.35, mistake: 0.2 }, rivalData: { name: 'CPU Avançada', avatar: '👨' } },
+            { mode: 'time', val: 225, size: 'large', desc: 'Foscor Extrema', special: 'flashlight', items: {} },
+            { mode: 'survival', val: 30, size: 'large', desc: 'Supervivència Gran', items: { specialSets: 2 } },
+            { mode: 'survival', val: 7, size: 'small', desc: 'Precisió avançada', items: {} },
+            { mode: 'time', val: 240, size: 'medium', desc: 'Caos Total', items: { specialSets: 3 } },
 
-            // BLOC 5: Expert (21-25) - Reptes extrems
-            { mode: 'vs', val: 0, size: 'large', desc: 'Duel de Mestres', aiStats: { mem: 10, forget: 0.25, mistake: 0.1 }, rivalData: { name: 'CPU Mestra', avatar: '🧙' } }, // 21: Duel molt difícil
-            { mode: 'time', val: 100, size: 'large', desc: 'Foscor i Bombes', special: 'flashlight', items: { specialSets: 2 } }, // 22: Combinació extrema
-            { mode: 'time', val: 35, size: 'small', desc: 'Hyper Sprint', items: {} },            // 23: Sprint extrem
-            { mode: 'survival', val: 2, size: 'small', desc: "Camí de l'Expert", items: {} },     // 24: Quasi zero errors
-            { mode: 'vs', val: 0, size: 'large', desc: 'EL DUEL FINAL', aiStats: { mem: 12, forget: 0.2, mistake: 0.12 }, rivalData: { name: 'CPU Llegendària', avatar: '👑' } } // 25: Duel final èpic
+            // 21–25: expert challenges with a feasible, not near-perfect, margin.
+            { mode: 'vs', val: 0, size: 'large', desc: 'Duel de Mestres', aiStats: { mem: 9, forget: 0.32, mistake: 0.2 }, rivalData: { name: 'CPU Mestra', avatar: '🧙' } },
+            { mode: 'time', val: 300, size: 'large', desc: 'Foscor i Bombes', special: 'flashlight', items: { specialSets: 2 } },
+            { mode: 'time', val: 48, size: 'small', desc: 'Hyper Sprint', items: {} },
+            { mode: 'survival', val: 6, size: 'small', desc: "Camí de l'Expert", items: {} },
+            { mode: 'vs', val: 0, size: 'large', desc: 'EL DUEL FINAL', aiStats: { mem: 10, forget: 0.32, mistake: 0.18 }, rivalData: { name: 'CPU Llegendària', avatar: '👑' } }
         ];
+
+        // One source of truth for map consultation, Continue and Retry.
+        function adventureConfig(n) {
+            const data=adventurePath[n-1];
+            if(!data)return null;
+            const sets=data.items?.specialSets||0;
+            const bombs=Math.ceil(sets/2)*2,hourglasses=Math.floor(sets/2)*2;
+            const pairs=config.sizes[data.size].pairs-sets;
+            const tips=[];
+            if(bombs)tips.push(data.mode==='time'?'Bomba: −10 s cada toc.':'La bomba avisa; si la repeteixes, pots perdre una vida.');
+            if(hourglasses)tips.push(data.mode==='time'?'Rellotges: +10 s per parella de rellotges.':'Rellotges: +1 vida per parella de rellotges.');
+            if(data.special==='flashlight')tips.push('La llanterna segueix el dit.');
+            const extraText=data.mode==='time'?(data.val<60?data.val+' s':Math.floor(data.val/60)+' min'+(data.val%60?' '+data.val%60+' s':'')):
+                data.mode==='survival'?data.val+' vides':null;
+            return {type:'adventure',mode:data.mode==='vs'?'vs':'solo',subMode:data.mode==='vs'?'classic':data.mode,
+                size:data.size,title:'Nivell '+n,desc:data.desc,extraText,extraVal:data.val,
+                special:data.special,items:data.items,levelNum:n,locked:n>(currentUser.advLevel||1),
+                aiStats:data.aiStats,rivalData:data.rivalData,pairs,bombs,hourglasses,tips:tips.join(' ')};
+        }
+        function replayAdventureLevel(){
+            if(gameState.active||gameState.type!=='adventure')return;
+            const cfg=adventureConfig(gameState.adventureLevelNum);
+            if(!cfg||cfg.locked)return;
+            resetToMenu();initGame(cfg);
+        }
 
         // --- SOUND MANAGER FIX (ROBUST & iOS FRIENDLY) ---
         class SoundManager {
@@ -1123,35 +1152,8 @@
         }
 
         function consultLevel(n) {
-            soundManager.play('ui');
-            const data = adventurePath[n - 1];
-            const curr = currentUser.advLevel || 1;
-            const isLocked = n > curr;
-
-            let extraTxt = "";
-            if (data.mode === 'time') extraTxt = `${data.val} Seg`;
-            if (data.mode === 'survival') extraTxt = `${data.val} Vides`;
-
-            // Determinar mode correcte: 'vs' per duels d'aventura, 'solo' per la resta
-            const gameMode = data.mode === 'vs' ? 'vs' : 'solo';
-            const subMode = data.mode === 'vs' ? 'classic' : data.mode;
-
-            showBriefing({
-                type: 'adventure',
-                mode: gameMode,
-                subMode: subMode,
-                size: data.size,
-                title: `Nivell ${n}`,
-                desc: data.desc,
-                extraText: extraTxt,
-                extraVal: data.val,
-                special: data.special,
-                items: data.items,
-                levelNum: n,
-                locked: isLocked,
-                aiStats: data.aiStats,
-                rivalData: data.rivalData
-            });
+            const cfg=adventureConfig(n);
+            if(cfg)showBriefing(cfg);
         }
 
         function continueFromRoadmap() { soundManager.play('ui'); document.getElementById('adventure-roadmap-modal').style.display = 'none'; document.getElementById('bottom-nav').style.display = 'flex'; prepAdventure(); }
@@ -1191,15 +1193,9 @@
             later(()=>{finish();earned.classList.remove('mc-node-earned');burst.remove();map.querySelector('.mc-unlock-path')?.remove();target?.classList.remove('mc-node-opened');},2050);
         }
         function prepAdventure() {
-            soundManager.play('ui');
-            const lvl = currentUser.advLevel || 1;
-            if (lvl > adventurePath.length) { resetToMenu();openAdventureRoadmap();return; }
-            const data = adventurePath[lvl - 1];
-            let extraTxt = ""; if (data.mode === 'time') extraTxt = `${data.val} Seg`; if (data.mode === 'survival') extraTxt = `${data.val} Vides`;
-            // Determinar mode correcte: 'vs' per duels d'aventura, 'solo' per la resta
-            const gameMode = data.mode === 'vs' ? 'vs' : 'solo';
-            const subMode = data.mode === 'vs' ? 'classic' : data.mode;
-            showBriefing({ type: 'adventure', mode: gameMode, subMode: subMode, size: data.size, title: `Nivell ${lvl}`, desc: data.desc, extraText: extraTxt, extraVal: data.val, special: data.special, items: data.items, levelNum: lvl, aiStats: data.aiStats, rivalData: data.rivalData });
+            const cfg=adventureConfig(currentUser.advLevel||1);
+            if(!cfg){resetToMenu();openAdventureRoadmap();return;}
+            showBriefing(cfg);
         }
         function openLeagueTable() { soundManager.play('ui'); cameFromGame = false; document.getElementById('bottom-nav').style.display = 'flex'; const myRank = currentUser.leagueRank || 'div5'; viewLeagueTab(myRank); document.getElementById('league-table-modal').style.display = 'flex'; }
         function closeLeagueModal() { soundManager.play('ui'); document.getElementById('league-table-modal').style.display = 'none'; document.getElementById('bottom-nav').style.display = 'flex'; if (cameFromGame) { resetToMenu(); cameFromGame = false; } }
@@ -1357,6 +1353,12 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
             soundManager.play('ui'); pendingGameConfig = cfg;
             document.getElementById('briefing-title').innerText = cfg.title;
             document.getElementById('briefing-subtitle').innerText = cfg.desc;
+            const hazardNote=document.getElementById('briefing-adventure-tip');
+            hazardNote.hidden=cfg.type!=='adventure'||!cfg.tips;
+            hazardNote.textContent=cfg.type==='adventure'?(cfg.tips||''):'';
+            const hazardRow=document.getElementById('briefing-adventure-hazards');
+            hazardRow.hidden=cfg.type!=='adventure'||(!cfg.bombs&&!cfg.hourglasses);
+            document.getElementById('briefing-adventure-hazard-count').textContent=cfg.type==='adventure'?[cfg.bombs?cfg.bombs+' bombes':'',cfg.hourglasses?cfg.hourglasses+' rellotges':''].filter(Boolean).join(' · '):'';
             const sizeMap = { small: 'Petit (3x4)', medium: 'Mitjà (4x5)', large: 'Gran (5x6)' };
             document.getElementById('briefing-size').innerText = sizeMap[cfg.size];
 
@@ -1365,10 +1367,12 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
             else if (cfg.mode === 'local') goal = "Guanyar a l'amic";
             else if (cfg.subMode === 'time') goal = "Acabar abans del temps";
             else if (cfg.subMode === 'survival') goal = "No perdre totes les vides";
-            document.getElementById('briefing-goal').innerText = goal;document.getElementById('mc-briefing-mode').textContent=goal;
+            document.getElementById('mc-briefing-mode').textContent=cfg.type==='adventure'?(cfg.mode==='vs'?'Duel':cfg.subMode==='time'?'Contrarellotge':'Supervivència'):goal;
+            document.getElementById('briefing-goal').innerText = cfg.type==='adventure'?(cfg.mode==='vs'?'Més parelles que el rival':'Troba '+cfg.pairs+' parelles'):goal;
 
             let diff = "Normal";
-            if (cfg.type === 'league') diff = "Lliga Pro";
+            if (cfg.type === 'adventure') diff = ['Inicial','Aprenent','Explorador','Avançat','Expert'][Math.floor((cfg.levelNum-1)/5)];
+            else if (cfg.type === 'league') diff = "Lliga Pro";
             else if (cfg.mode === 'local') diff = "PvP";
             else if (cfg.size === 'small') diff = "Fàcil";
             else if (cfg.size === 'large') diff = "Difícil";
@@ -1415,6 +1419,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
             gameState.active = true; gameState.paused = false;gameState.locked=false;gameState.adventureLevelNum=cfg.levelNum||null; gameState.type = cfg.type; gameState.mode = cfg.mode; gameState.subMode = cfg.subMode; gameState.boardSize = cfg.size;
             gameState.matches = 0; gameState.attempts=0;gameState.errors={p1:0,p2:0,cpu:0};gameState.playSeconds=0;gameState.flipped = []; gameState.locked = false; gameState.score = 0; gameState.cpuScore = 0; gameState.combo = 1; gameState.maxCombo = 1; gameState.livesLost = 0; gameState.turn = 'p1'; gameState.aiMemory = []; gameState.seconds = 0; gameState.lives = 0;
             gameState.specialMode = cfg.special || null; gameState.activeItems = cfg.items || {}; gameState.bombExploded = {}; gameState.hourglassUsed = {}; gameState.shuffleTriggered = false;gameState.shuffleDone=false;
+            if(cfg.type==='adventure'&&gameState.specialMode==='flashlight'){const light=document.getElementById('flashlight-overlay');light.style.removeProperty('--x');light.style.removeProperty('--y');}
             if (gameState.specialMode === 'flashlight') document.getElementById('flashlight-overlay').style.display = 'block'; else document.getElementById('flashlight-overlay').style.display = 'none';
             if (cfg.mode === 'solo') { if (cfg.subMode === 'time') gameState.seconds = cfg.extraVal; if (cfg.subMode === 'survival') gameState.lives = cfg.extraVal; }
             if (cfg.mode === 'vs') { gameState.rival = cfg.rivalData || { name: 'CPU', avatar: '🤖' }; gameState.aiStats = cfg.aiStats || { mem: 5, forget: 0.3, mistake: 0.1 }; }
@@ -1504,7 +1509,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
             scoreDisplay.style.display = 'block';
 
             if (gameState.mode === 'solo') {
-                scoreDisplay.innerText = `${gameState.score} pts`; combo.style.display = 'flex'; combo.innerText = `🔥 x${gameState.combo}`; info.style.display = 'flex'; info.innerText = (gameState.type === 'adventure') ? `Nivell ${currentUser.advLevel}` : 'Ràpida'; info.style.color = (gameState.type === 'adventure') ? '#7bed9f' : '#eee'; if (gameState.subMode === 'survival') { lives.style.display = 'flex'; lives.innerText = `❤️ ${gameState.lives}`; }
+                scoreDisplay.innerText = `${gameState.score} pts`; combo.style.display = 'flex'; combo.innerText = `🔥 x${gameState.combo}`; info.style.display = 'flex'; info.innerText = (gameState.type === 'adventure') ? `Nivell ${gameState.adventureLevelNum}` : 'Ràpida'; info.style.color = (gameState.type === 'adventure') ? '#7bed9f' : '#eee'; if (gameState.subMode === 'survival') { lives.style.display = 'flex'; lives.innerText = `❤️ ${gameState.lives}`; }
             } else {
                 // VS or LOCAL
                 scoreDisplay.style.display = 'none';
@@ -1527,7 +1532,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
                 } else {
                     if (gameState.type === 'league') p2Rank = gameState.rival.rank || getRivalRank(currentUser.leagueRank || 'div5');
                     else if (gameState.type === 'adventure') {
-                        const lvl = currentUser.advLevel || 1;
+                        const lvl = gameState.adventureLevelNum || 1;
                         if (lvl >= 25) p2Rank = 'rank-platinum';
                         else if (lvl >= 15) p2Rank = 'rank-gold';
                         else if (lvl >= 5) p2Rank = 'rank-silver';
@@ -1695,6 +1700,11 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
             }
 
             const c = gameState.cards[idx];
+            if(gameState.type==='adventure'&&gameState.specialMode==='flashlight'){
+                const light=document.getElementById('flashlight-overlay'),r=light.getBoundingClientRect(),card=c.el.getBoundingClientRect();
+                light.style.setProperty('--x',(card.left+card.width/2-r.left)+'px');
+                light.style.setProperty('--y',(card.top+card.height/2-r.top)+'px');
+            }
             if (c.type === 'bomb' || c.type === 'hourglass') { handleSpecialCard(c); return; }
             if (c.type === 'tournamentBomb') { handleTournamentBomb(c); return; }
 
@@ -2043,6 +2053,7 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
 
         function gameOver(reason) {
             document.getElementById('mc-replay-quick').hidden=!mcLastQuickConfig;
+            document.getElementById('mc-replay-adventure').hidden=true;
             if(!gameState.active)return;clearBombEffects();for(const id of ['special-card-popup','explosion-overlay','turn-announcer'])document.getElementById(id).style.display='none';document.body.classList.remove('shake-screen');let prize=null,quickRecord=null;if(reason!=='forfeit'){currentUser.completedGames=(currentUser.completedGames||0)+1;prize=starterPrize(currentUser);if(reason==='win'&&gameState.type==='quick'&&gameState.subMode==='classic'&&gameState.mode==='solo'){const size=gameState.boardSize,improved=recordQuickTime(currentUser,size,gameState.playSeconds||0);quickRecord={size,improved}}saveUsers()}gameState.active = false; clearInterval(gameState.timer);clearAllTimeouts();document.querySelectorAll('.floating-text').forEach(e=>e.remove());memEnd(reason!=='forfeit');const title = document.getElementById('modal-title'); const msg = document.getElementById('modal-msg'); const btnNext = document.getElementById('btn-next-level'); const btnLeague = document.getElementById('btn-league-return'); document.getElementById('modal-overlay').style.display = 'flex'; btnNext.style.display = 'none'; btnLeague.style.display = 'none'; let confetti = false;
 
             let coinReward = 0;
@@ -2112,6 +2123,13 @@ function setDuelChoice(m){mcDuelChoice=m;document.querySelectorAll('[data-duel]'
             }
             else {
                 soundManager.play('lose'); title.innerText = "FI DE PARTIDA"; msg.innerText = reason === 'time' ? "Temps esgotat." : "Has perdut."; if (gameState.type === 'league' || reason === 'forfeit') { currentUser.matchesPlayed = (currentUser.matchesPlayed || 0) + 1; if(gameState.type==='league')simulateLeagueDay(0);saveUsers(); btnLeague.style.display = 'inline-block'; if (reason === 'forfeit') { title.innerText = "ABANDONAMENT"; msg.innerText = "Has perdut el partit (0 punts)."; } }
+            }
+            if(gameState.type==='adventure'&&reason!=='win'){
+                title.innerText='Torna-ho a provar!';
+                const why=reason==='time'?'S’ha esgotat el temps.':reason==='dead'?'Has gastat totes les vides.':gameState.score===gameState.cpuScore?'Heu empatat; necessites una parella més que el rival.':'El rival ha trobat més parelles.';
+                msg.innerText=why+' El nivell '+gameState.adventureLevelNum+' continua disponible.';
+                document.getElementById('mc-replay-adventure').hidden=false;
+                btnNext.textContent='🗺 Torna al mapa';btnNext.style.display='inline-block';
             }
             const resultArt=document.querySelector('#modal-overlay .mc-scene-art');if(resultArt)resultArt.src=(confetti?'mc-record-trophy.webp':'mc-logo-home.webp');
             if (confetti&&!advReducedMotion()) { startConfetti(); startFireworks(); showVictoryBanner(reason); mcConfettiFadeStart=setTimeout(() => {mcConfettiFadeStart=null;fadeOutConfetti()},4000); }

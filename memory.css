@@ -4594,3 +4594,16 @@ body.mc-v96 #tab-records[data-view="challenges"] #ranking-list-tab{overflow-anch
  body.mc-v96 #tab-records[data-view="overview"] .mc-record-row{grid-template-columns:37px minmax(0,1fr) 25px!important;min-height:40px!important;padding:2px 4px!important}
  body.mc-v96 #tab-records[data-view="overview"] .mc-record-row>img{width:37px!important;height:37px!important}
 }
+
+/* Adventure briefing: show actual challenge and hazard rules, with native controls. */
+body.mc-v95 #briefing-adventure-hazards[hidden],body.mc-v95 #briefing-adventure-tip[hidden],body.mc-v95 #mc-replay-adventure[hidden]{display:none!important}
+body.mc-v95 #briefing-adventure-tip{font:650 clamp(11px,3.3vw,14px)/1.25 MenaText,system-ui,sans-serif;color:#315144!important;text-shadow:none!important;background:#fff0c8b3;border:1px solid #c8a05b;border-radius:9px;padding:5px 8px;margin:5px 0}
+#briefing-adventure-hazards strong{text-align:right}
+body.mc-v95 #briefing-adventure-hazards{justify-content:space-between}
+body.mc-v95 #modal-overlay:has(#mc-replay-adventure:not([hidden])) #btn-next-level{background:linear-gradient(#3e7593,#28536d)!important}
+@media (max-height:650px){
+ body.mc-v95 #modal-overlay:has(#mc-replay-adventure:not([hidden])) .mc-scene-art{display:none!important}
+ body.mc-v95 #modal-overlay:has(#mc-replay-adventure:not([hidden])) .modal-box{gap:4px!important}
+ body.mc-v95 #modal-overlay:has(#mc-replay-adventure:not([hidden])) .btn-game{margin-block:2px!important;min-height:39px}
+}
+

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ca">
 
-<head><script src="taula-entry.js?v=96"></script>
+<head><script src="taula-entry.js?v=99"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Memory Colibrí - Lliga Pro & 1vs1</title>
     
-    <link rel="stylesheet" href="taula-ui.css"><link rel="stylesheet" href="memory.css?v=96">
+    <link rel="stylesheet" href="taula-ui.css"><link rel="stylesheet" href="memory.css?v=99">
 
 <style>.portal-return,.veu-portal,#portalHome,#returnPortal,a#return,header>a.circle[href="./"],#exitBtn,#leaveLan,#leaveResult{display:none!important}</style></head>
 
@@ -279,7 +279,7 @@
                 <div class="briefing-stat"><span>⚡ Dificultat:</span> <strong id="briefing-diff"
                         class="briefing-val">...</strong></div>
                 <div class="briefing-stat" id="briefing-extra-row"><span>⏳ Condició:</span> <strong id="briefing-extra"
-                        class="briefing-val" style="color:#ff4757;">...</strong></div><div class="mc-example-cards" aria-hidden="true"><img src="memory-back.webp" alt=""><img src="mc-shop-animals.webp" alt=""><img src="memory-back.webp" alt=""></div>
+                        class="briefing-val" style="color:#ff4757;">...</strong></div><div class="briefing-stat" id="briefing-adventure-hazards" hidden><span>◆ Especials:</span><strong id="briefing-adventure-hazard-count" class="briefing-val"></strong></div><p id="briefing-adventure-tip" hidden></p><div class="mc-example-cards" aria-hidden="true"><img src="memory-back.webp" alt=""><img src="mc-shop-animals.webp" alt=""><img src="memory-back.webp" alt=""></div>
             </div>
             <button class="btn-game btn-action" onclick="startGameFromBriefing()">Comença a jugar</button>
             <button class="btn-game btn-cancel" style="background:#ccc; color:#555;"
@@ -325,7 +325,7 @@
         <div class="modal-box">
             <h2 id="modal-title" style="font-size: 2rem; margin-bottom: 5px;">FINAL</h2>
             <div id="modal-msg" style="margin-bottom: 8px; font-size: 1rem; color: #555;">Text</div><div id="mem-result-stats" class="mem-result-stats"></div><div id="mem-result-progress" class="mc-result-progress" hidden></div>
-            <button id="btn-next-level" class="btn-game btn-action" style="display:none;"
+            <button id="mc-replay-adventure" type="button" class="btn-game btn-action" hidden onclick="replayAdventureLevel()">↻ Torna a intentar-ho</button><button id="btn-next-level" class="btn-game btn-action" style="display:none;"
                 onclick="nextAdventureLevel()">★ Veure el desbloqueig</button>
             <button id="mc-replay-quick" type="button" class="btn-game btn-action" hidden onclick="mcReplayQuick()">▶ Torna a jugar</button><button id="btn-league-return" class="btn-game btn-action" style="display:none;"
                 onclick="returnToLeagueTable()">📊 VEURE TAULA</button>
@@ -553,4 +553,4 @@
     <p id="mc-duel-device-note">Tria un format i prepara els jugadors.</p>
     <button type="button" class="mc-cta v95-gold" id="mc-start-duel" onclick="mcStartDuelUI()">▶ Comença el duel</button>
   </div>
-</dialog><a id="mo-link" hidden href="memory-online.html?v=96">Juga en línia</a><style>#online-mode-choice{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:8px 12px;color:#fff4d4;background:linear-gradient(#0b826d11,#06574b22),url('memory-bg.webp') center/cover no-repeat,#22564b;border:0;box-sizing:border-box;overflow:auto}#online-mode-choice::backdrop{background:#053d31bb}.mo-choice-head{display:flex;align-items:center;gap:12px;max-width:620px;margin:auto}.mo-choice-head img{height:45px;object-fit:contain;max-width:55%}.mo-choice-back{min-height:44px;background:linear-gradient(#fff0cc,#e1bc79);border:3px ridge #e4b761;color:#422b18;border-radius:12px;font-weight:bold;padding:4px 10px}.mo-choice-inner{width:min(100%,470px);margin:8px auto;display:grid;gap:10px;text-align:center}.mo-choice-hero{width:100%;height:clamp(110px,29vh,235px);object-fit:contain}.mo-choice-tile{width:100%;min-height:94px;display:grid;grid-template-columns:33% 1fr 24px;align-items:center;gap:7px;background:linear-gradient(#2c9364,#146354);border:4px ridge #f4cb83;border-radius:18px;box-shadow:0 6px #003d32aa;color:#fff4d4;padding:7px;text-align:left}.mo-choice-tile.online{background:linear-gradient(#e9c76b,#a9712e);color:#472b15}.mo-choice-tile img{width:100%;height:78px;object-fit:cover;border-radius:10px}.mo-choice-tile b{font-size:clamp(17px,5vw,25px);display:block}.mo-choice-tile small{font-size:12px;display:block;margin-top:3px}.mo-choice-tile i{font-size:28px}.mo-choice-inner h2{margin:0 auto}@media(orientation:landscape) and (max-height:540px){.mo-choice-head img{height:36px}.mo-choice-inner{width:min(100%,740px);display:grid;grid-template-columns:1fr 1.15fr;gap:6px;align-items:center}.mo-choice-hero{grid-column:1;grid-row:1/4;height:240px}.mo-choice-inner h2,.mo-choice-tile{grid-column:2}.mo-choice-tile{min-height:67px}.mo-choice-tile img{height:60px}}</style><script src="taula-ui.js?v=31"></script><script src="memory-assets.js"></script><script src="memory.js?v=96"></script></body></html>
+</dialog><a id="mo-link" hidden href="memory-online.html?v=96">Juga en línia</a><style>#online-mode-choice{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:8px 12px;color:#fff4d4;background:linear-gradient(#0b826d11,#06574b22),url('memory-bg.webp') center/cover no-repeat,#22564b;border:0;box-sizing:border-box;overflow:auto}#online-mode-choice::backdrop{background:#053d31bb}.mo-choice-head{display:flex;align-items:center;gap:12px;max-width:620px;margin:auto}.mo-choice-head img{height:45px;object-fit:contain;max-width:55%}.mo-choice-back{min-height:44px;background:linear-gradient(#fff0cc,#e1bc79);border:3px ridge #e4b761;color:#422b18;border-radius:12px;font-weight:bold;padding:4px 10px}.mo-choice-inner{width:min(100%,470px);margin:8px auto;display:grid;gap:10px;text-align:center}.mo-choice-hero{width:100%;height:clamp(110px,29vh,235px);object-fit:contain}.mo-choice-tile{width:100%;min-height:94px;display:grid;grid-template-columns:33% 1fr 24px;align-items:center;gap:7px;background:linear-gradient(#2c9364,#146354);border:4px ridge #f4cb83;border-radius:18px;box-shadow:0 6px #003d32aa;color:#fff4d4;padding:7px;text-align:left}.mo-choice-tile.online{background:linear-gradient(#e9c76b,#a9712e);color:#472b15}.mo-choice-tile img{width:100%;height:78px;object-fit:cover;border-radius:10px}.mo-choice-tile b{font-size:clamp(17px,5vw,25px);display:block}.mo-choice-tile small{font-size:12px;display:block;margin-top:3px}.mo-choice-tile i{font-size:28px}.mo-choice-inner h2{margin:0 auto}@media(orientation:landscape) and (max-height:540px){.mo-choice-head img{height:36px}.mo-choice-inner{width:min(100%,740px);display:grid;grid-template-columns:1fr 1.15fr;gap:6px;align-items:center}.mo-choice-hero{grid-column:1;grid-row:1/4;height:240px}.mo-choice-inner h2,.mo-choice-tile{grid-column:2}.mo-choice-tile{min-height:67px}.mo-choice-tile img{height:60px}}</style><script src="taula-ui.js?v=31"></script><script src="memory-assets.js"></script><script src="memory.js?v=99"></script></body></html>
